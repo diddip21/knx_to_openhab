@@ -177,6 +177,7 @@ def test_rest_oracle_accepts_complete_model_and_unmanaged_items(runtime):
         "wrong_metadata",
         "wrong_parameter",
         "wrong_homekit_instance",
+        "boolean_homekit_instance",
         "missing_thing",
         "missing_channel",
         "wrong_dpt",
@@ -221,6 +222,8 @@ def test_rest_oracle_rejects_each_mutation(runtime, mutation):
             item["metadata"]["homekit"]["config"]["wrong"] = "true"
         case "wrong_homekit_instance":
             item["metadata"]["homekit"]["config"]["instance"] = "1"
+        case "boolean_homekit_instance":
+            item["metadata"]["homekit"]["config"]["instance"] = True
         case "missing_thing":
             things.remove(device)
         case "missing_channel":

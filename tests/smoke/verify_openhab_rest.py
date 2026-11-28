@@ -73,6 +73,12 @@ def compare(expected, items, things, links, owned_items=(), owned_channels=()):
                 errors.append(f"Metadata {name}.{namespace} value differs: {observed!r}")
             elif observed.get("config", {}) != desired.get("config", {}):
                 errors.append(f"Metadata {name}.{namespace} config differs: {observed!r}")
+            if namespace == "homekit" and "instance" in desired.get("config", {}):
+                instance = (observed or {}).get("config", {}).get("instance")
+                # bool subclasses int in Python: True == 1 must never turn an
+                # invalid bridge selection into an accepted numeric instance.
+                if type(instance) not in (int, float):
+                    errors.append(f"Metadata {name}.homekit instance is not numeric: {instance!r}")
     for uid, wanted in model["things"].items():
         thing = actual_things.get(uid)
         if thing is None:

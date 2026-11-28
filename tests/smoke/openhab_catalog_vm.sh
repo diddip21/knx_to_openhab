@@ -103,10 +103,10 @@ while time.monotonic() < deadline:
     try:
         diagnostic['addon_configuration'] = fetch('/services/org.openhab.addons/config')
         types = fetch('/thing-types/knx:ip')
-        bindings = fetch('/bindings')
-        diagnostic.update(thing_type=types, bindings=bindings)
+        addons = {name: fetch('/addons/binding-' + name) for name in ('knx', 'telegram')}
+        diagnostic.update(thing_type=types, addons=addons)
         assert types['UID'] == 'knx:ip'
-        assert {'knx', 'telegram'} <= {binding['id'] for binding in bindings}
+        assert all(addon['installed'] is True for addon in addons.values())
         fetch('/links')
         if stable is None:
             stable = time.monotonic()

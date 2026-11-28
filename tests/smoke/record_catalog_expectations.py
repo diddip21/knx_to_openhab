@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from tests.fixtures.openhab_e2e.build_catalog import json_bytes
 from tests.smoke.catalog import CATALOG, load_catalog, make_expectation, source_path
 from tests.test_ets_catalog import generate
 
@@ -28,13 +29,8 @@ def main():
             generate(source_path(case), target)
             grouped.setdefault(case["id"], {})[case["source"]] = make_expectation(target)
     for name, cases in grouped.items():
-        (CATALOG / name / "expected.json").write_text(
-            json.dumps(
-                {"schema_version": 1, "cases": cases}, ensure_ascii=False, indent=2, sort_keys=True
-            )
-            + "\n",
-            encoding="utf-8",
-        )
+        ordered = json.loads(json.dumps({"schema_version": 1, "cases": cases}, sort_keys=True))
+        (CATALOG / name / "expected.json").write_bytes(json_bytes(ordered))
 
 
 if __name__ == "__main__":

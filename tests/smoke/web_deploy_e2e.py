@@ -40,6 +40,7 @@ class WebClient:
                     method,
                     self.url + endpoint,
                     files={"file": (upload.name, stream, "application/octet-stream")},
+                    data=payload or {},
                     timeout=30,
                 )
         return self.session.request(method, self.url + endpoint, json=payload, timeout=30)
@@ -76,8 +77,13 @@ class WebClient:
             time.sleep(0.25)
         raise AssertionError(f"Job {job_id} did not reach {expected_status} in {timeout}s")
 
-    def upload(self, source, expected_status="completed"):
-        response = self.request("/api/upload", "POST", upload=source)
+    def upload(self, source, expected_status="completed", password=None):
+        response = self.request(
+            "/api/upload",
+            "POST",
+            payload={"password": password} if password else None,
+            upload=source,
+        )
         assert response.status_code == 201, response.text
         return self.await_job(response.json()["id"], expected_status)
 
@@ -207,7 +213,7 @@ def run(tier, reports):
     phases = []
     previous_backups = set()
 
-    def phase(case, output_format, label, rerun=None):
+    def phase(case, output_format, label, rerun=None, upload_source=None, password=None):
         expected = expectation(case)
         client.format(output_format)
         before = file_snapshot(root)
@@ -216,7 +222,7 @@ def run(tier, reports):
             result = client.json(f"/api/job/{rerun['id']}/rerun", "POST", {})
             job = client.await_job(result["id"])
         else:
-            job = client.upload(source_path(case))
+            job = client.upload(upload_source or source_path(case), password=password)
         assert file_snapshot(root) == before, "Generation changed live configuration before deploy"
         assert_staged(job, expected, output_format)
         result = client.json(f"/api/job/{job['id']}/deploy", "POST", {})
@@ -260,6 +266,14 @@ def run(tier, reports):
             expectation(case), label + "-rollback", reports, baseline, owned_items, owned_channels
         )
     if tier == "short":
+        parser_case = next(case for case in cases if case["id"] == "t01-parser")
+        phase(
+            parser_case,
+            "legacy",
+            "protected-correct-password",
+            upload_source=CATALOG / "t07-invalid/protected.knxproj",
+            password="synthetic-catalog-password",
+        )
         # A -> B is already exercised above; prove B -> A too.
         case_a = next(
             case for case in cases if case["id"] == "t04-changes" and "-a." in case["source"]

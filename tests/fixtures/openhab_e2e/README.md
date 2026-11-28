@@ -19,7 +19,7 @@ HomeKit device, Alexa account or cloud service is contacted.
 | T04 | Two versions of one invented house | Added/removed/renamed GAs, changed DPT/configuration, stale Item/Channel/Link detection, A→A→B→A, Legacy→YAML→Legacy, exact backups and rollback |
 | T05 | Contacts in two rooms, scene DPT 17.001, illuminance, text | Multiple window rules and room/equipment memberships, zero-based scene options and labels; configured DPT mappings |
 | T06 | Four rooms/two floors and Unicode names; separate two-level archive | Umlaut/ß identifier normalization, Unicode labels, parser address representations and stable output |
-| T07 | Separate negative inputs | Unsupported extension, damaged archive, invalid JSON, absent locations/GAs, colliding generated names; failed jobs cannot deploy |
+| T07 | Separate negative inputs | Unsupported extension, damaged archive, invalid JSON, absent locations/GAs, colliding generated names, encrypted ETS6; failed jobs cannot deploy |
 | T08 | 180 GAs, 12 rooms/two floors | Mixed reference house, all functions in T02, deterministic model/counts and bounded generation time |
 | T09 | 1,200 GAs, 40 rooms/two floors | Scheduled load tier, repeated generation/deploy, runtime convergence with the same full REST/log oracle |
 | T10 | No real exports committed | Optional later verification requires explicit owner release and anonymization; #93 remains the tracking entry |
@@ -65,6 +65,18 @@ building flow remain in [#80](https://github.com/diddip21/knx_to_openhab/issues/
 No real device behavior is inferred from software tests.
 
 ## Rebuild and validate
+
+The negative encrypted ETS6 archive uses a public password
+`synthetic-catalog-password` and a fixed, explicitly public encryption salt solely
+to make invented test data reproducible. Tests verify missing/wrong passwords
+fail, and the real Web upload accepts the correct password. This is not an
+example of protecting real data. Unknown DPTs retain the existing omission
+behavior: a separate regression proves supported sibling GAs survive.
+
+The load regression measures peak traced Python allocations during parsing and
+generation (under 512 MiB) and wall time (under 45 seconds), twice in fresh
+processes. These are generous regression budgets, not a hardware benchmark or
+an operating-system RSS guarantee.
 
 ```bash
 python tests/fixtures/openhab_e2e/build_catalog.py --check

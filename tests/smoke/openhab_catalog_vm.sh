@@ -74,16 +74,31 @@ python3 tests/smoke/create_openhab_admin.py "$OPENHAB_SMOKE_USER" "$OPENHAB_SMOK
     > "$REPORT/admin-signup.log" 2>&1
 # REST becoming reachable precedes add-on and auth-registry initialization.
 # Establish a stable authenticated binding-ready condition before log baselines.
-PYTHONPATH="$REPO" /opt/knx_to_openhab/venv/bin/python - <<'PY'
+PYTHONPATH="$REPO" /opt/knx_to_openhab/venv/bin/python - "$REPORT" <<'PY'
+import json
+import sys
 import time
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from tests.smoke.verify_openhab_rest import fetch
+import os
+import requests
+# Apply and observe the add-on configuration through openHAB itself. This also
+# works when the package's first-start ConfigAdmin initialization precedes the
+# filesystem watcher for services/addons.cfg.
+response = requests.put('http://127.0.0.1:8080/rest/services/org.openhab.addons/config',
+    auth=(os.environ['OPENHAB_SMOKE_USER'], os.environ['OPENHAB_SMOKE_PASSWORD']),
+    headers={'Content-Type': 'application/json'}, json={'binding': 'knx,telegram'}, timeout=20)
+response.raise_for_status()
 deadline = time.monotonic() + 240
 stable = None
+diagnostic = {}
 while time.monotonic() < deadline:
     try:
+        diagnostic['addon_configuration'] = fetch('/services/org.openhab.addons/config')
         types = fetch('/thing-types/knx:ip')
         bindings = fetch('/bindings')
+        diagnostic.update(thing_type=types, bindings=bindings)
         assert types['UID'] == 'knx:ip'
         assert {'knx', 'telegram'} <= {binding['id'] for binding in bindings}
         fetch('/links')
@@ -91,8 +106,10 @@ while time.monotonic() < deadline:
             stable = time.monotonic()
         if time.monotonic() - stable >= 5:
             break
-    except (HTTPError, URLError, AssertionError, KeyError):
+    except (HTTPError, URLError, AssertionError, KeyError) as error:
+        diagnostic['last_error'] = repr(error)
         stable = None
+    Path(sys.argv[1], 'readiness.json').write_text(json.dumps(diagnostic, indent=2))
     time.sleep(1)
 else:
     raise SystemExit('Authenticated REST and required bindings never became ready')
@@ -101,6 +118,5 @@ PY
 test -f /var/log/openhab/openhab.log
 test -f /var/log/openhab/events.log
 PYTHONPATH="$REPO" /opt/knx_to_openhab/venv/bin/python -m tests.smoke.web_deploy_e2e \
-    --tier "$CATALOG_TIER" --reports "$REPORT" > "$REPORT/web-deploy.log" 2>&1
-cat "$REPORT/web-deploy.log"
+    --tier "$CATALOG_TIER" --reports "$REPORT" 2>&1 | tee "$REPORT/web-deploy.log"
 systemctl is-active --quiet knxohui openhab

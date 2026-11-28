@@ -21,6 +21,8 @@
     {"source": "t07-invalid/malformed.json", "error": "JSON"},
     {"source": "t07-invalid/missing-locations.json", "error": "locations"},
     {"source": "t07-invalid/missing-addresses.json", "error": "empty"},
-    {"source": "t07-invalid/colliding-names.json", "error": "duplicate generated"}
+    {"source": "t07-invalid/colliding-names.json", "error": "duplicate generated"},
+    {"source": "t07-invalid/missing-ga.json", "error": "address"},
+    {"source": "t07-invalid/protected.knxproj", "error": "password"}
   ]
 }

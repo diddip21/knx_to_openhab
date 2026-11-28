@@ -39,6 +39,8 @@ def catalog_server(tmp_path_factory):
         path = oh / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"")
+    for name in ("unknown_report.json", "partial_report.json", "completeness_report.json"):
+        (oh / name).write_bytes(b"")
     sentinel = oh / "items/catalog-unmanaged.items"
     sentinel.write_bytes(b'Switch Catalog_Unmanaged "unmanaged"\n')
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -149,6 +151,18 @@ def test_http_repeat_format_changes_and_rollback(catalog_server):
     assert result["ok"] is True
     verify_files(root, expectation(cases[1]), "yaml")
     assert (root / "items/catalog-unmanaged.items").read_bytes() == sentinel
+
+
+def test_http_protected_archive_accepts_correct_password(catalog_server):
+    client, root = catalog_server
+    client.format("legacy")
+    before = file_snapshot(root)
+    job = client.upload(
+        CATALOG / "t07-invalid/protected.knxproj", password="synthetic-catalog-password"
+    )
+    case = next(case for case in load_catalog()["valid"] if case["id"] == "t01-parser")
+    assert_staged(job, expectation(case), "legacy")
+    assert file_snapshot(root) == before
 
 
 @pytest.mark.parametrize("negative", load_catalog()["invalid"], ids=lambda case: case["source"])

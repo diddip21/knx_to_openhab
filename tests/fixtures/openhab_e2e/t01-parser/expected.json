@@ -2,15 +2,8 @@
   "cases": {
     "project-a.knxproj": {
       "allowed_status": {
-        "knx:device:bridge:generic": [
-          "ONLINE",
-          "OFFLINE:BRIDGE_OFFLINE",
-          "OFFLINE:NONE"
-        ],
-        "knx:ip:bridge": [
-          "ONLINE",
-          "OFFLINE:COMMUNICATION_ERROR"
-        ]
+        "knx:device:bridge:generic": ["ONLINE", "OFFLINE:BRIDGE_OFFLINE", "OFFLINE:NONE"],
+        "knx:ip:bridge": ["ONLINE", "OFFLINE:COMMUNICATION_ERROR"]
       },
       "counts": {
         "channels": 6,
@@ -29,212 +22,21 @@
       },
       "model": {
         "items": {
-          "Base": {
-            "icon": "house",
-            "label": "Testhaus",
-            "tags": [
-              "Location"
-            ],
-            "type": "Group"
-          },
-          "equipment_i_EG_RM1_Dimmen01DimmWert": {
-            "groups": [
-              "map1_1"
-            ],
-            "icon": "light",
-            "label": "RM1 Dimmen01",
-            "tags": [
-              "Lightbulb"
-            ],
-            "type": "Group"
-          },
-          "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl": {
-            "groups": [
-              "map1_1"
-            ],
-            "icon": "heating_mode",
-            "label": "RM1 Heizen01",
-            "tags": [
-              "HVAC"
-            ],
-            "type": "Group"
-          },
-          "equipment_i_EG_RM1_Jalousie01JalousieAufAb": {
-            "groups": [
-              "map1_1"
-            ],
-            "icon": "rollershutter",
-            "label": "RM1 Jalousie01",
-            "tags": [
-              "Blinds"
-            ],
-            "type": "Group"
-          },
-          "equipment_i_EG_RM1_Licht01Schalten": {
-            "groups": [
-              "map1_1"
-            ],
-            "icon": "light",
-            "label": "RM1 01",
-            "tags": [
-              "Lightbulb"
-            ],
-            "type": "Group"
-          },
-          "i_EG_RM1_Dimmen01DimmWert": {
-            "channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert",
-            "groups": [
-              "equipment_i_EG_RM1_Dimmen01DimmWert"
-            ],
-            "icon": "light",
-            "label": "RM1 Dimmen01",
-            "tags": [
-              "Light"
-            ],
-            "type": "Dimmer"
-          },
-          "i_EG_RM1_Heizen01Betriebsartvorwahl": {
-            "channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl",
-            "groups": [
-              "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"
-            ],
-            "icon": "heating_mode",
-            "label": "RM1 Heizen01",
-            "metadata": {
-              "commandDescription": {
-                "config": {
-                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
-                },
-                "value": ""
-              },
-              "listWidget": {
-                "config": {
-                  "iconUseState": "true"
-                },
-                "value": ""
-              },
-              "stateDescription": {
-                "config": {
-                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
-                },
-                "value": ""
-              }
-            },
-            "tags": [
-              "HVAC"
-            ],
-            "type": "Number"
-          },
-          "i_EG_RM1_Jalousie01JalousieAufAb": {
-            "channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb",
-            "groups": [
-              "equipment_i_EG_RM1_Jalousie01JalousieAufAb"
-            ],
-            "icon": "rollershutter",
-            "label": "RM1 Jalousie01",
-            "tags": [
-              "Blinds"
-            ],
-            "type": "Rollershutter"
-          },
-          "i_EG_RM1_Licht01Schalten": {
-            "channel": "knx:device:bridge:generic:i_EG_RM1_Licht01Schalten",
-            "groups": [
-              "equipment_i_EG_RM1_Licht01Schalten"
-            ],
-            "icon": "light",
-            "label": "RM1 01",
-            "tags": [
-              "Control",
-              "Light"
-            ],
-            "type": "Switch"
-          },
-          "i_EG_RM1_Solltemperatur01SollTemperatur": {
-            "channel": "knx:device:bridge:generic:i_EG_RM1_Solltemperatur01SollTemperatur",
-            "dimension": "Temperature",
-            "groups": [
-              "map1_1"
-            ],
-            "icon": "temperature",
-            "label": "RM1 Solltemperatur01",
-            "metadata": {
-              "stateDescription": {
-                "config": {
-                  "pattern": "%.1f %unit%"
-                },
-                "value": ""
-              }
-            },
-            "tags": [
-              "Setpoint",
-              "Temperature"
-            ],
-            "type": "Number"
-          },
-          "i_EG_RM1_Temperatur01IstTemperatur": {
-            "channel": "knx:device:bridge:generic:i_EG_RM1_Temperatur01IstTemperatur",
-            "dimension": "Temperature",
-            "groups": [
-              "map1_1"
-            ],
-            "icon": "temperature",
-            "label": "RM1 Temperatur01",
-            "metadata": {
-              "stateDescription": {
-                "config": {
-                  "pattern": "%.1f %unit%"
-                },
-                "value": ""
-              }
-            },
-            "tags": [
-              "Measurement",
-              "Temperature"
-            ],
-            "type": "Number"
-          },
-          "map1": {
-            "groups": [
-              "Base"
-            ],
-            "label": "=EG",
-            "tags": [
-              "Location"
-            ],
-            "type": "Group"
-          },
-          "map1_1": {
-            "groups": [
-              "map1"
-            ],
-            "label": "",
-            "tags": [
-              "Room"
-            ],
-            "type": "Group"
-          },
-          "map2": {
-            "groups": [
-              "Base"
-            ],
-            "label": "unknown",
-            "tags": [
-              "Location"
-            ],
-            "type": "Group"
-          },
-          "map2_1": {
-            "groups": [
-              "map2"
-            ],
-            "label": "unknown",
-            "tags": [
-              "Room",
-              "unknown"
-            ],
-            "type": "Group"
-          }
+          "Base": {"icon": "house", "label": "Testhaus", "tags": ["Location"], "type": "Group"},
+          "equipment_i_EG_RM1_Dimmen01DimmWert": {"groups": ["map1_1"], "icon": "light", "label": "RM1 Dimmen01", "tags": ["Lightbulb"], "type": "Group"},
+          "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl": {"groups": ["map1_1"], "icon": "heating_mode", "label": "RM1 Heizen01", "tags": ["HVAC"], "type": "Group"},
+          "equipment_i_EG_RM1_Jalousie01JalousieAufAb": {"groups": ["map1_1"], "icon": "rollershutter", "label": "RM1 Jalousie01", "tags": ["Blinds"], "type": "Group"},
+          "equipment_i_EG_RM1_Licht01Schalten": {"groups": ["map1_1"], "icon": "light", "label": "RM1 01", "tags": ["Lightbulb"], "type": "Group"},
+          "i_EG_RM1_Dimmen01DimmWert": {"channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert", "groups": ["equipment_i_EG_RM1_Dimmen01DimmWert"], "icon": "light", "label": "RM1 Dimmen01", "tags": ["Light"], "type": "Dimmer"},
+          "i_EG_RM1_Heizen01Betriebsartvorwahl": {"channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl", "groups": ["equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"], "icon": "heating_mode", "label": "RM1 Heizen01", "metadata": {"commandDescription": {"config": {"options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"}, "value": ""}, "listWidget": {"config": {"iconUseState": "true"}, "value": ""}, "stateDescription": {"config": {"options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"}, "value": ""}}, "tags": ["HVAC"], "type": "Number"},
+          "i_EG_RM1_Jalousie01JalousieAufAb": {"channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb", "groups": ["equipment_i_EG_RM1_Jalousie01JalousieAufAb"], "icon": "rollershutter", "label": "RM1 Jalousie01", "tags": ["Blinds"], "type": "Rollershutter"},
+          "i_EG_RM1_Licht01Schalten": {"channel": "knx:device:bridge:generic:i_EG_RM1_Licht01Schalten", "groups": ["equipment_i_EG_RM1_Licht01Schalten"], "icon": "light", "label": "RM1 01", "tags": ["Control", "Light"], "type": "Switch"},
+          "i_EG_RM1_Solltemperatur01SollTemperatur": {"channel": "knx:device:bridge:generic:i_EG_RM1_Solltemperatur01SollTemperatur", "dimension": "Temperature", "groups": ["map1_1"], "icon": "temperature", "label": "RM1 Solltemperatur01", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Setpoint", "Temperature"], "type": "Number"},
+          "i_EG_RM1_Temperatur01IstTemperatur": {"channel": "knx:device:bridge:generic:i_EG_RM1_Temperatur01IstTemperatur", "dimension": "Temperature", "groups": ["map1_1"], "icon": "temperature", "label": "RM1 Temperatur01", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Measurement", "Temperature"], "type": "Number"},
+          "map1": {"groups": ["Base"], "label": "=EG", "tags": ["Location"], "type": "Group"},
+          "map1_1": {"groups": ["map1"], "label": "", "tags": ["Room"], "type": "Group"},
+          "map2": {"groups": ["Base"], "label": "unknown", "tags": ["Location"], "type": "Group"},
+          "map2_1": {"groups": ["map2"], "label": "unknown", "tags": ["Room", "unknown"], "type": "Group"}
         },
         "sitemaps": {
           "knx": {
@@ -301,52 +103,12 @@
           "knx:device:bridge:generic": {
             "bridge": "knx:ip:bridge",
             "channels": {
-              "i_EG_RM1_Dimmen01DimmWert": {
-                "config": {
-                  "increaseDecrease": "1/0/7",
-                  "position": "1/0/3+<1/0/4",
-                  "switch": "1/0/5+<1/0/6"
-                },
-                "label": "=EG +RM1 Dimmen01:(Dimm Wert)",
-                "type": "dimmer"
-              },
-              "i_EG_RM1_Heizen01Betriebsartvorwahl": {
-                "config": {
-                  "ga": "20.102:1/0/12+<1/0/13"
-                },
-                "label": "=EG +RM1 Heizen01:(Betriebsartvorwahl)",
-                "type": "number"
-              },
-              "i_EG_RM1_Jalousie01JalousieAufAb": {
-                "config": {
-                  "position": "1/0/10+<1/0/11",
-                  "stopMove": "1/0/9",
-                  "upDown": "1/0/8"
-                },
-                "label": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)",
-                "type": "rollershutter"
-              },
-              "i_EG_RM1_Licht01Schalten": {
-                "config": {
-                  "ga": "1/0/1+<1/0/2"
-                },
-                "label": "=EG +RM1 Licht01:(Schalten)",
-                "type": "switch"
-              },
-              "i_EG_RM1_Solltemperatur01SollTemperatur": {
-                "config": {
-                  "ga": "9.001:1/0/15"
-                },
-                "label": "=EG +RM1 Solltemperatur01:(Soll Temperatur)",
-                "type": "number"
-              },
-              "i_EG_RM1_Temperatur01IstTemperatur": {
-                "config": {
-                  "ga": "9.001:1/0/14"
-                },
-                "label": "=EG +RM1 Temperatur01:(Ist Temperatur)",
-                "type": "number"
-              }
+              "i_EG_RM1_Dimmen01DimmWert": {"config": {"increaseDecrease": "1/0/7", "position": "1/0/3+<1/0/4", "switch": "1/0/5+<1/0/6"}, "label": "=EG +RM1 Dimmen01:(Dimm Wert)", "type": "dimmer"},
+              "i_EG_RM1_Heizen01Betriebsartvorwahl": {"config": {"ga": "20.102:1/0/12+<1/0/13"}, "label": "=EG +RM1 Heizen01:(Betriebsartvorwahl)", "type": "number"},
+              "i_EG_RM1_Jalousie01JalousieAufAb": {"config": {"position": "1/0/10+<1/0/11", "stopMove": "1/0/9", "upDown": "1/0/8"}, "label": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)", "type": "rollershutter"},
+              "i_EG_RM1_Licht01Schalten": {"config": {"ga": "1/0/1+<1/0/2"}, "label": "=EG +RM1 Licht01:(Schalten)", "type": "switch"},
+              "i_EG_RM1_Solltemperatur01SollTemperatur": {"config": {"ga": "9.001:1/0/15"}, "label": "=EG +RM1 Solltemperatur01:(Soll Temperatur)", "type": "number"},
+              "i_EG_RM1_Temperatur01IstTemperatur": {"config": {"ga": "9.001:1/0/14"}, "label": "=EG +RM1 Temperatur01:(Ist Temperatur)", "type": "number"}
             }
           },
           "knx:ip:bridge": {

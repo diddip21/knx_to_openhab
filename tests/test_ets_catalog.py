@@ -20,7 +20,7 @@ CATALOG = ROOT / "tests/fixtures/openhab_e2e"
 CASES = [case for case in load_catalog()["valid"] if case["tier"] != "load"]
 
 
-def generate(source, target, output_format="legacy", *, check=True):
+def generate(source, target, output_format="legacy", *, check=True, measure_memory=False):
     environment = os.environ.copy()
     for key in tuple(environment):
         if key.startswith("KNXOH_"):
@@ -48,6 +48,7 @@ def generate(source, target, output_format="legacy", *, check=True):
             str(target),
             "--format",
             output_format,
+            *(["--measure-memory"] if measure_memory else []),
         ],
         cwd=ROOT,
         env=environment,
@@ -74,6 +75,30 @@ def test_zero_dpt_subtype_is_preserved(tmp_path):
     generate(CATALOG / "t03-metadata/flags-00.json", tmp_path / "output")
     model = json.loads((tmp_path / "output/model.json").read_text(encoding="utf-8"))
     assert model["items"]["i_EG_RM1_Text01Anzeige"]["type"] == "String"
+
+
+def test_protected_archive_is_real_and_requires_correct_password():
+    from xknxproject.exceptions import InvalidPasswordException
+
+    source = CATALOG / "t07-invalid/protected.knxproj"
+    for password in (None, "wrong-password"):
+        with pytest.raises(InvalidPasswordException):
+            XKNXProj(source, password=password, language="de-DE").parse()
+    project = XKNXProj(source, password="synthetic-catalog-password", language="de-DE").parse()
+    assert len(project["group_addresses"]) == 15
+    assert project["info"]["schema_version"] == "21"
+
+
+def test_unknown_dpt_is_omitted_without_losing_supported_siblings(tmp_path):
+    project = json.loads((CATALOG / "t01-parser/project-a.json").read_text(encoding="utf-8"))
+    project["group_addresses"]["1/0/14"]["dpt"] = {"main": 999, "sub": 999}
+    source = tmp_path / "unknown-dpt.json"
+    source.write_text(json.dumps(project), encoding="utf-8")
+    generate(source, tmp_path / "output")
+    model = json.loads((tmp_path / "output/model.json").read_text(encoding="utf-8"))
+    assert "i_EG_RM1_Temperatur01IstTemperatur" not in model["items"]
+    assert "i_EG_RM1_Solltemperatur01SollTemperatur" in model["items"]
+    assert "999" not in json.dumps(model)
 
 
 @pytest.mark.parametrize(
@@ -241,10 +266,11 @@ def test_large_fixture_is_deterministic_and_bounded(tmp_path):
     case = next(case for case in load_catalog()["valid"] if case["tier"] == "load")
     for label in ("first", "second"):
         target = tmp_path / label
-        generate(source_path(case), target)
+        generate(source_path(case), target, measure_memory=True)
         metrics = json.loads((target / "metrics.json").read_text())
         assert metrics["group_addresses"] == metrics["channels"] == 1200
         assert metrics["seconds"] < 45, metrics
+        assert 0 < metrics["peak_traced_bytes"] < 512 * 1024 * 1024, metrics
         assert (
             json.loads((target / "model.json").read_text(encoding="utf-8"))
             == expectation(case)["model"]

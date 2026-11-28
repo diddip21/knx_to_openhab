@@ -1,0 +1,4 @@
+# Synthetic sources/oracles must rebuild byte-identically on Windows and Linux.
+tests/fixtures/openhab_e2e/** text eol=lf
+tests/fixtures/openhab_e2e/**/*.knxproj binary
+tests/smoke/*.sh text eol=lf

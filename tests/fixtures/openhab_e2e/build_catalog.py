@@ -8,12 +8,16 @@ Run with --check in CI; updating runtime expectations is deliberately separate.
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import io
 import json
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
+import pyzipper
 from xknxproject import XKNXProj
 
 HERE = Path(__file__).resolve().parent
@@ -21,10 +25,41 @@ NS = "http://knx.org/xml/project/20"
 APP = "M-FFFF_A-0001-01-0000"
 PROJECT = "P-0001"
 GATEWAY = "192.0.2.1"
+PUBLIC_PASSWORD = "synthetic-catalog-password"
 
 
 def json_bytes(value):
-    return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
+    """One entity per line keeps even the 1,200-GA oracle reviewable."""
+
+    def lines(node, indent=0, collection=""):
+        prefix = " " * indent
+        if isinstance(node, dict) and node:
+            result = ["{"]
+            for index, (key, child) in enumerate(node.items()):
+                heading = " " * (indent + 2) + json.dumps(key, ensure_ascii=False) + ": "
+                if collection in {"items", "channels", "group_addresses", "communication_objects"}:
+                    rendered = [json.dumps(child, ensure_ascii=False)]
+                else:
+                    rendered = lines(child, indent + 2, key)
+                result.append(heading + rendered[0])
+                result.extend(rendered[1:])
+                if index < len(node) - 1:
+                    result[-1] += ","
+            result.append(prefix + "}")
+            return result
+        if isinstance(node, list) and any(isinstance(child, dict) for child in node):
+            result = ["["]
+            for index, child in enumerate(node):
+                rendered = lines(child, indent + 2)
+                result.append(" " * (indent + 2) + rendered[0])
+                result.extend(rendered[1:])
+                if index < len(node) - 1:
+                    result[-1] += ","
+            result.append(prefix + "]")
+            return result
+        return [json.dumps(node, ensure_ascii=False)]
+
+    return ("\n".join(lines(value)) + "\n").encode("utf-8")
 
 
 def element(parent, tag, **attributes):
@@ -45,6 +80,42 @@ def archive_bytes(members):
             info.external_attr = 0o100644 << 16
             archive.writestr(info, content)
     return stream.getvalue()
+
+
+def protected_archive(members):
+    """Real ETS6-style AES container, with a deliberately public fixed salt.
+
+    This deterministic encryption is ONLY for invented public test data. Never
+    use this builder or its salt/password for protecting actual information.
+    """
+    password = base64.b64encode(
+        hashlib.pbkdf2_hmac(
+            "sha256", PUBLIC_PASSWORD.encode("utf-16-le"), b"21.project.ets.knx.org", 65536, 32
+        )
+    )
+    stream = io.BytesIO()
+    outer = {}
+    with patch(
+        "pyzipper.zipfile_aes.Random.new", return_value=io.BytesIO(b"public-test-salt!" * 4)
+    ):
+        with pyzipper.AESZipFile(
+            stream, "w", compression=ZIP_STORED, encryption=pyzipper.WZ_AES
+        ) as archive:
+            archive.setpassword(password)
+            for name, content in sorted(members.items()):
+                if name.endswith(".xml"):
+                    content = content.replace(NS.encode(), NS.replace("/20", "/21").encode())
+                if name.startswith(PROJECT + "/"):
+                    info = pyzipper.zipfile_aes.AESZipInfo(
+                        name.split("/", 1)[1], date_time=(1980, 1, 1, 0, 0, 0)
+                    )
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    archive.writestr(info, content)
+                else:
+                    outer[name] = content
+    outer[PROJECT + ".zip"] = stream.getvalue()
+    return archive_bytes(outer)
 
 
 def records(kind="basic", rooms=2, version="a"):
@@ -351,6 +422,10 @@ def build(target=HERE, check=False):
         source["group_addresses"]["1/0/16"] = duplicate
         save(invalid / "colliding-names.json", json_bytes(source))
         save(invalid / "malformed.json", b'{"info":\n')
+        save(invalid / "protected.knxproj", protected_archive(project_members(records(rooms=1))))
+        source = json.loads((target / "t01-parser/project-a.json").read_bytes())
+        source["group_addresses"]["1/0/14"].pop("address")
+        save(invalid / "missing-ga.json", json_bytes(source))
 
 
 if __name__ == "__main__":

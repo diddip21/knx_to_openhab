@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 
-def generate(source: Path, target: Path, output_format: str):
+def generate(source: Path, target: Path, output_format: str, measure_memory=False):
     # Import only after the caller has selected isolated KNXOH_* paths.
     from xknxproject import XKNXProj
 
@@ -22,6 +22,10 @@ def generate(source: Path, target: Path, output_format: str):
     from openhab_yaml import validate_model
 
     started = time.monotonic()
+    if measure_memory:
+        import tracemalloc
+
+        tracemalloc.start()
     project = (
         json.loads(source.read_text(encoding="utf-8"))
         if source.suffix == ".json"
@@ -79,6 +83,9 @@ def generate(source: Path, target: Path, output_format: str):
         "links": sum(bool(item.get("channel")) for item in model["items"].values()),
         "unused_addresses": len(generator.all_addresses),
     }
+    if measure_memory:
+        metrics["peak_traced_bytes"] = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
     (target / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(metrics), flush=True)
 
@@ -88,5 +95,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("--format", choices=("legacy", "yaml"), default="legacy")
+    parser.add_argument("--measure-memory", action="store_true")
     args = parser.parse_args()
-    generate(args.source.resolve(), args.target.resolve(), args.format)
+    generate(args.source.resolve(), args.target.resolve(), args.format, args.measure_memory)

@@ -152,7 +152,7 @@ def test_homekit_mode_override_round_trip(page: Page, flask_server, ui_server_en
 def test_bridge_setup_checks_openhab_then_saves_siblings(
     page: Page, flask_server, ui_server_environment
 ):
-    """Emulate the openHAB adapter; keep actual Flask configuration writes."""
+    """Emulate the restricted local helper; keep actual Flask config writes."""
     calls = []
 
     def bridges(route):
@@ -177,7 +177,9 @@ def test_bridge_setup_checks_openhab_then_saves_siblings(
     page.locator("#conf-homekit-stop").check()
     page.locator("#conf-homekit-stop-same").check()
     page.locator("#homekit-bridge-status").click()
-    expect(page.locator("#homekit-bridge-message")).to_contain_text("2 bridges configured")
+    expect(page.locator("#homekit-bridge-message")).to_contain_text(
+        "2 bridges planned in local files"
+    )
     page.locator("#homekit-bridge-setup").click()
     expect(page.locator("#homekit-bridge-message")).to_contain_text("generator setting saved")
     assert calls == [("GET", None), ("POST", {"count": 2})]
@@ -191,7 +193,7 @@ def test_bridge_setup_checks_openhab_then_saves_siblings(
 
 
 @pytest.mark.ui
-@pytest.mark.parametrize("code", ["credentials", "addon_missing", "unavailable", "file_managed"])
+@pytest.mark.parametrize("code", ["setup_required", "conflict", "unavailable", "busy"])
 def test_bridge_setup_failure_does_not_save_generator_settings(
     page: Page, flask_server, ui_server_environment, code
 ):
@@ -234,7 +236,9 @@ def test_setup_reports_partial_success_if_generator_save_fails(page: Page, flask
     expect(page.locator("#homekit-bridge-message")).to_contain_text(
         "generator setting could not be saved"
     )
-    expect(page.locator("#homekit-bridge-message")).to_contain_text("bridges are retained")
+    expect(page.locator("#homekit-bridge-message")).to_contain_text(
+        "bridge file configuration is retained"
+    )
 
 
 @pytest.mark.ui

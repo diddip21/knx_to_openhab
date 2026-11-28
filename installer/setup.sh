@@ -455,6 +455,10 @@ sudo install -d -o root -g root -m 0755 /usr/local/libexec/knx_to_openhab
 sudo install -o root -g root -m 0755 \
     "$REPO_ROOT/installer/provision_managed_outputs.py" \
     /usr/local/libexec/knx_to_openhab/provision_managed_outputs.py
+for helper in configure_homekit.py homekit_files.py; do
+    sudo install -o root -g root -m 0755 \
+        "$REPO_ROOT/installer/$helper" "/usr/local/libexec/knx_to_openhab/$helper"
+done
 
 echo "Migrating configuration, jobs, staging data and backups"
 sudo "$BASE/venv/bin/python" "$BASE/installer/migrate_runtime_data.py" \
@@ -503,7 +507,8 @@ fi
 sudo usermod -a -G openhab "$SERVICE_USER"
 echo "Restricting OpenHAB writes to generated output files"
 sudo "$BASE/venv/bin/python" "$BASE/installer/provision_managed_files.py" \
-    --service-user "$SERVICE_USER" --openhab-group openhab
+    --service-user "$SERVICE_USER" --openhab-group openhab \
+    --openhab-userdata "${OPENHAB_USERDATA:-}"
 
 echo "Installing restricted sudoers policy for service operations"
 sudo bash "$BASE/installer/migrate_sudoers.sh"

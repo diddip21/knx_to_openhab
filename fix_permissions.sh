@@ -51,7 +51,8 @@ if [ ! -x "$PYTHON" ]; then
     PYTHON="python3"
 fi
 sudo "$PYTHON" "$INSTALL_DIR/installer/provision_managed_files.py" \
-    --service-user "$SERVICE_USER" --openhab-group openhab
+    --service-user "$SERVICE_USER" --openhab-group openhab \
+    --openhab-userdata "${OPENHAB_USERDATA:-}"
 
 # Install the package helper outside the service user's writable application tree.
 if [[ -f "$INSTALL_DIR/installer/service_update.sh" ]]; then
@@ -63,6 +64,10 @@ sudo install -d -o root -g root -m 0755 /usr/local/libexec/knx_to_openhab
 sudo install -o root -g root -m 0755 \
     "$INSTALL_DIR/installer/provision_managed_outputs.py" \
     /usr/local/libexec/knx_to_openhab/provision_managed_outputs.py
+for helper in configure_homekit.py homekit_files.py; do
+    sudo install -o root -g root -m 0755 \
+        "$INSTALL_DIR/installer/$helper" "/usr/local/libexec/knx_to_openhab/$helper"
+done
 
 # Replace the sudoers entry so repairs also remove obsolete broad permissions.
 sudo bash "$INSTALL_DIR/installer/migrate_sudoers.sh"

@@ -1168,13 +1168,13 @@ if FLASK_AVAILABLE:
 
         try:
             if request.method == "GET":
-                return jsonify(configured_client(cfg.get("openhab_path")).status())
+                return jsonify(configured_client().status())
             payload = request.get_json(silent=True)
             if not isinstance(payload, dict) or "count" not in payload:
                 return jsonify({"error": "count is required", "code": "invalid_count"}), 400
             count = bridge_count({"homekit_bridge_count": payload["count"]})
             with job_mgr.operation_lock:
-                return jsonify(configured_client(cfg.get("openhab_path")).ensure_count(count))
+                return jsonify(configured_client().ensure_count(count))
         except HomekitBridgeError as error:
             return jsonify({"error": str(error), "code": error.code}), error.status
         except ValueError:

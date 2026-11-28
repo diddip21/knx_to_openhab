@@ -1,163 +1,162 @@
-# HomeKit-Bridge-Zuordnung (Issue #113)
+# HomeKit-Bridges: Zuordnung und tokenfreie Einrichtung
 
-## Entscheidung vor der Umsetzung
+## Verhalten und sichere Vorgaben
 
-Ausgangspunkt ist `dev` bei `4c0a26d`; frühere Issue-Kommentare sind keine
-Grundlage dieses Plans. Die Korrektur umfasst Generator, Legacy-/YAML-Ausgabe,
-Konfiguration, API, HomeKit-Einstellungen und Regressionstests.
+Ohne `general.homekit_bridge_count` und mit dem Standardwert `1` bleiben alle
+Accessories auf Bridge 1. Auch nach 130 Accessories wird keine weitere Bridge
+vorausgesetzt. Oberhalb dieser Planungsschwelle erscheint eine Warnung; eine
+bereits überbelegte reale Bridge wird dadurch nicht repariert.
 
-- Fehlende Konfiguration und `general.homekit_bridge_count = 1` ordnen alle
-  Accessories Bridge 1 zu. Auch nach 130 Accessories wird keine weitere Bridge
-  vorausgesetzt. Oberhalb dieser Planungsschwelle erscheint eine Warnung.
-- Eine ganze JSON-Zahl größer als 1 bestätigt, dass die Bridges 1 bis N bereits
-  eingerichtet sind. Nur dann wird nach jeweils 130 Accessories weiterverteilt.
-  Bei mehr als N × 130 Accessories scheitert die Generierung vor Export/Deployment.
-  Ungültige Werte werden beim Speichern und im Generator zurückgewiesen.
-- Gezählt werden eigenständige HomeKit-Items und HomeKit-Root-Gruppen, jeweils
-  einmal. Characteristics einer solchen Gruppe zählen nicht zusätzlich und
-  tragen kein eigenes `instance`. Die vorhandene Geräteerkennung in den drei
-  Durchläufen bleibt erhalten: zuerst Zuordnungen zusammengehöriger Adressen,
-  anschließend noch nicht verbrauchte Einzeladressen. Die Bridge-Zuordnung
-  erfolgt erst beim Erzeugen eines Accessories, nicht beim Auflösen seiner GAs.
-- Legacy verwendet das unquotierte `instance=2`. Im strukturierten Modell und
-  YAML wird ausschließlich der unquotierte positive Integer `homekit.instance`
-  in eine Zahl umgewandelt. Andere Schlüssel und Typen bleiben erhalten.
-- Tests prüfen den bisherigen Fehler, Bridge 2, komplexe Accessories, 129/130/131,
-  Kapazitätsüberschreitung, ungültige Werte und das Erhalten benachbarter Optionen.
-  Golden-Dateien werden regeneriert; Core-, UI-, Format-/Lint- und Diff-Prüfungen
-  werden ausgeführt und ihre Grenzen dokumentiert.
+Eine ausdrücklich eingetragene ganze Zahl N > 1 verteilt jeweils 130 Accessories
+auf die Bridges 1 bis N. Bei mehr als N × 130 Accessories scheitert die
+Generierung vor dem Export. Eine komplexe HomeKit-Root-Gruppe zählt einmal;
+ihre Characteristics zählen nicht zusätzlich und erhalten kein eigenes
+`instance`. Die drei Durchläufe der Geräteerkennung bleiben unverändert.
+Legacy schreibt `instance=2` unquotiert; YAML enthält dafür eine Zahl.
+Andere Metadaten, Schlüssel und Endlagen-/Stop-Optionen behalten ihr Verhalten.
 
-## Historischer Befund und Kompatibilität
+## Einrichtung auf demselben Gerät
 
-Der [Commit d6a0bc8 vom 22.07.2024](https://github.com/diddip21/knx_to_openhab/commit/d6a0bc81b187c7f41e91df2a8d6a19fb676d991b)
-führte die Verteilung mit `instance` ein. [b53e2e4 vom 30.07.2024](https://github.com/diddip21/knx_to_openhab/commit/b53e2e478b16139dc8034552194d48d15c57a7ee)
-änderte den Schlüssel zu `Instance`. Gemeint war eine Bridge, keine Accessory-ID.
-Schon [openHAB 4.2.0](https://github.com/openhab/openhab-addons/blob/4.2.0/bundles/org.openhab.io.homekit/src/main/java/org/openhab/io/homekit/internal/HomekitTaggedItem.java)
-definiert den Schlüssel kleingeschrieben. Der [Selektor in 5.2.4](https://github.com/openhab/openhab-addons/blob/5.2.4/bundles/org.openhab.io.homekit/src/main/java/org/openhab/io/homekit/internal/HomekitChangeListener.java)
-liest diesen Schlüssel als Java `Number`; fehlende oder anders typisierte Werte
-fallen auf Bridge 1 zurück. Er überspringt untergeordnete Characteristics bei
-der Root-Erzeugung. Die gezielte Korrektur gilt für beide Exportformate und
-verändert weder andere HomeKit-Schlüssel noch KNX-Kanäle oder Template-Wrapper.
+Der Generator und openHAB werden lokal auf demselben Linux-Gerät betrieben.
+Die Bridge-Einrichtung verwendet **lokale Dateien**, keinen openHAB-API-Token.
 
-## Bedienung und Migration
+1. Die HomeKit-Systemintegration muss in openHAB installiert sein.
+2. Im HomeKit-Tab die gewünschte Anzahl eintragen, beispielsweise 2.
+3. **Dateikonfiguration prüfen** zeigt die bekannten Werte aus den lokalen
+   Konfigurationsdateien. Das ist keine Abfrage laufender Bridges.
+4. **Bridges einrichten & speichern** schreibt die Anzahl in die native
+   HomeKit-Servicekonfiguration und speichert danach den Generatorwert.
+5. Prüfen, ob openHAB die Datei übernommen hat. Jede zusätzliche Bridge in
+   Apple Home koppeln. Danach Items neu generieren, Vorschau prüfen und deployen.
 
-Im HomeKit-Tab bleibt die Bridge-Anzahl zunächst 1. Für die CLI gilt dieselbe
-Vorgabe bei fehlendem Schlüssel. Beispiel für zwei **bereits konfigurierte**
-Bridges im bestehenden `general`-Objekt der Generator-Konfiguration:
+Die [offizielle HomeKit-Anleitung](https://www.openhab.org/addons/integrations/homekit/#global-configuration)
+unterstützt `$OPENHAB_CONF/services/homekit.cfg` mit beispielsweise:
+
+```properties
+org.openhab.homekit:instances=2
+```
+
+Das Add-on verwendet fortlaufende Ports. Die Kopplung jeder zusätzlichen Bridge
+in Apple Home bleibt manuell; eine Zuweisung an eine fehlende Bridge macht das
+Accessory unsichtbar. Die [Anleitung zu mehreren Instanzen](https://www.openhab.org/addons/integrations/homekit/#multiple-instances)
+nennt 149 Geräte neben der Bridge als Protokollgrenze. Die 130er-Schwelle des
+Generators ist eine konservative Verteilungsregel. Manuell angelegte weitere
+Accessories werden dabei nicht mitgezählt.
+
+Das normale Speichern der Generator-Konfiguration bleibt möglich, wenn die
+Bridges bereits anderweitig eingerichtet wurden. Für die CLI gilt derselbe
+Generatorwert im vorhandenen `general`-Objekt:
 
 ```json
 "homekit_bridge_count": 2
 ```
 
-Das reine Speichern der Zahl erzeugt keine Bridges. Die zusätzliche Aktion
-**Bridges einrichten & speichern** ergänzt sie über die lokale openHAB-API und
-speichert danach die Generator-Einstellung. Anschließend jede zusätzliche
-Bridge in Apple Home koppeln, Items neu generieren, Vorschau prüfen und deployen. Die
-[versionierte Add-on-Anleitung](https://github.com/openhab/openhab-addons/blob/5.2.4/bundles/org.openhab.io.homekit/README.md#multiple-instances)
-beschreibt die Einrichtung; eine Zuweisung an eine fehlende Bridge ist unsichtbar.
-Die dort genannte Protokollgrenze beträgt 149 Geräte neben der Bridge. Die
-130er-Schwelle hier ist eine konservative Verteilungsregel, keine Erhöhung
-dieser Grenze. Weitere, manuell angelegte Accessories sind darin nicht enthalten.
+## Was der lokale Helfer ändert
 
-Bestehende Ein-Bridge-Konfigurationen brauchen keine Migration des Schlüssels.
-Neu generieren, Ausgabe kontrollieren und über den üblichen gesicherten
-Deployment-Weg übernehmen. Vorhandene manuelle Metadaten werden nicht repariert.
-Bei großen Ein-Bridge-Projekten war die bisherige Verteilung wegen `Instance`
-wirkungslos; die neue Vorgabe hält diese Zuordnung aufrecht. Sie löst keine
-bereits vorhandene Überbelegung der realen Bridge.
+Der Helfer ändert ausschließlich den Zahlenwert der HomeKit-Einstellung
+`instances`. Gibt es eine eindeutige Definition in einer vorhandenen
+`services/*.cfg`, bleibt sie an ihrem bisherigen Ort. Ohne vorhandene Definition wird der
+voll qualifizierte Schlüssel in `services/homekit.cfg` ergänzt.
 
-Bei expliziter Verteilung können sich Zuordnungen ändern, wenn Accessories
-hinzukommen/entfallen oder sich die Generierungsreihenfolge ändert. Vor dem
-Deployment den Export prüfen; Apple-Home-Räume und Automationen nachprüfen.
-Keine automatische Pairing-Löschung. Die Einrichtungsaktion ändert ausschließlich
-die Anzahl der Instanzen in der Add-on-Konfiguration.
-Endlagen-, Lamellen- und Stop-Optionen bleiben eigenständig erhalten.
+Kommentare, PIN, Name, Netzwerkadresse, weitere Optionen und Zeilenenden bleiben
+erhalten. Eigentümer, Dateirechte und vorhandene erweiterte Attribute werden
+beibehalten. Das Ersetzen erfolgt über eine synchronisierte temporäre Datei
+und atomare Umbenennung. Mehrdeutige Definitionen, nicht unterstützte Zahlen,
+Symlinks/Hardlinks und erkannte parallele Änderungen führen zum Abbruch.
 
-## Zusätzliche Bridges direkt einrichten
+Ein exklusiver `pid:org.openhab.homekit`-Abschnitt kann bei erneutem Einlesen
+auch andere, nur in Main UI gespeicherte Werte zurücksetzen. Deshalb wird eine
+notwendige Änderung einer solchen Datei zur manuellen Prüfung zurückgewiesen;
+Lesen und ein bereits ausreichender unveränderter Wert bleiben möglich.
 
-Die HomeKit-Systemintegration muss bereits in openHAB installiert sein.
-**openHAB-Bridges prüfen** zeigt die konfigurierte Anzahl und den Portbereich.
-**Bridges einrichten & speichern** liest diese Anzahl, erhöht bei Bedarf nur
-`instances` und liest die Einstellung anschließend erneut zur Bestätigung.
-Ist bereits eine höhere Anzahl vorhanden, bleibt sie erhalten. Ein vollständiger
-Neustart wird nicht ausgelöst. Das Add-on startet zusätzliche Instanzen selbst;
-die Sichtbarkeit über mDNS und in Apple Home ist damit noch nicht nachgewiesen.
+Um zuvor in Main UI eingerichtete höhere Anzahlen zu erhalten, liest der Helfer
+zusätzlich `$OPENHAB_USERDATA/config/org/openhab/homekit.config`. Diese
+ConfigAdmin-Datei wird **nicht verändert**. Gespeichert wird mindestens das
+Maximum aus bekanntem Dateiwert, zuletzt gespeichertem ConfigAdmin-Wert und
+gewünschter Anzahl. Die Zahl wird dadurch nicht absichtlich verringert.
+Während der Einrichtung keine parallelen manuellen HomeKit-Änderungen vornehmen;
+ein Dateischreibvorgang ist keine atomare Transaktion mit der laufenden Java-Anwendung.
 
-Die Aktion verwendet einen partiellen `PUT` auf
-`/rest/services/org.openhab.homekit/config` mit ausschließlich `{"instances": N}`.
-Die [openHAB-REST-Implementierung](https://github.com/openhab/openhab-core/blob/4.2.0/bundles/org.openhab.core.io.rest.core/src/main/java/org/openhab/core/io/rest/core/config/ConfigurationService.java)
-ergänzt solche Parameter ohne die übrige Konfiguration zu ersetzen.
-PIN, Name, Netzwerkadresse, Setup-ID und weitere Optionen werden weder
-zurückgeschrieben noch in der Web UI ausgegeben oder in Backups kopiert.
-Der [HomeKit-Lebenszyklus](https://github.com/openhab/openhab-addons/blob/5.2.4/bundles/org.openhab.io.homekit/src/main/java/org/openhab/io/homekit/internal/HomekitImpl.java)
-zeigt auch, warum keine automatische Reduktion erfolgt: Entfernte Instanzen
-können ihren Pairing-Speicher verlieren.
+Vor einer Änderung entsteht eine Sicherung im geschützten Verzeichnis
+`$KNXOH_CONFIG_DIR/homekit-backups` (Verzeichnis `0700`, Dateien `0600`, root).
+Sie enthält den vorherigen Dateiinhalt, bei vorhandener PIN also vertrauliche
+Daten. Die Web UI erhält nur eine Bestätigung, keine Inhalte dieser Sicherung.
+Die Sicherung dient der gezielten administrativen Wiederherstellung.
 
-Die Einrichtung ist ein eigener Schritt vor der Dateivorschau und dem normalen
-Deployment. Ein Rollback von Items entfernt keine Bridges. Scheitert nach der
-Einrichtung das Speichern der Generator-Konfiguration, meldet die UI diesen
-Teilerfolg; die neu eingerichteten Bridges bleiben erhalten. Speichern erneut
-versuchen. Nach einer Zeitüberschreitung zuerst den Status prüfen, da die Änderung
-bereits angekommen sein könnte. Die App führt keine blinde Wiederholung und
-keine automatische Rücknahme der Bridge-Anzahl aus. Während der Einrichtung
-keine parallelen manuellen Änderungen an der HomeKit-Anzahl vornehmen; die
-openHAB-API bietet hier keinen atomaren Vergleich mit dem zuvor gelesenen Wert.
+Ein Item-Rollback oder eine kleinere Aufteilungszahl entfernt keine Bridges und
+löscht keine Pairings. Auch wenn der anschließende Generator-Save scheitert,
+bleibt die additive Dateikonfiguration erhalten; die UI meldet den Teilerfolg.
+Bei einer Zeitüberschreitung zuerst erneut prüfen, da die Datei bereits geändert
+sein könnte. Keine blinde Wiederholung oder automatische Reduktion.
 
-Bei einer expliziten `instances`-Angabe in `services/*.cfg` oder einem exklusiven
-HomeKit-`pid:`-Abschnitt blockiert die App eine Erhöhung über REST. Diese Dateien
-bleiben unverändert, damit eine spätere Dateieinlesung die REST-Einstellung nicht
-unbemerkt zurücksetzt. Dort gezielt `org.openhab.homekit:instances=N` anpassen
-und anschließend erneut prüfen. Bei unerreichbarem openHAB, fehlenden Rechten,
-ungültiger Antwort oder fehlender Bestätigung wird kein Erfolg behauptet.
+## Installer und Berechtigungen
 
-### API-Zugang auf dem openHAB-Rechner
+Der aktuelle Installer bzw. `fix_permissions.sh` installiert die root-eigenen
+Helfer unter `/usr/local/libexec/knx_to_openhab/` und die exakte sudoers-Aktion
+`knxohui-service-update homekit-bridges`. Die Web UI erhält keine allgemeinen
+Schreibrechte auf `services/` und keine freie Root-Kommandoausführung.
 
-Standardziel ist `http://127.0.0.1:8080/rest`. Für einen anderen lokalen Port kann
-der Dienstadministrator `KNXOH_OPENHAB_REST_URL` über einen systemd-Drop-in
-setzen; zugelassen sind ausschließlich Loopback-Adressen (`127.0.0.1`, `::1`,
-`localhost`) mit HTTP(S). Keine Weiterleitungen oder Umgebungs-Proxys.
+Der privilegierte Helfer läuft mit Python `-I`, lädt nur geprüften
+installer-eigenen Code und akzeptiert ausschließlich Status bzw. eine numerische
+Mindestanzahl über seine lokale JSON-Schnittstelle. Pfade können dabei nicht
+mitgegeben werden. Eine eigene Sperre serialisiert diese Aktionen über Prozesse.
+Der bestehende Web-UI-Login und der Origin-/CSRF-Schutz gelten weiterhin.
 
-Falls openHAB Administratorrechte verlangt, in dessen Main-UI-Profil einen
-Administrator-API-Token anlegen. Den Token als einzelne Zeile in
-`$KNXOH_CONFIG_DIR/openhab_api_token` hinterlegen, bei Standardinstallation
-`/etc/knx_to_openhab/openhab_api_token`, mit Eigentümer `root:knxohui` und Modus
-`0640`. Der Dienst muss die Datei lesen können. In der lokalen Entwicklungsumgebung
-liegt sie im konfigurierten Backend-Konfigurationsverzeichnis. Keine Tokens in
-`config.json`, Generator-Einstellungen, URLs oder Screenshots eintragen.
-Die Authentifizierung folgt der [offiziellen REST-Anleitung](https://www.openhab.org/docs/configuration/restdocs.html#authentication)
-mit API-Token als Basic-Benutzername und leerem Passwort. Die vorhandene
-Zugriffskontrolle der Web UI schützt auch diese Einrichtungsaktion.
+Konfigurations- und Userdata-Verzeichnis werden beim Setup erkannt und als
+root-geschützte Pfade registriert. Standardinstallationen liefern die Userdata-
+Angabe über `openhab-cli info`. Bei abweichenden Installationen kann der
+Administrator `OPENHAB_USERDATA` beim Setup/Berechtigungsrepair ausdrücklich
+setzen. Ist der Pfad unbekannt oder der Helfer noch nicht installiert, zeigt
+die UI eine Setup-Meldung; es wird kein Pfad geraten oder Token verlangt.
 
-Für die CLI unter denselben Dienst-/Pfadumgebungsvariablen:
+Bestehende Installationen benötigen einmal das aktuelle Setup oder die
+Berechtigungsreparatur aus demselben Versionsstand. Der normale App-Updater
+erteilt sich keine neuen Root-Rechte. Auf einem frisch eingerichteten Gerät
+erfolgt die Installation des Helfers zusammen mit dem übrigen Setup.
+
+Die CLI verwendet unter dem Dienstbenutzer und der installierten Python-/
+Pfadumgebung dieselbe eingeschränkte lokale Aktion:
 
 ```sh
-python -m web_ui.backend.homekit_bridges             # Status lesen
+python -m web_ui.backend.homekit_bridges             # lokale Dateiwerte prüfen
 python -m web_ui.backend.homekit_bridges --count 2   # mindestens zwei Bridges
 ```
 
-Danach `general.homekit_bridge_count` auf die gewünschte Aufteilungszahl setzen
-und die normale Generierung starten. Der CLI-Einrichtungsschritt ändert keine
-Generator-Konfiguration und keine manuell gepflegte openHAB-Datei.
+Der CLI-Einrichtungsschritt verändert keine Generator-Konfiguration. Danach den
+Generatorwert setzen und wie gewohnt generieren. Frühere API-Token-Dateien
+werden nicht mehr gelesen; sie bleiben zum Schutz bestehender privater Dateien
+von Git und Release-Archiven ausgeschlossen.
 
-## Oberfläche
+## Historischer Befund
 
-Der Screenshot zeigt den echten Flask-Testserver nach Speichern und Neuladen:
-zwei ausdrücklich konfigurierte Bridges, Endlagen aus und beide Stop-Optionen an.
-Er verwendet isolierte Testkonfiguration ohne persönliche Projektdaten.
+[d6a0bc8 vom 22.07.2024](https://github.com/diddip21/knx_to_openhab/commit/d6a0bc81b187c7f41e91df2a8d6a19fb676d991b)
+führte `instance` für die Bridge-Verteilung ein.
+[b53e2e4 vom 30.07.2024](https://github.com/diddip21/knx_to_openhab/commit/b53e2e478b16139dc8034552194d48d15c57a7ee)
+änderte den Schlüssel zu `Instance`. Gemeint war eine Bridge, keine Accessory-ID.
+Schon [openHAB 4.2.0](https://github.com/openhab/openhab-addons/blob/4.2.0/bundles/org.openhab.io.homekit/src/main/java/org/openhab/io/homekit/internal/HomekitTaggedItem.java)
+verwendet Kleinschreibung. Der [Selektor in 5.2.4](https://github.com/openhab/openhab-addons/blob/5.2.4/bundles/org.openhab.io.homekit/src/main/java/org/openhab/io/homekit/internal/HomekitChangeListener.java)
+erwartet eine Zahl; fehlende/anders typisierte Angaben fallen auf Bridge 1 zurück.
+Der [Lebenszyklus der Integration](https://github.com/openhab/openhab-addons/blob/5.2.4/bundles/org.openhab.io.homekit/src/main/java/org/openhab/io/homekit/internal/HomekitImpl.java)
+erklärt auch die Vorsicht beim Reduzieren: Entfernte Instanzen können ihren
+Pairing-Speicher verlieren.
 
-![HomeKit-Einstellungen mit Bridge-Anzahl und unabhängigen Rollladenoptionen](screenshots/homekit-settings.png)
+Die PID-Zuordnung der nativen Dateien folgt dem
+[ConfigDispatcher in openHAB 5.2.4](https://github.com/openhab/openhab-core/blob/5.2.4/bundles/org.openhab.core.config.dispatch/src/main/java/org/openhab/core/config/dispatch/internal/ConfigDispatcher.java).
+Die unterstützten integralen ConfigAdmin-Werte folgen dem
+[Felix-Konfigurationsformat](https://github.com/apache/felix-dev/blob/master/configadmin/src/main/java/org/apache/felix/cm/file/ConfigurationHandler.java).
 
-Die zweite Ansicht zeigt die bestätigte Einrichtung mit dem HTTP-Adapter im
-Browser-Test emuliert. Die Generator-Einstellung wird am echten Flask-Server
-gespeichert. Das ist kein Nachweis für reale Bridges in Apple Home.
+## Oberfläche und offene Laufzeitprüfung
 
-![HomeKit-Bridge-Einrichtung und Hinweis zur Kopplung](screenshots/homekit-bridge-setup.png)
+Die Ansichten stammen aus dem echten, isolierten Flask-Testserver mit anonymen
+Testdaten. Im Browser-Test wird der lokale Helfer emuliert; seine tatsächlichen
+Dateioperationen haben separate Linux-Tests. Das ersetzt keine reale openHAB-Abnahme.
 
-## Noch offene Laufzeitprüfung
+![HomeKit-Einstellungen und unabhängige Rollladenoptionen](screenshots/homekit-settings.png)
 
-Quellenanalyse und Exporttests belegen keine erfolgreiche reale Bridge-Zuordnung.
-Mit installierter openHAB-/Add-on-Version dokumentieren: einfache Accessories
-und eine komplexe Root-Gruppe auf Bridge 2, Sichtbarkeit in Apple Home und
-unveränderte Characteristics/Stop-/Endlagenfunktion. Mit einer Bridge außerdem
-prüfen, dass die Korrektur keine zusätzliche Instanz voraussetzt. Diese Prüfung
-bleibt offen, bis echte Laufzeitbelege vorliegen; Issue #113 bleibt entsprechend offen.
+![Tokenfreie lokale HomeKit-Bridge-Einrichtung](screenshots/homekit-bridge-setup.png)
+
+Mit installierter openHAB-/Add-on-Version bleibt zu prüfen: Übernahme der Datei,
+mDNS-Sichtbarkeit, Kopplung zusätzlicher Bridges und einfache/komplexe Accessories
+auf Bridge 2 samt unveränderten Characteristics, Endlagen- und Stop-Funktionen.
+Quellenanalyse, Dateiverifikation und Exporttests belegen diese Laufzeitpunkte
+nicht. Issue #113 bleibt bis zu entsprechenden Belegen geöffnet.

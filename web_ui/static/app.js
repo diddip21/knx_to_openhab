@@ -2065,7 +2065,7 @@ async function homekitBridgeRequest(count = null) {
     })
     const result = await response.json().catch(() => ({}))
     if (!response.ok) {
-      const code = ['credentials', 'addon_missing', 'invalid_count', 'not_verified', 'connection', 'file_managed'].includes(result.code)
+      const code = ['setup_required', 'invalid_count', 'not_verified', 'conflict', 'busy'].includes(result.code)
         ? result.code : 'unavailable'
       setLocalizedMessage(message, `settings.homekitError.${code}`, {}, 'status-message error')
       return null
@@ -2098,8 +2098,8 @@ async function setupHomekitBridges() {
   if (!result) return
   const buttons = ['homekit-bridge-status', 'homekit-bridge-setup'].map(id => document.getElementById(id))
   buttons.forEach(button => { button.disabled = true })
-  // Create/verify bridges first. If saving fails, leave the additional bridges
-  // intact so a concurrent Apple Home pairing is never deleted by rollback.
+  // Persist/verify the native file first. Keep its additive count if saving
+  // generator settings fails; decreasing it could remove an Apple Home pairing.
   const saved = await saveConfig(false)
   buttons.forEach(button => { button.disabled = false })
   setLocalizedMessage(message, saved ? 'settings.homekitSetupDone' : 'settings.homekitSetupSaveFailed', {

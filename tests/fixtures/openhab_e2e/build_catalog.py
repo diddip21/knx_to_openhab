@@ -405,7 +405,7 @@ def build(target=HERE, check=False):
             project = normalize_parser(XKNXProj(temp_archive, language="de-DE").parse())
             save(target / name / f"project-{version}.knxproj", archive)
             save(target / name / f"project-{version}.json", json_bytes(project))
-        # Explicit project flags are parser-dump inputs: xknxproject 3.8 does
+        # Explicit project flags are parser-dump inputs: xknxproject 3.12 does
         # not export ProjectInformation.Comment (tracked by #90).
         source = json.loads((target / "t03-metadata/project-a.json").read_bytes())
         for homekit in (False, True):

@@ -2,6 +2,10 @@
 
 This repository contains automated tests to ensure the application works reliably across platforms (especially Raspberry Pi with DietPi).
 
+The [public synthetic ETS catalog](fixtures/openhab_e2e/README.md) documents the
+T01–T09 fixtures, fixed runtime manifests, negative cases, rebuild commands and
+the real Debian/openHAB 5.2 upload/deploy/REST/log workflow for issue #93.
+
 ## Test Structure
 
 ```

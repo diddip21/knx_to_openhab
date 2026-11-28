@@ -75,6 +75,9 @@ python3 tests/smoke/create_openhab_admin.py "$OPENHAB_SMOKE_USER" "$OPENHAB_SMOK
 # Matching openhab-addons is installed locally. Use Karaf's supported feature
 # installation and record resolver failures instead of relying on a silent
 # asynchronous add-on queue or external Maven availability.
+export OPENHAB_HOME=/usr/share/openhab OPENHAB_CONF=/etc/openhab OPENHAB_USERDATA=/var/lib/openhab
+export KARAF_HOME=/usr/share/openhab/runtime KARAF_BASE=/var/lib/openhab KARAF_DATA=/var/lib/openhab
+export KARAF_ETC=/var/lib/openhab/etc
 timeout 180 /usr/share/openhab/runtime/bin/client -u openhab -p habopen -r 20 \
     'feature:install openhab-binding-knx openhab-binding-telegram' \
     > "$REPORT/addon-install-console.log" 2>&1

@@ -83,6 +83,10 @@ timeout 180 /usr/share/openhab/runtime/bin/client -u openhab -p habopen -r 20 -b
 feature:install openhab-binding-knx openhab-binding-telegram
 feature:list -i
 KARAF
+# Installing features can refresh REST bundles. Re-establish authenticated
+# readiness after that refresh before starting any deployment/log baseline.
+python3 tests/smoke/create_openhab_admin.py "$OPENHAB_SMOKE_USER" "$OPENHAB_SMOKE_PASSWORD" \
+    > "$REPORT/admin-after-bindings.log" 2>&1
 # REST becoming reachable precedes add-on and auth-registry initialization.
 # Establish a stable authenticated binding-ready condition before log baselines.
 PYTHONPATH="$REPO" /opt/knx_to_openhab/venv/bin/python - "$REPORT" <<'PY'
@@ -92,15 +96,6 @@ import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from tests.smoke.verify_openhab_rest import fetch
-import os
-import requests
-# Apply and observe the add-on configuration through openHAB itself. This also
-# works when the package's first-start ConfigAdmin initialization precedes the
-# filesystem watcher for services/addons.cfg.
-response = requests.put('http://127.0.0.1:8080/rest/services/org.openhab.addons/config',
-    auth=(os.environ['OPENHAB_SMOKE_USER'], os.environ['OPENHAB_SMOKE_PASSWORD']),
-    headers={'Content-Type': 'application/json'}, json={'remote': False, 'binding': 'knx,telegram'}, timeout=20)
-response.raise_for_status()
 deadline = time.monotonic() + 240
 stable = None
 diagnostic = {}

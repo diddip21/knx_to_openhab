@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "valid": [
+    {"id": "t01-parser", "source": "project-a.knxproj", "tier": "short"},
+    {"id": "t02-functions", "source": "project-a.knxproj", "tier": "short"},
+    {"id": "t03-metadata", "source": "flags-00.json", "tier": "short"},
+    {"id": "t03-metadata", "source": "flags-01.json", "tier": "short"},
+    {"id": "t03-metadata", "source": "flags-10.json", "tier": "short"},
+    {"id": "t03-metadata", "source": "flags-11.json", "tier": "short"},
+    {"id": "t04-changes", "source": "project-a.knxproj", "tier": "short"},
+    {"id": "t04-changes", "source": "project-b.knxproj", "tier": "short"},
+    {"id": "t05-special", "source": "project-a.knxproj", "tier": "short"},
+    {"id": "t06-structure", "source": "project-a.knxproj", "tier": "short"},
+    {"id": "t06-two-level", "source": "project-a.knxproj", "tier": "short"},
+    {"id": "t08-medium", "source": "project-a.knxproj", "tier": "medium"},
+    {"id": "t09-load", "source": "project-a.knxproj", "tier": "load"}
+  ],
+  "invalid": [
+    {"source": "t07-invalid/damaged.knxproj", "http_status": 400},
+    {"source": "t07-invalid/unsupported.txt", "http_status": 400},
+    {"source": "t07-invalid/malformed.json", "error": "JSON"},
+    {"source": "t07-invalid/missing-locations.json", "error": "locations"},
+    {"source": "t07-invalid/missing-addresses.json", "error": "empty"},
+    {"source": "t07-invalid/colliding-names.json", "error": "duplicate generated"}
+  ]
+}

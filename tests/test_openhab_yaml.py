@@ -163,6 +163,16 @@ def test_synthetic_yaml_matches_reviewable_golden_file():
     assert render_yaml(_synthetic_yaml_model()) == SYNTHETIC_YAML_GOLDEN.read_text(encoding="utf-8")
 
 
+def test_yaml_metadata_keys_preserve_off_on_boolean_like_names():
+    model = _synthetic_yaml_model()
+    options = {"OFF": "4", "ON": "1", "yes": "yes", "null": "null"}
+    model["items"]["ExampleDimmer"]["metadata"] = {
+        "homekit": {"value": "TargetHeatingCoolingMode", "config": options}
+    }
+    parsed = yaml.safe_load(render_yaml(model))
+    assert parsed["items"]["ExampleDimmer"]["metadata"]["homekit"]["config"] == options
+
+
 def test_yaml_export_is_mutually_exclusive_with_legacy_model_files(tmp_path):
     model = _mini_yaml_model()
     cfg = copy.deepcopy(config)

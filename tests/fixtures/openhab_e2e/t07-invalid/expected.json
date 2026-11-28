@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "source": "t07-invalid/damaged.knxproj",
+      "http_status": 400
+    },
+    {
+      "source": "t07-invalid/unsupported.txt",
+      "http_status": 400
+    },
+    {
+      "source": "t07-invalid/malformed.json",
+      "error": "JSON"
+    },
+    {
+      "source": "t07-invalid/missing-locations.json",
+      "error": "locations"
+    },
+    {
+      "source": "t07-invalid/missing-addresses.json",
+      "error": "empty"
+    },
+    {
+      "source": "t07-invalid/colliding-names.json",
+      "error": "duplicate generated"
+    }
+  ],
+  "invariants": [
+    "no live files changed",
+    "failed jobs cannot deploy",
+    "unmanaged file survives",
+    "runtime remains on preceding valid model"
+  ]
+}

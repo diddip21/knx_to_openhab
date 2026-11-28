@@ -1,0 +1,1193 @@
+{
+  "info": {
+    "project_id": "P-0001",
+    "name": "Synthetic Catalog",
+    "last_modified": null,
+    "group_address_style": "ThreeLevel",
+    "guid": "00000000-0000-0000-0000-000000000001",
+    "created_by": "Synthetic test builder",
+    "schema_version": "20",
+    "tool_version": "1.0",
+    "language_code": "de-DE",
+    "comment": "homekit=false;alexa=true"
+  },
+  "communication_objects": {
+    "1.1.1/O-1_R-1": {
+      "name": "Licht01",
+      "number": 1,
+      "text": "Licht01",
+      "function_text": "Schalten",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Licht01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/1"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-2_R-1": {
+      "name": "Licht01",
+      "number": 2,
+      "text": "Licht01",
+      "function_text": "Status",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Licht01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/2"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-3_R-1": {
+      "name": "Dimmen01",
+      "number": 3,
+      "text": "Dimmen01",
+      "function_text": "Dimm Wert",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Dimmen01",
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/3"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-4_R-1": {
+      "name": "Dimmen01",
+      "number": 4,
+      "text": "Dimmen01",
+      "function_text": "Status Dimmwert",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Dimmen01",
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/4"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-5_R-1": {
+      "name": "Dimmen01",
+      "number": 5,
+      "text": "Dimmen01",
+      "function_text": "An/Aus",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Dimmen01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/5"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-6_R-1": {
+      "name": "Dimmen01",
+      "number": 6,
+      "text": "Dimmen01",
+      "function_text": "Status Ein/Aus",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Dimmen01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/6"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-7_R-1": {
+      "name": "Dimmen01",
+      "number": 7,
+      "text": "Dimmen01",
+      "function_text": "relativ Dimmen",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Dimmen01",
+      "dpts": [
+        {
+          "main": 3,
+          "sub": 7
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/7"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-8_R-1": {
+      "name": "Jalousie01",
+      "number": 8,
+      "text": "Jalousie01",
+      "function_text": "Jalousie Auf/Ab",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Jalousie01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 8
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/8"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-9_R-1": {
+      "name": "Jalousie01",
+      "number": 9,
+      "text": "Jalousie01",
+      "function_text": "Stop",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Jalousie01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 10
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/9"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-10_R-1": {
+      "name": "Jalousie01",
+      "number": 10,
+      "text": "Jalousie01",
+      "function_text": "absolute Position",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Jalousie01",
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/10"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-11_R-1": {
+      "name": "Jalousie01",
+      "number": 11,
+      "text": "Jalousie01",
+      "function_text": "Status aktuelle Position",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Jalousie01",
+      "dpts": [
+        {
+          "main": 5,
+          "sub": 1
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/11"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-12_R-1": {
+      "name": "Heizen01",
+      "number": 12,
+      "text": "Heizen01",
+      "function_text": "Betriebsartvorwahl",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Heizen01",
+      "dpts": [
+        {
+          "main": 20,
+          "sub": 102
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/12"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-13_R-1": {
+      "name": "Heizen01",
+      "number": 13,
+      "text": "Heizen01",
+      "function_text": "Status Betriebsmodus",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Heizen01",
+      "dpts": [
+        {
+          "main": 20,
+          "sub": 102
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/13"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-14_R-1": {
+      "name": "Temperatur01",
+      "number": 14,
+      "text": "Temperatur01",
+      "function_text": "Ist Temperatur",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Temperatur01",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/14"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-15_R-1": {
+      "name": "Solltemperatur01",
+      "number": 15,
+      "text": "Solltemperatur01",
+      "function_text": "Soll Temperatur",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Solltemperatur01",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 1
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/15"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-16_R-1": {
+      "name": "Fenster01",
+      "number": 16,
+      "text": "Fenster01",
+      "function_text": "Kontakt",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Fenster01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 19
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/16"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-17_R-1": {
+      "name": "FensterZwei01",
+      "number": 17,
+      "text": "FensterZwei01",
+      "function_text": "Kontakt",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-FensterZwei01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 19
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/17"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-18_R-1": {
+      "name": "Szenen01",
+      "number": 18,
+      "text": "Szenen01",
+      "function_text": "Aufruf",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Szenen01",
+      "dpts": [
+        {
+          "main": 17,
+          "sub": 1
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/18"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-19_R-1": {
+      "name": "Helligkeit01",
+      "number": 19,
+      "text": "Helligkeit01",
+      "function_text": "Messwert",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Helligkeit01",
+      "dpts": [
+        {
+          "main": 9,
+          "sub": 4
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/19"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-20_R-1": {
+      "name": "Text01",
+      "number": 20,
+      "text": "Text01",
+      "function_text": "Anzeige",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Text01",
+      "dpts": [
+        {
+          "main": 16,
+          "sub": 0
+        }
+      ],
+      "object_size": "2 Bytes",
+      "flags": {
+        "read": true,
+        "write": false,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": true
+      },
+      "group_address_links": [
+        "1/0/20"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-21_R-1": {
+      "name": "Pumpe01",
+      "number": 21,
+      "text": "Pumpe01",
+      "function_text": "Schalten",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Pumpe01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/21"
+      ],
+      "dpas": null
+    },
+    "1.1.1/O-22_R-1": {
+      "name": "Ignoriert01",
+      "number": 22,
+      "text": "Ignoriert01",
+      "function_text": "Schalten",
+      "description": "",
+      "device_address": "1.1.1",
+      "device_application": "M-FFFF_A-0001-01-0000",
+      "module_def": null,
+      "channel": "CH-1-Ignoriert01",
+      "dpts": [
+        {
+          "main": 1,
+          "sub": 1
+        }
+      ],
+      "object_size": "1 Bit",
+      "flags": {
+        "read": false,
+        "write": true,
+        "communication": true,
+        "update": false,
+        "read_on_init": false,
+        "transmit": false
+      },
+      "group_address_links": [
+        "1/0/22"
+      ],
+      "dpas": null
+    }
+  },
+  "topology": {
+    "1": {
+      "name": "Test area",
+      "description": null,
+      "lines": {
+        "1": {
+          "name": "Test line",
+          "description": null,
+          "devices": [
+            "1.1.1"
+          ],
+          "medium_type": "Twisted Pair (TP)"
+        }
+      }
+    }
+  },
+  "devices": {
+    "1.1.1": {
+      "name": "Test device",
+      "hardware_name": "KNX IP Interface",
+      "order_number": "SYNTHETIC",
+      "description": "192.0.2.1",
+      "manufacturer_name": "Synthetic",
+      "individual_address": "1.1.1",
+      "application": "M-FFFF_A-0001-01-0000",
+      "project_uid": null,
+      "communication_object_ids": [
+        "1.1.1/O-1_R-1",
+        "1.1.1/O-2_R-1",
+        "1.1.1/O-3_R-1",
+        "1.1.1/O-4_R-1",
+        "1.1.1/O-5_R-1",
+        "1.1.1/O-6_R-1",
+        "1.1.1/O-7_R-1",
+        "1.1.1/O-8_R-1",
+        "1.1.1/O-9_R-1",
+        "1.1.1/O-10_R-1",
+        "1.1.1/O-11_R-1",
+        "1.1.1/O-12_R-1",
+        "1.1.1/O-13_R-1",
+        "1.1.1/O-14_R-1",
+        "1.1.1/O-15_R-1",
+        "1.1.1/O-16_R-1",
+        "1.1.1/O-17_R-1",
+        "1.1.1/O-18_R-1",
+        "1.1.1/O-19_R-1",
+        "1.1.1/O-20_R-1",
+        "1.1.1/O-21_R-1",
+        "1.1.1/O-22_R-1"
+      ],
+      "channels": {}
+    }
+  },
+  "group_addresses": {
+    "1/0/1": {
+      "name": "=EG +RM1 Licht01:(Schalten)",
+      "identifier": "GA-1",
+      "raw_address": 2049,
+      "address": "1/0/1",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-1_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/2": {
+      "name": "=EG +RM1 Licht01:(Status)",
+      "identifier": "GA-2",
+      "raw_address": 2050,
+      "address": "1/0/2",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-2_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/3": {
+      "name": "=EG +RM1 Dimmen01:(Dimm Wert)",
+      "identifier": "GA-3",
+      "raw_address": 2051,
+      "address": "1/0/3",
+      "project_uid": null,
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-3_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/4": {
+      "name": "=EG +RM1 Dimmen01:(Status Dimmwert)",
+      "identifier": "GA-4",
+      "raw_address": 2052,
+      "address": "1/0/4",
+      "project_uid": null,
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-4_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/5": {
+      "name": "=EG +RM1 Dimmen01:(An/Aus)",
+      "identifier": "GA-5",
+      "raw_address": 2053,
+      "address": "1/0/5",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-5_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/6": {
+      "name": "=EG +RM1 Dimmen01:(Status Ein/Aus)",
+      "identifier": "GA-6",
+      "raw_address": 2054,
+      "address": "1/0/6",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-6_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/7": {
+      "name": "=EG +RM1 Dimmen01:(relativ Dimmen)",
+      "identifier": "GA-7",
+      "raw_address": 2055,
+      "address": "1/0/7",
+      "project_uid": null,
+      "dpt": {
+        "main": 3,
+        "sub": 7
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-7_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/8": {
+      "name": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)",
+      "identifier": "GA-8",
+      "raw_address": 2056,
+      "address": "1/0/8",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 8
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-8_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/9": {
+      "name": "=EG +RM1 Jalousie01:(Stop)",
+      "identifier": "GA-9",
+      "raw_address": 2057,
+      "address": "1/0/9",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 10
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-9_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/10": {
+      "name": "=EG +RM1 Jalousie01:(absolute Position)",
+      "identifier": "GA-10",
+      "raw_address": 2058,
+      "address": "1/0/10",
+      "project_uid": null,
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-10_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/11": {
+      "name": "=EG +RM1 Jalousie01:(Status aktuelle Position)",
+      "identifier": "GA-11",
+      "raw_address": 2059,
+      "address": "1/0/11",
+      "project_uid": null,
+      "dpt": {
+        "main": 5,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-11_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/12": {
+      "name": "=EG +RM1 Heizen01:(Betriebsartvorwahl)",
+      "identifier": "GA-12",
+      "raw_address": 2060,
+      "address": "1/0/12",
+      "project_uid": null,
+      "dpt": {
+        "main": 20,
+        "sub": 102
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-12_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/13": {
+      "name": "=EG +RM1 Heizen01:(Status Betriebsmodus)",
+      "identifier": "GA-13",
+      "raw_address": 2061,
+      "address": "1/0/13",
+      "project_uid": null,
+      "dpt": {
+        "main": 20,
+        "sub": 102
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-13_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/14": {
+      "name": "=EG +RM1 Temperatur01:(Ist Temperatur)",
+      "identifier": "GA-14",
+      "raw_address": 2062,
+      "address": "1/0/14",
+      "project_uid": null,
+      "dpt": {
+        "main": 9,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-14_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/15": {
+      "name": "=EG +RM1 Solltemperatur01:(Soll Temperatur)",
+      "identifier": "GA-15",
+      "raw_address": 2063,
+      "address": "1/0/15",
+      "project_uid": null,
+      "dpt": {
+        "main": 9,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-15_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/16": {
+      "name": "=EG +RM1 Fenster01:(Kontakt)",
+      "identifier": "GA-16",
+      "raw_address": 2064,
+      "address": "1/0/16",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 19
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-16_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/17": {
+      "name": "=EG +RM1 FensterZwei01:(Kontakt)",
+      "identifier": "GA-17",
+      "raw_address": 2065,
+      "address": "1/0/17",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 19
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-17_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/18": {
+      "name": "=EG +RM1 Szenen01:(Aufruf)",
+      "identifier": "GA-18",
+      "raw_address": 2066,
+      "address": "1/0/18",
+      "project_uid": null,
+      "dpt": {
+        "main": 17,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-18_R-1"
+      ],
+      "description": "1='kochen',2='fernsehen'",
+      "comment": ""
+    },
+    "1/0/19": {
+      "name": "=EG +RM1 Helligkeit01:(Messwert)",
+      "identifier": "GA-19",
+      "raw_address": 2067,
+      "address": "1/0/19",
+      "project_uid": null,
+      "dpt": {
+        "main": 9,
+        "sub": 4
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-19_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/20": {
+      "name": "=EG +RM1 Text01:(Anzeige)",
+      "identifier": "GA-20",
+      "raw_address": 2068,
+      "address": "1/0/20",
+      "project_uid": null,
+      "dpt": {
+        "main": 16,
+        "sub": 0
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-20_R-1"
+      ],
+      "description": "",
+      "comment": ""
+    },
+    "1/0/21": {
+      "name": "=EG +RM1 Pumpe01:(Schalten)",
+      "identifier": "GA-21",
+      "raw_address": 2069,
+      "address": "1/0/21",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-21_R-1"
+      ],
+      "description": "icon=pump;semantic=control;name=pumpe;synonyms=wasser,pumpe;influx;debug",
+      "comment": ""
+    },
+    "1/0/22": {
+      "name": "=EG +RM1 Ignoriert01:(Schalten)",
+      "identifier": "GA-22",
+      "raw_address": 2070,
+      "address": "1/0/22",
+      "project_uid": null,
+      "dpt": {
+        "main": 1,
+        "sub": 1
+      },
+      "data_secure": false,
+      "communication_object_ids": [
+        "1.1.1/O-22_R-1"
+      ],
+      "description": "ignore",
+      "comment": ""
+    }
+  },
+  "group_ranges": {
+    "1": {
+      "name": "=EG",
+      "address_start": 2048,
+      "address_end": 4095,
+      "group_addresses": [],
+      "comment": "",
+      "group_ranges": {
+        "1/0": {
+          "name": "+RM1",
+          "address_start": 2048,
+          "address_end": 2303,
+          "group_addresses": [
+            "1/0/1",
+            "1/0/2",
+            "1/0/3",
+            "1/0/4",
+            "1/0/5",
+            "1/0/6",
+            "1/0/7",
+            "1/0/8",
+            "1/0/9",
+            "1/0/10",
+            "1/0/11",
+            "1/0/12",
+            "1/0/13",
+            "1/0/14",
+            "1/0/15",
+            "1/0/16",
+            "1/0/17",
+            "1/0/18",
+            "1/0/19",
+            "1/0/20",
+            "1/0/21",
+            "1/0/22"
+          ],
+          "comment": "",
+          "group_ranges": {}
+        }
+      }
+    }
+  },
+  "locations": {
+    "Testhaus": {
+      "type": "Building",
+      "identifier": "B-1",
+      "name": "Testhaus",
+      "usage_id": null,
+      "usage_text": "",
+      "number": "",
+      "description": "Entirely invented test building",
+      "project_uid": null,
+      "devices": [],
+      "spaces": {
+        "=EG": {
+          "type": "Floor",
+          "identifier": "F-0",
+          "name": "=EG",
+          "usage_id": null,
+          "usage_text": "",
+          "number": "",
+          "description": "EG",
+          "project_uid": null,
+          "devices": [],
+          "spaces": {
+            "+RM1": {
+              "type": "Room",
+              "identifier": "R-1",
+              "name": "+RM1",
+              "usage_id": null,
+              "usage_text": "",
+              "number": "",
+              "description": "Test room 1",
+              "project_uid": null,
+              "devices": [
+                "1.1.1"
+              ],
+              "spaces": {},
+              "functions": []
+            }
+          },
+          "functions": []
+        }
+      },
+      "functions": []
+    }
+  },
+  "functions": {}
+}

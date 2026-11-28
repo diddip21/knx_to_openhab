@@ -1,0 +1,1793 @@
+{
+  "cases": {
+    "project-a.knxproj": {
+      "allowed_status": {
+        "knx:device:bridge:generic": [
+          "ONLINE",
+          "OFFLINE:BRIDGE_OFFLINE",
+          "OFFLINE:NONE"
+        ],
+        "knx:ip:bridge": [
+          "ONLINE",
+          "OFFLINE:COMMUNICATION_ERROR"
+        ]
+      },
+      "counts": {
+        "channels": 44,
+        "group_addresses": 80,
+        "items": 77,
+        "links": 44,
+        "things": 2,
+        "unused_addresses": 0
+      },
+      "legacy_sha256": {
+        "items/knx.items": "7a88c4a4545c5d2ae5749a3c8425ab7aa2dd22a290461f1f3d1586c2e796beb5",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "2b5151cd4630f5833e621f7255697ea69440e80764ed2613c6efe10b24e6200e",
+        "sitemaps/knx.sitemap": "537133ef179e5d9ef8c5fcfa3264168dad22bc24fe867866a438302f34895da9",
+        "things/knx.things": "573b119d0e1f198d0f665d30e3ae14ee546d4415bd6a02b30cf17d912ce5577f"
+      },
+      "model": {
+        "items": {
+          "Base": {
+            "icon": "house",
+            "label": "Testhaus",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Dimmen01DimmWert": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Fenster01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_FensterZwei01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Jalousie01JalousieAufAb": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Licht01Schalten": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM2_Dimmen02DimmWert": {
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "light",
+            "label": "RM2 Dimmen02",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM2_Fenster02Kontakt": {
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "window",
+            "label": "RM2 Fenster02",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM2_FensterZwei02Kontakt": {
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "window",
+            "label": "RM2 FensterZwei02",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM2_Heizen02Betriebsartvorwahl": {
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "heating_mode",
+            "label": "RM2 Heizen02",
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM2_Jalousie02JalousieAufAb": {
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "rollershutter",
+            "label": "RM2 Jalousie02",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM2_Licht02Schalten": {
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "light",
+            "label": "RM2 02",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM3_Dimmen03DimmWert": {
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "light",
+            "label": "RM3 Dimmen03",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM3_Fenster03Kontakt": {
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "window",
+            "label": "RM3 Fenster03",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM3_FensterZwei03Kontakt": {
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "window",
+            "label": "RM3 FensterZwei03",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM3_Heizen03Betriebsartvorwahl": {
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "heating_mode",
+            "label": "RM3 Heizen03",
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM3_Jalousie03JalousieAufAb": {
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "rollershutter",
+            "label": "RM3 Jalousie03",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM3_Licht03Schalten": {
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "light",
+            "label": "RM3 03",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM4_Dimmen04DimmWert": {
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "light",
+            "label": "RM4 Dimmen04",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM4_Fenster04Kontakt": {
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "window",
+            "label": "RM4 Fenster04",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM4_FensterZwei04Kontakt": {
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "window",
+            "label": "RM4 FensterZwei04",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM4_Heizen04Betriebsartvorwahl": {
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "heating_mode",
+            "label": "RM4 Heizen04",
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM4_Jalousie04JalousieAufAb": {
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "rollershutter",
+            "label": "RM4 Jalousie04",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_OG_RM4_Licht04Schalten": {
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "light",
+            "label": "RM4 04",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "i_EG_RM1_Dimmen01DimmWert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert",
+            "groups": [
+              "equipment_i_EG_RM1_Dimmen01DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_EG_RM1_Fenster01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Fenster01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_Fenster01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_FensterZwei01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_FensterZwei01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_FensterZwei01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Größe ÄÖÜ ß01",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Helligkeit01Messwert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Helligkeit01Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "sun",
+            "label": "RM1 Helligkeit01",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Jalousie01JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb",
+            "groups": [
+              "equipment_i_EG_RM1_Jalousie01JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_EG_RM1_Licht01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Licht01Schalten",
+            "groups": [
+              "equipment_i_EG_RM1_Licht01Schalten"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Solltemperatur01SollGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Solltemperatur01SollGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Solltemperatur01",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Szenen01Aufruf": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Szenen01Aufruf",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "movecontrol",
+            "label": "RM1 Szenen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Text01Anzeige": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Text01Anzeige",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "text",
+            "label": "RM1 Text01",
+            "type": "String"
+          },
+          "i_EG_RM2_Dimmen02DimmWert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Dimmen02DimmWert",
+            "groups": [
+              "equipment_i_EG_RM2_Dimmen02DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM2 Dimmen02",
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_EG_RM2_Fenster02Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Fenster02Kontakt",
+            "groups": [
+              "equipment_i_EG_RM2_Fenster02Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM2 Fenster02",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM2_FensterZwei02Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_FensterZwei02Kontakt",
+            "groups": [
+              "equipment_i_EG_RM2_FensterZwei02Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM2 FensterZwei02",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "temperature",
+            "label": "RM2 Größe ÄÖÜ ß02",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM2_Heizen02Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Heizen02Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_EG_RM2_Heizen02Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM2 Heizen02",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM2_Helligkeit02Messwert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Helligkeit02Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "sun",
+            "label": "RM2 Helligkeit02",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM2_Jalousie02JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Jalousie02JalousieAufAb",
+            "groups": [
+              "equipment_i_EG_RM2_Jalousie02JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM2 Jalousie02",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_EG_RM2_Licht02Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Licht02Schalten",
+            "groups": [
+              "equipment_i_EG_RM2_Licht02Schalten"
+            ],
+            "icon": "light",
+            "label": "RM2 02",
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM2_Solltemperatur02SollGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Solltemperatur02SollGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "temperature",
+            "label": "RM2 Solltemperatur02",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM2_Szenen02Aufruf": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Szenen02Aufruf",
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "movecontrol",
+            "label": "RM2 Szenen02",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM2_Text02Anzeige": {
+            "channel": "knx:device:bridge:generic:i_EG_RM2_Text02Anzeige",
+            "groups": [
+              "map1_2"
+            ],
+            "icon": "text",
+            "label": "RM2 Text02",
+            "type": "String"
+          },
+          "i_OG_RM3_Dimmen03DimmWert": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Dimmen03DimmWert",
+            "groups": [
+              "equipment_i_OG_RM3_Dimmen03DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM3 Dimmen03",
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_OG_RM3_Fenster03Kontakt": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Fenster03Kontakt",
+            "groups": [
+              "equipment_i_OG_RM3_Fenster03Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM3 Fenster03",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_OG_RM3_FensterZwei03Kontakt": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_FensterZwei03Kontakt",
+            "groups": [
+              "equipment_i_OG_RM3_FensterZwei03Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM3 FensterZwei03",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_OG_RM3_GroesseAeOeUess03IstGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_GroesseAeOeUess03IstGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "temperature",
+            "label": "RM3 Größe ÄÖÜ ß03",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM3_Heizen03Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Heizen03Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_OG_RM3_Heizen03Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM3 Heizen03",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM3_Helligkeit03Messwert": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Helligkeit03Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "sun",
+            "label": "RM3 Helligkeit03",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM3_Jalousie03JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Jalousie03JalousieAufAb",
+            "groups": [
+              "equipment_i_OG_RM3_Jalousie03JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM3 Jalousie03",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_OG_RM3_Licht03Schalten": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Licht03Schalten",
+            "groups": [
+              "equipment_i_OG_RM3_Licht03Schalten"
+            ],
+            "icon": "light",
+            "label": "RM3 03",
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_OG_RM3_Solltemperatur03SollGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Solltemperatur03SollGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "temperature",
+            "label": "RM3 Solltemperatur03",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM3_Szenen03Aufruf": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Szenen03Aufruf",
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "movecontrol",
+            "label": "RM3 Szenen03",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM3_Text03Anzeige": {
+            "channel": "knx:device:bridge:generic:i_OG_RM3_Text03Anzeige",
+            "groups": [
+              "map2_1"
+            ],
+            "icon": "text",
+            "label": "RM3 Text03",
+            "type": "String"
+          },
+          "i_OG_RM4_Dimmen04DimmWert": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Dimmen04DimmWert",
+            "groups": [
+              "equipment_i_OG_RM4_Dimmen04DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM4 Dimmen04",
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_OG_RM4_Fenster04Kontakt": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Fenster04Kontakt",
+            "groups": [
+              "equipment_i_OG_RM4_Fenster04Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM4 Fenster04",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_OG_RM4_FensterZwei04Kontakt": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_FensterZwei04Kontakt",
+            "groups": [
+              "equipment_i_OG_RM4_FensterZwei04Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM4 FensterZwei04",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_OG_RM4_GroesseAeOeUess04IstGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_GroesseAeOeUess04IstGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "temperature",
+            "label": "RM4 Größe ÄÖÜ ß04",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM4_Heizen04Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Heizen04Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_OG_RM4_Heizen04Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM4 Heizen04",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM4_Helligkeit04Messwert": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Helligkeit04Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "sun",
+            "label": "RM4 Helligkeit04",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM4_Jalousie04JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Jalousie04JalousieAufAb",
+            "groups": [
+              "equipment_i_OG_RM4_Jalousie04JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM4 Jalousie04",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_OG_RM4_Licht04Schalten": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Licht04Schalten",
+            "groups": [
+              "equipment_i_OG_RM4_Licht04Schalten"
+            ],
+            "icon": "light",
+            "label": "RM4 04",
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_OG_RM4_Solltemperatur04SollGroesseAeOeUess": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Solltemperatur04SollGroesseAeOeUess",
+            "dimension": "Temperature",
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "temperature",
+            "label": "RM4 Solltemperatur04",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM4_Szenen04Aufruf": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Szenen04Aufruf",
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "movecontrol",
+            "label": "RM4 Szenen04",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_OG_RM4_Text04Anzeige": {
+            "channel": "knx:device:bridge:generic:i_OG_RM4_Text04Anzeige",
+            "groups": [
+              "map2_2"
+            ],
+            "icon": "text",
+            "label": "RM4 Text04",
+            "type": "String"
+          },
+          "map1": {
+            "groups": [
+              "Base"
+            ],
+            "label": "=EG",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map1_1": {
+            "groups": [
+              "map1"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map1_2": {
+            "groups": [
+              "map1"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map2": {
+            "groups": [
+              "Base"
+            ],
+            "label": "=OG",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map2_1": {
+            "groups": [
+              "map2"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map2_2": {
+            "groups": [
+              "map2"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map3": {
+            "groups": [
+              "Base"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map3_1": {
+            "groups": [
+              "map3"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Room",
+              "unknown"
+            ],
+            "type": "Group"
+          }
+        },
+        "sitemaps": {
+          "knx": {
+            "label": "MiCasa",
+            "widgets": [
+              {
+                "label": "=EG",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map1_1",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_EG_RM1_Dimmen01DimmWert",
+                        "label": "RM1 Dimmen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Jalousie01JalousieAufAb",
+                        "label": "RM1 Jalousie01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Heizen01Betriebsartvorwahl",
+                        "label": "RM1 Heizen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Licht01Schalten",
+                        "label": "RM1 01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess",
+                        "label": "RM1 Größe ÄÖÜ ß01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Solltemperatur01SollGroesseAeOeUess",
+                        "label": "RM1 Solltemperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Fenster01Kontakt",
+                        "label": "RM1 Fenster01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_FensterZwei01Kontakt",
+                        "label": "RM1 FensterZwei01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Szenen01Aufruf",
+                        "label": "RM1 Szenen01",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_EG_RM1_Helligkeit01Messwert",
+                        "label": "RM1 Helligkeit01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Text01Anzeige",
+                        "label": "RM1 Text01",
+                        "type": "Default"
+                      }
+                    ]
+                  },
+                  {
+                    "item": "map1_2",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_EG_RM2_Dimmen02DimmWert",
+                        "label": "RM2 Dimmen02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_Jalousie02JalousieAufAb",
+                        "label": "RM2 Jalousie02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_Heizen02Betriebsartvorwahl",
+                        "label": "RM2 Heizen02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_Licht02Schalten",
+                        "label": "RM2 02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess",
+                        "label": "RM2 Größe ÄÖÜ ß02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_Solltemperatur02SollGroesseAeOeUess",
+                        "label": "RM2 Solltemperatur02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_Fenster02Kontakt",
+                        "label": "RM2 Fenster02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_FensterZwei02Kontakt",
+                        "label": "RM2 FensterZwei02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_Szenen02Aufruf",
+                        "label": "RM2 Szenen02",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_EG_RM2_Helligkeit02Messwert",
+                        "label": "RM2 Helligkeit02",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM2_Text02Anzeige",
+                        "label": "RM2 Text02",
+                        "type": "Default"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "=OG",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map2_1",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_OG_RM3_Dimmen03DimmWert",
+                        "label": "RM3 Dimmen03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_Jalousie03JalousieAufAb",
+                        "label": "RM3 Jalousie03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_Heizen03Betriebsartvorwahl",
+                        "label": "RM3 Heizen03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_Licht03Schalten",
+                        "label": "RM3 03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_GroesseAeOeUess03IstGroesseAeOeUess",
+                        "label": "RM3 Größe ÄÖÜ ß03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_Solltemperatur03SollGroesseAeOeUess",
+                        "label": "RM3 Solltemperatur03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_Fenster03Kontakt",
+                        "label": "RM3 Fenster03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_FensterZwei03Kontakt",
+                        "label": "RM3 FensterZwei03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_Szenen03Aufruf",
+                        "label": "RM3 Szenen03",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_OG_RM3_Helligkeit03Messwert",
+                        "label": "RM3 Helligkeit03",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM3_Text03Anzeige",
+                        "label": "RM3 Text03",
+                        "type": "Default"
+                      }
+                    ]
+                  },
+                  {
+                    "item": "map2_2",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_OG_RM4_Dimmen04DimmWert",
+                        "label": "RM4 Dimmen04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_Jalousie04JalousieAufAb",
+                        "label": "RM4 Jalousie04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_Heizen04Betriebsartvorwahl",
+                        "label": "RM4 Heizen04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_Licht04Schalten",
+                        "label": "RM4 04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_GroesseAeOeUess04IstGroesseAeOeUess",
+                        "label": "RM4 Größe ÄÖÜ ß04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_Solltemperatur04SollGroesseAeOeUess",
+                        "label": "RM4 Solltemperatur04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_Fenster04Kontakt",
+                        "label": "RM4 Fenster04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_FensterZwei04Kontakt",
+                        "label": "RM4 FensterZwei04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_Szenen04Aufruf",
+                        "label": "RM4 Szenen04",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_OG_RM4_Helligkeit04Messwert",
+                        "label": "RM4 Helligkeit04",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_OG_RM4_Text04Anzeige",
+                        "label": "RM4 Text04",
+                        "type": "Default"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "unknown",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map3_1",
+                    "label": "unknown",
+                    "type": "Group"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "things": {
+          "knx:device:bridge:generic": {
+            "bridge": "knx:ip:bridge",
+            "channels": {
+              "i_EG_RM1_Dimmen01DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/7",
+                  "position": "1/0/3+<1/0/4",
+                  "switch": "1/0/5+<1/0/6"
+                },
+                "label": "=EG +RM1 Dimmen01:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_EG_RM1_Fenster01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/16"
+                },
+                "label": "=EG +RM1 Fenster01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_FensterZwei01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/17"
+                },
+                "label": "=EG +RM1 FensterZwei01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/14"
+                },
+                "label": "=EG +RM1 Größe ÄÖÜ ß01:(Ist Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/12+<1/0/13"
+                },
+                "label": "=EG +RM1 Heizen01:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_EG_RM1_Helligkeit01Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/19"
+                },
+                "label": "=EG +RM1 Helligkeit01:(Messwert)",
+                "type": "number"
+              },
+              "i_EG_RM1_Jalousie01JalousieAufAb": {
+                "config": {
+                  "position": "1/0/10+<1/0/11",
+                  "stopMove": "1/0/9",
+                  "upDown": "1/0/8"
+                },
+                "label": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_EG_RM1_Licht01Schalten": {
+                "config": {
+                  "ga": "1/0/1+<1/0/2"
+                },
+                "label": "=EG +RM1 Licht01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Solltemperatur01SollGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/15"
+                },
+                "label": "=EG +RM1 Solltemperatur01:(Soll Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_EG_RM1_Szenen01Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/18"
+                },
+                "label": "=EG +RM1 Szenen01:(Aufruf)",
+                "type": "number"
+              },
+              "i_EG_RM1_Text01Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/20"
+                },
+                "label": "=EG +RM1 Text01:(Anzeige)",
+                "type": "string"
+              },
+              "i_EG_RM2_Dimmen02DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/27",
+                  "position": "1/0/23+<1/0/24",
+                  "switch": "1/0/25+<1/0/26"
+                },
+                "label": "=EG +RM2 Dimmen02:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_EG_RM2_Fenster02Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/36"
+                },
+                "label": "=EG +RM2 Fenster02:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM2_FensterZwei02Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/37"
+                },
+                "label": "=EG +RM2 FensterZwei02:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/34"
+                },
+                "label": "=EG +RM2 Größe ÄÖÜ ß02:(Ist Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_EG_RM2_Heizen02Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/32+<1/0/33"
+                },
+                "label": "=EG +RM2 Heizen02:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_EG_RM2_Helligkeit02Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/39"
+                },
+                "label": "=EG +RM2 Helligkeit02:(Messwert)",
+                "type": "number"
+              },
+              "i_EG_RM2_Jalousie02JalousieAufAb": {
+                "config": {
+                  "position": "1/0/30+<1/0/31",
+                  "stopMove": "1/0/29",
+                  "upDown": "1/0/28"
+                },
+                "label": "=EG +RM2 Jalousie02:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_EG_RM2_Licht02Schalten": {
+                "config": {
+                  "ga": "1/0/21+<1/0/22"
+                },
+                "label": "=EG +RM2 Licht02:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM2_Solltemperatur02SollGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/35"
+                },
+                "label": "=EG +RM2 Solltemperatur02:(Soll Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_EG_RM2_Szenen02Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/38"
+                },
+                "label": "=EG +RM2 Szenen02:(Aufruf)",
+                "type": "number"
+              },
+              "i_EG_RM2_Text02Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/40"
+                },
+                "label": "=EG +RM2 Text02:(Anzeige)",
+                "type": "string"
+              },
+              "i_OG_RM3_Dimmen03DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/47",
+                  "position": "1/0/43+<1/0/44",
+                  "switch": "1/0/45+<1/0/46"
+                },
+                "label": "=OG +RM3 Dimmen03:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_OG_RM3_Fenster03Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/56"
+                },
+                "label": "=OG +RM3 Fenster03:(Kontakt)",
+                "type": "contact"
+              },
+              "i_OG_RM3_FensterZwei03Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/57"
+                },
+                "label": "=OG +RM3 FensterZwei03:(Kontakt)",
+                "type": "contact"
+              },
+              "i_OG_RM3_GroesseAeOeUess03IstGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/54"
+                },
+                "label": "=OG +RM3 Größe ÄÖÜ ß03:(Ist Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_OG_RM3_Heizen03Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/52+<1/0/53"
+                },
+                "label": "=OG +RM3 Heizen03:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_OG_RM3_Helligkeit03Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/59"
+                },
+                "label": "=OG +RM3 Helligkeit03:(Messwert)",
+                "type": "number"
+              },
+              "i_OG_RM3_Jalousie03JalousieAufAb": {
+                "config": {
+                  "position": "1/0/50+<1/0/51",
+                  "stopMove": "1/0/49",
+                  "upDown": "1/0/48"
+                },
+                "label": "=OG +RM3 Jalousie03:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_OG_RM3_Licht03Schalten": {
+                "config": {
+                  "ga": "1/0/41+<1/0/42"
+                },
+                "label": "=OG +RM3 Licht03:(Schalten)",
+                "type": "switch"
+              },
+              "i_OG_RM3_Solltemperatur03SollGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/55"
+                },
+                "label": "=OG +RM3 Solltemperatur03:(Soll Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_OG_RM3_Szenen03Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/58"
+                },
+                "label": "=OG +RM3 Szenen03:(Aufruf)",
+                "type": "number"
+              },
+              "i_OG_RM3_Text03Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/60"
+                },
+                "label": "=OG +RM3 Text03:(Anzeige)",
+                "type": "string"
+              },
+              "i_OG_RM4_Dimmen04DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/67",
+                  "position": "1/0/63+<1/0/64",
+                  "switch": "1/0/65+<1/0/66"
+                },
+                "label": "=OG +RM4 Dimmen04:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_OG_RM4_Fenster04Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/76"
+                },
+                "label": "=OG +RM4 Fenster04:(Kontakt)",
+                "type": "contact"
+              },
+              "i_OG_RM4_FensterZwei04Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/77"
+                },
+                "label": "=OG +RM4 FensterZwei04:(Kontakt)",
+                "type": "contact"
+              },
+              "i_OG_RM4_GroesseAeOeUess04IstGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/74"
+                },
+                "label": "=OG +RM4 Größe ÄÖÜ ß04:(Ist Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_OG_RM4_Heizen04Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/72+<1/0/73"
+                },
+                "label": "=OG +RM4 Heizen04:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_OG_RM4_Helligkeit04Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/79"
+                },
+                "label": "=OG +RM4 Helligkeit04:(Messwert)",
+                "type": "number"
+              },
+              "i_OG_RM4_Jalousie04JalousieAufAb": {
+                "config": {
+                  "position": "1/0/70+<1/0/71",
+                  "stopMove": "1/0/69",
+                  "upDown": "1/0/68"
+                },
+                "label": "=OG +RM4 Jalousie04:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_OG_RM4_Licht04Schalten": {
+                "config": {
+                  "ga": "1/0/61+<1/0/62"
+                },
+                "label": "=OG +RM4 Licht04:(Schalten)",
+                "type": "switch"
+              },
+              "i_OG_RM4_Solltemperatur04SollGroesseAeOeUess": {
+                "config": {
+                  "ga": "9.001:1/0/75"
+                },
+                "label": "=OG +RM4 Solltemperatur04:(Soll Größe ÄÖÜ ß)",
+                "type": "number"
+              },
+              "i_OG_RM4_Szenen04Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/78"
+                },
+                "label": "=OG +RM4 Szenen04:(Aufruf)",
+                "type": "number"
+              },
+              "i_OG_RM4_Text04Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/80"
+                },
+                "label": "=OG +RM4 Text04:(Anzeige)",
+                "type": "string"
+              }
+            }
+          },
+          "knx:ip:bridge": {
+            "config": {
+              "autoReconnectPeriod": 30,
+              "ipAddress": "192.0.2.1",
+              "portNumber": 3671,
+              "type": "TUNNEL"
+            },
+            "isBridge": true
+          }
+        },
+        "version": 1
+      }
+    }
+  },
+  "schema_version": 1
+}

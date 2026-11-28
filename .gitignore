@@ -5,6 +5,7 @@ openhab/*
 !tests/upload.knxprojarchive.json
 !tests/Charne.knxproj.json
 !tests/fixtures/Charne.knxproj
+!tests/fixtures/openhab_e2e/**/*.knxproj
 example.ini
 .vscode/*
 __pycache__/

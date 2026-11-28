@@ -254,7 +254,14 @@ def _scalar(value: Any) -> str:
 
 def _key(value: Any) -> str:
     text = str(value)
-    return text if _PLAIN_KEY.fullmatch(text) else json.dumps(text, ensure_ascii=False)
+    # YAML 1.1 consumers otherwise turn e.g. HomeKit's OFF into a boolean
+    # key, potentially collapsing OFF/ON with other aliases in the same map.
+    reserved = {"null", "true", "false", "yes", "no", "on", "off"}
+    return (
+        text
+        if _PLAIN_KEY.fullmatch(text) and text.casefold() not in reserved
+        else json.dumps(text, ensure_ascii=False)
+    )
 
 
 def _emit(value: Any, indent: int = 0) -> list[str]:

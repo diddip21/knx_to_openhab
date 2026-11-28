@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Destructive provisioning, ONLY in the dedicated disposable Debian CI VM.
+set -Eeuo pipefail
+[[ "${CI:-}" == true && "${GITHUB_ACTIONS:-}" == true && "$EUID" == 0 ]]
+[[ "$(cat /proc/1/comm)" == systemd ]]
+source /etc/os-release
+[[ "$ID" == debian && "$VERSION_ID" == 13 ]]
+[[ ! -e /opt/knx_to_openhab && ! -e /etc/knx_to_openhab ]]
+
+CATALOG_TIER="${CATALOG_TIER:-short}"
+case "$CATALOG_TIER" in short|medium|load) ;; *) exit 2 ;; esac
+REPO="$(pwd -P)"
+REPORT="$REPO/test-results/openhab-catalog/$CATALOG_TIER"
+mkdir -p "$REPORT"
+on_exit() {
+    result=$?
+    systemctl --no-pager --full status openhab knxohui > "$REPORT/services.txt" 2>&1 || true
+    journalctl --no-pager -u openhab -u knxohui -n 160 > "$REPORT/journal.txt" 2>&1 || true
+    for file in openhab.log events.log; do
+        [[ ! -f "/var/log/openhab/$file" ]] || tail -n 300 "/var/log/openhab/$file" > "$REPORT/$file"
+    done
+    printf '%s\n' "$result" > "$REPORT/exit-status.txt"
+}
+trap on_exit EXIT
+
+curl --fail --silent --show-error --location --retry 3 \
+    https://openhab.jfrog.io/artifactory/api/gpg/key/public |
+    gpg --dearmor --yes -o /usr/share/keyrings/openhab.gpg
+chmod 0644 /usr/share/keyrings/openhab.gpg
+printf '%s\n' \
+    'deb [signed-by=/usr/share/keyrings/openhab.gpg] https://openhab.jfrog.io/artifactory/openhab-linuxpkg stable main' \
+    > /etc/apt/sources.list.d/openhab.list
+apt-get update -qq
+apt-cache madison openhab > "$REPORT/package-versions.txt"
+OH_VERSION="$(awk '{print $3}' "$REPORT/package-versions.txt" | grep -E '^5\.2\.[0-9]+([.-][0-9A-Za-z.+~-]+)?$' | sort -V | tail -n 1)"
+[[ -n "$OH_VERSION" ]]
+apt-get install -y --no-install-recommends "openhab=$OH_VERSION" "openhab-addons=$OH_VERSION" \
+    > "$REPORT/openhab-install.log" 2>&1
+dpkg-query -W -f='${Version}\n' openhab | tee "$REPORT/installed-version.txt" | grep -Fx "$OH_VERSION"
+java -version 2> "$REPORT/java-version.txt"
+grep -q 'version "21' "$REPORT/java-version.txt"
+printf '%s\n' 'binding = knx' > /etc/openhab/services/addons.cfg
+printf '\n%s\n' 'org.openhab.restauth:allowBasicAuth=true' >> /etc/openhab/services/runtime.cfg
+
+# Install this exact checked-out PR revision through the actual installer.
+mkdir -p /opt/knx_to_openhab
+rsync -a --exclude .git --exclude .venv --exclude test-results "$REPO/" /opt/knx_to_openhab/
+python3 - <<'PY'
+import json
+from pathlib import Path
+path = Path('/opt/knx_to_openhab/web_ui/backend/config.json')
+config = json.loads(path.read_text())
+config.update(bind_host='127.0.0.1', port=8085, openhab_path='/etc/openhab')
+config['auth'] = {'enabled': True, 'mode': 'basic', 'user': 'smoke', 'password': 'smoke-only-not-a-secret-12345'}
+config['retention'] = {'days': 14, 'max_backups': 200, 'max_backups_size_mb': 1000}
+path.write_text(json.dumps(config))
+PY
+bash /opt/knx_to_openhab/installer/setup.sh > "$REPORT/installer.log" 2>&1
+systemctl is-active --quiet knxohui
+systemctl enable --now openhab
+
+export OPENHAB_SMOKE_USER=ci-openhab-catalog
+export OPENHAB_SMOKE_PASSWORD=ci-only-password-not-for-real-systems
+ready=0
+for _ in $(seq 1 150); do
+    if curl --fail --silent --max-time 3 http://127.0.0.1:8080/rest/items >/dev/null; then
+        ready=1
+        break
+    fi
+    sleep 4
+done
+[[ "$ready" == 1 ]]
+python3 tests/smoke/create_openhab_admin.py "$OPENHAB_SMOKE_USER" "$OPENHAB_SMOKE_PASSWORD" \
+    > "$REPORT/admin-signup.log" 2>&1
+# Baselines are required for BOTH log files; no missing-log success path.
+test -f /var/log/openhab/openhab.log
+test -f /var/log/openhab/events.log
+PYTHONPATH="$REPO" /opt/knx_to_openhab/venv/bin/python -m tests.smoke.web_deploy_e2e \
+    --tier "$CATALOG_TIER" --reports "$REPORT" > "$REPORT/web-deploy.log" 2>&1
+cat "$REPORT/web-deploy.log"
+systemctl is-active --quiet knxohui openhab

@@ -1,0 +1,2535 @@
+{
+  "cases": {
+    "flags-00.json": {
+      "allowed_status": {
+        "knx:device:bridge:generic": [
+          "ONLINE",
+          "OFFLINE:BRIDGE_OFFLINE",
+          "OFFLINE:NONE"
+        ],
+        "knx:ip:bridge": [
+          "ONLINE",
+          "OFFLINE:COMMUNICATION_ERROR"
+        ]
+      },
+      "counts": {
+        "channels": 12,
+        "group_addresses": 22,
+        "items": 23,
+        "links": 12,
+        "things": 2,
+        "unused_addresses": 1
+      },
+      "legacy_sha256": {
+        "items/knx.items": "e6d148b73f4ea2f71218ac1b88fd45f8154d59e9f526fd2612af8df00a13a1ff",
+        "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
+        "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
+        "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",
+        "things/knx.things": "84fffa195a5de11ca736abf30ca83084c582bf4d64c3aa86e707bd0c04916972"
+      },
+      "model": {
+        "items": {
+          "Base": {
+            "icon": "house",
+            "label": "Testhaus",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Dimmen01DimmWert": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Fenster01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_FensterZwei01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Jalousie01JalousieAufAb": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Licht01Schalten": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "i_EG_RM1_Dimmen01DimmWert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert",
+            "groups": [
+              "equipment_i_EG_RM1_Dimmen01DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_EG_RM1_Fenster01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Fenster01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_Fenster01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_FensterZwei01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_FensterZwei01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_FensterZwei01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Helligkeit01Messwert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Helligkeit01Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "sun",
+            "label": "RM1 Helligkeit01",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Jalousie01JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb",
+            "groups": [
+              "equipment_i_EG_RM1_Jalousie01JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_EG_RM1_Licht01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Licht01Schalten",
+            "groups": [
+              "equipment_i_EG_RM1_Licht01Schalten"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Pumpe01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Pumpe01Schalten",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "pump",
+            "label": "pumpe",
+            "metadata": {
+              "synonyms": {
+                "value": "wasser, pumpe"
+              }
+            },
+            "tags": [
+              "control"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Solltemperatur01SollTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Solltemperatur01SollTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Solltemperatur01",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Szenen01Aufruf": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Szenen01Aufruf",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "movecontrol",
+            "label": "RM1 Szenen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Temperatur01IstTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Temperatur01IstTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Temperatur01",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Text01Anzeige": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Text01Anzeige",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "text",
+            "label": "RM1 Text01",
+            "type": "String"
+          },
+          "map1": {
+            "groups": [
+              "Base"
+            ],
+            "label": "=EG",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map1_1": {
+            "groups": [
+              "map1"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map2": {
+            "groups": [
+              "Base"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map2_1": {
+            "groups": [
+              "map2"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Room",
+              "unknown"
+            ],
+            "type": "Group"
+          }
+        },
+        "sitemaps": {
+          "knx": {
+            "label": "MiCasa",
+            "widgets": [
+              {
+                "label": "=EG",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map1_1",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_EG_RM1_Dimmen01DimmWert",
+                        "label": "RM1 Dimmen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Jalousie01JalousieAufAb",
+                        "label": "RM1 Jalousie01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Heizen01Betriebsartvorwahl",
+                        "label": "RM1 Heizen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Licht01Schalten",
+                        "label": "RM1 01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Pumpe01Schalten",
+                        "label": "pumpe",
+                        "type": "Default",
+                        "visibilityRules": [
+                          {
+                            "conditions": [
+                              {
+                                "condition": "==",
+                                "item": "extended_view",
+                                "value": "ON"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "item": "i_EG_RM1_Temperatur01IstTemperatur",
+                        "label": "RM1 Temperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Solltemperatur01SollTemperatur",
+                        "label": "RM1 Solltemperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Fenster01Kontakt",
+                        "label": "RM1 Fenster01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_FensterZwei01Kontakt",
+                        "label": "RM1 FensterZwei01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Szenen01Aufruf",
+                        "label": "RM1 Szenen01",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_EG_RM1_Helligkeit01Messwert",
+                        "label": "RM1 Helligkeit01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Text01Anzeige",
+                        "label": "RM1 Text01",
+                        "type": "Default"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "unknown",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map2_1",
+                    "label": "unknown",
+                    "type": "Group"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "things": {
+          "knx:device:bridge:generic": {
+            "bridge": "knx:ip:bridge",
+            "channels": {
+              "i_EG_RM1_Dimmen01DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/7",
+                  "position": "1/0/3+<1/0/4",
+                  "switch": "1/0/5+<1/0/6"
+                },
+                "label": "=EG +RM1 Dimmen01:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_EG_RM1_Fenster01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/16"
+                },
+                "label": "=EG +RM1 Fenster01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_FensterZwei01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/17"
+                },
+                "label": "=EG +RM1 FensterZwei01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/12+<1/0/13"
+                },
+                "label": "=EG +RM1 Heizen01:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_EG_RM1_Helligkeit01Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/19"
+                },
+                "label": "=EG +RM1 Helligkeit01:(Messwert)",
+                "type": "number"
+              },
+              "i_EG_RM1_Jalousie01JalousieAufAb": {
+                "config": {
+                  "position": "1/0/10+<1/0/11",
+                  "stopMove": "1/0/9",
+                  "upDown": "1/0/8"
+                },
+                "label": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_EG_RM1_Licht01Schalten": {
+                "config": {
+                  "ga": "1/0/1+<1/0/2"
+                },
+                "label": "=EG +RM1 Licht01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Pumpe01Schalten": {
+                "config": {
+                  "ga": "1/0/21"
+                },
+                "label": "=EG +RM1 Pumpe01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Solltemperatur01SollTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/15"
+                },
+                "label": "=EG +RM1 Solltemperatur01:(Soll Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Szenen01Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/18"
+                },
+                "label": "=EG +RM1 Szenen01:(Aufruf)",
+                "type": "number"
+              },
+              "i_EG_RM1_Temperatur01IstTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/14"
+                },
+                "label": "=EG +RM1 Temperatur01:(Ist Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Text01Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/20"
+                },
+                "label": "=EG +RM1 Text01:(Anzeige)",
+                "type": "string"
+              }
+            }
+          },
+          "knx:ip:bridge": {
+            "config": {
+              "autoReconnectPeriod": 30,
+              "ipAddress": "192.0.2.1",
+              "portNumber": 3671,
+              "type": "TUNNEL"
+            },
+            "isBridge": true
+          }
+        },
+        "version": 1
+      }
+    },
+    "flags-01.json": {
+      "allowed_status": {
+        "knx:device:bridge:generic": [
+          "ONLINE",
+          "OFFLINE:BRIDGE_OFFLINE",
+          "OFFLINE:NONE"
+        ],
+        "knx:ip:bridge": [
+          "ONLINE",
+          "OFFLINE:COMMUNICATION_ERROR"
+        ]
+      },
+      "counts": {
+        "channels": 12,
+        "group_addresses": 22,
+        "items": 23,
+        "links": 12,
+        "things": 2,
+        "unused_addresses": 1
+      },
+      "legacy_sha256": {
+        "items/knx.items": "b7be134d18d6ff356e31f0b8376560461b6f0497d706d7b67f18f786f8f6ac77",
+        "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
+        "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
+        "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",
+        "things/knx.things": "84fffa195a5de11ca736abf30ca83084c582bf4d64c3aa86e707bd0c04916972"
+      },
+      "model": {
+        "items": {
+          "Base": {
+            "icon": "house",
+            "label": "Testhaus",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Dimmen01DimmWert": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Fenster01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_FensterZwei01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "alexa": {
+                "value": "Thermostat"
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Jalousie01JalousieAufAb": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "metadata": {
+              "alexa": {
+                "value": "Blind"
+              }
+            },
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Licht01Schalten": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "i_EG_RM1_Dimmen01DimmWert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert",
+            "groups": [
+              "equipment_i_EG_RM1_Dimmen01DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "metadata": {
+              "alexa": {
+                "value": "Light"
+              }
+            },
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_EG_RM1_Fenster01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Fenster01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_Fenster01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "metadata": {
+              "alexa": {
+                "value": "ContactDetectionState"
+              }
+            },
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_FensterZwei01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_FensterZwei01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_FensterZwei01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "metadata": {
+              "alexa": {
+                "value": "ContactDetectionState"
+              }
+            },
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "alexa": {
+                "config": {
+                  "COOL": "2",
+                  "HEAT": "1",
+                  "OFF": "4"
+                },
+                "value": "HeatingCoolingMode"
+              },
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Helligkeit01Messwert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Helligkeit01Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "sun",
+            "label": "RM1 Helligkeit01",
+            "metadata": {
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Jalousie01JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb",
+            "groups": [
+              "equipment_i_EG_RM1_Jalousie01JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "metadata": {
+              "alexa": {
+                "value": "PositionState"
+              }
+            },
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_EG_RM1_Licht01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Licht01Schalten",
+            "groups": [
+              "equipment_i_EG_RM1_Licht01Schalten"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "metadata": {
+              "alexa": {
+                "value": "Light"
+              }
+            },
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Pumpe01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Pumpe01Schalten",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "pump",
+            "label": "pumpe",
+            "metadata": {
+              "alexa": {
+                "value": "Switch"
+              },
+              "synonyms": {
+                "value": "wasser, pumpe"
+              }
+            },
+            "tags": [
+              "control"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Solltemperatur01SollTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Solltemperatur01SollTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Solltemperatur01",
+            "metadata": {
+              "alexa": {
+                "value": "CurrentTemperature"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Szenen01Aufruf": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Szenen01Aufruf",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "movecontrol",
+            "label": "RM1 Szenen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Temperatur01IstTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Temperatur01IstTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Temperatur01",
+            "metadata": {
+              "alexa": {
+                "value": "CurrentTemperature"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Text01Anzeige": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Text01Anzeige",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "text",
+            "label": "RM1 Text01",
+            "type": "String"
+          },
+          "map1": {
+            "groups": [
+              "Base"
+            ],
+            "label": "=EG",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map1_1": {
+            "groups": [
+              "map1"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map2": {
+            "groups": [
+              "Base"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map2_1": {
+            "groups": [
+              "map2"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Room",
+              "unknown"
+            ],
+            "type": "Group"
+          }
+        },
+        "sitemaps": {
+          "knx": {
+            "label": "MiCasa",
+            "widgets": [
+              {
+                "label": "=EG",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map1_1",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_EG_RM1_Dimmen01DimmWert",
+                        "label": "RM1 Dimmen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Jalousie01JalousieAufAb",
+                        "label": "RM1 Jalousie01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Heizen01Betriebsartvorwahl",
+                        "label": "RM1 Heizen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Licht01Schalten",
+                        "label": "RM1 01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Pumpe01Schalten",
+                        "label": "pumpe",
+                        "type": "Default",
+                        "visibilityRules": [
+                          {
+                            "conditions": [
+                              {
+                                "condition": "==",
+                                "item": "extended_view",
+                                "value": "ON"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "item": "i_EG_RM1_Temperatur01IstTemperatur",
+                        "label": "RM1 Temperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Solltemperatur01SollTemperatur",
+                        "label": "RM1 Solltemperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Fenster01Kontakt",
+                        "label": "RM1 Fenster01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_FensterZwei01Kontakt",
+                        "label": "RM1 FensterZwei01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Szenen01Aufruf",
+                        "label": "RM1 Szenen01",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_EG_RM1_Helligkeit01Messwert",
+                        "label": "RM1 Helligkeit01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Text01Anzeige",
+                        "label": "RM1 Text01",
+                        "type": "Default"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "unknown",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map2_1",
+                    "label": "unknown",
+                    "type": "Group"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "things": {
+          "knx:device:bridge:generic": {
+            "bridge": "knx:ip:bridge",
+            "channels": {
+              "i_EG_RM1_Dimmen01DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/7",
+                  "position": "1/0/3+<1/0/4",
+                  "switch": "1/0/5+<1/0/6"
+                },
+                "label": "=EG +RM1 Dimmen01:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_EG_RM1_Fenster01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/16"
+                },
+                "label": "=EG +RM1 Fenster01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_FensterZwei01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/17"
+                },
+                "label": "=EG +RM1 FensterZwei01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/12+<1/0/13"
+                },
+                "label": "=EG +RM1 Heizen01:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_EG_RM1_Helligkeit01Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/19"
+                },
+                "label": "=EG +RM1 Helligkeit01:(Messwert)",
+                "type": "number"
+              },
+              "i_EG_RM1_Jalousie01JalousieAufAb": {
+                "config": {
+                  "position": "1/0/10+<1/0/11",
+                  "stopMove": "1/0/9",
+                  "upDown": "1/0/8"
+                },
+                "label": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_EG_RM1_Licht01Schalten": {
+                "config": {
+                  "ga": "1/0/1+<1/0/2"
+                },
+                "label": "=EG +RM1 Licht01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Pumpe01Schalten": {
+                "config": {
+                  "ga": "1/0/21"
+                },
+                "label": "=EG +RM1 Pumpe01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Solltemperatur01SollTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/15"
+                },
+                "label": "=EG +RM1 Solltemperatur01:(Soll Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Szenen01Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/18"
+                },
+                "label": "=EG +RM1 Szenen01:(Aufruf)",
+                "type": "number"
+              },
+              "i_EG_RM1_Temperatur01IstTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/14"
+                },
+                "label": "=EG +RM1 Temperatur01:(Ist Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Text01Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/20"
+                },
+                "label": "=EG +RM1 Text01:(Anzeige)",
+                "type": "string"
+              }
+            }
+          },
+          "knx:ip:bridge": {
+            "config": {
+              "autoReconnectPeriod": 30,
+              "ipAddress": "192.0.2.1",
+              "portNumber": 3671,
+              "type": "TUNNEL"
+            },
+            "isBridge": true
+          }
+        },
+        "version": 1
+      }
+    },
+    "flags-10.json": {
+      "allowed_status": {
+        "knx:device:bridge:generic": [
+          "ONLINE",
+          "OFFLINE:BRIDGE_OFFLINE",
+          "OFFLINE:NONE"
+        ],
+        "knx:ip:bridge": [
+          "ONLINE",
+          "OFFLINE:COMMUNICATION_ERROR"
+        ]
+      },
+      "counts": {
+        "channels": 12,
+        "group_addresses": 22,
+        "items": 23,
+        "links": 12,
+        "things": 2,
+        "unused_addresses": 1
+      },
+      "legacy_sha256": {
+        "items/knx.items": "faf606a9bc9a192bbfe0cb56bbfaa5e2cab3d70a0875782f8c168fa13d72eb9e",
+        "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
+        "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
+        "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",
+        "things/knx.things": "84fffa195a5de11ca736abf30ca83084c582bf4d64c3aa86e707bd0c04916972"
+      },
+      "model": {
+        "items": {
+          "Base": {
+            "icon": "house",
+            "label": "Testhaus",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Dimmen01DimmWert": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Fenster01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_FensterZwei01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Thermostat"
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Jalousie01JalousieAufAb": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1,
+                  "sendUpDownForExtents": "true"
+                },
+                "value": "WindowCovering"
+              }
+            },
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Licht01Schalten": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "i_EG_RM1_Dimmen01DimmWert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert",
+            "groups": [
+              "equipment_i_EG_RM1_Dimmen01DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Lighting, Lighting.Brightness"
+              }
+            },
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_EG_RM1_Fenster01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Fenster01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_Fenster01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "ContactSensor"
+              }
+            },
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_FensterZwei01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_FensterZwei01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_FensterZwei01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "ContactSensor"
+              }
+            },
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "homekit": {
+                "config": {
+                  "COOL": "2",
+                  "HEAT": "1",
+                  "OFF": "4"
+                },
+                "value": "CurrentHeatingCoolingMode, TargetHeatingCoolingMode"
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Helligkeit01Messwert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Helligkeit01Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "sun",
+            "label": "RM1 Helligkeit01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "LightSensor"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Jalousie01JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb",
+            "groups": [
+              "equipment_i_EG_RM1_Jalousie01JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "metadata": {
+              "homekit": {
+                "value": "CurrentPosition, TargetPosition, PositionState"
+              }
+            },
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_EG_RM1_Licht01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Licht01Schalten",
+            "groups": [
+              "equipment_i_EG_RM1_Licht01Schalten"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Lighting"
+              }
+            },
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Pumpe01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Pumpe01Schalten",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "pump",
+            "label": "pumpe",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Switchable"
+              },
+              "synonyms": {
+                "value": "wasser, pumpe"
+              }
+            },
+            "tags": [
+              "control"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Solltemperatur01SollTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Solltemperatur01SollTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Solltemperatur01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "TargetTemperature"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Szenen01Aufruf": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Szenen01Aufruf",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "movecontrol",
+            "label": "RM1 Szenen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Temperatur01IstTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Temperatur01IstTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Temperatur01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "CurrentTemperature"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Text01Anzeige": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Text01Anzeige",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "text",
+            "label": "RM1 Text01",
+            "type": "String"
+          },
+          "map1": {
+            "groups": [
+              "Base"
+            ],
+            "label": "=EG",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map1_1": {
+            "groups": [
+              "map1"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map2": {
+            "groups": [
+              "Base"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map2_1": {
+            "groups": [
+              "map2"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Room",
+              "unknown"
+            ],
+            "type": "Group"
+          }
+        },
+        "sitemaps": {
+          "knx": {
+            "label": "MiCasa",
+            "widgets": [
+              {
+                "label": "=EG",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map1_1",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_EG_RM1_Dimmen01DimmWert",
+                        "label": "RM1 Dimmen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Jalousie01JalousieAufAb",
+                        "label": "RM1 Jalousie01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Heizen01Betriebsartvorwahl",
+                        "label": "RM1 Heizen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Licht01Schalten",
+                        "label": "RM1 01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Pumpe01Schalten",
+                        "label": "pumpe",
+                        "type": "Default",
+                        "visibilityRules": [
+                          {
+                            "conditions": [
+                              {
+                                "condition": "==",
+                                "item": "extended_view",
+                                "value": "ON"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "item": "i_EG_RM1_Temperatur01IstTemperatur",
+                        "label": "RM1 Temperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Solltemperatur01SollTemperatur",
+                        "label": "RM1 Solltemperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Fenster01Kontakt",
+                        "label": "RM1 Fenster01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_FensterZwei01Kontakt",
+                        "label": "RM1 FensterZwei01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Szenen01Aufruf",
+                        "label": "RM1 Szenen01",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_EG_RM1_Helligkeit01Messwert",
+                        "label": "RM1 Helligkeit01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Text01Anzeige",
+                        "label": "RM1 Text01",
+                        "type": "Default"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "unknown",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map2_1",
+                    "label": "unknown",
+                    "type": "Group"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "things": {
+          "knx:device:bridge:generic": {
+            "bridge": "knx:ip:bridge",
+            "channels": {
+              "i_EG_RM1_Dimmen01DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/7",
+                  "position": "1/0/3+<1/0/4",
+                  "switch": "1/0/5+<1/0/6"
+                },
+                "label": "=EG +RM1 Dimmen01:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_EG_RM1_Fenster01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/16"
+                },
+                "label": "=EG +RM1 Fenster01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_FensterZwei01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/17"
+                },
+                "label": "=EG +RM1 FensterZwei01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/12+<1/0/13"
+                },
+                "label": "=EG +RM1 Heizen01:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_EG_RM1_Helligkeit01Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/19"
+                },
+                "label": "=EG +RM1 Helligkeit01:(Messwert)",
+                "type": "number"
+              },
+              "i_EG_RM1_Jalousie01JalousieAufAb": {
+                "config": {
+                  "position": "1/0/10+<1/0/11",
+                  "stopMove": "1/0/9",
+                  "upDown": "1/0/8"
+                },
+                "label": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_EG_RM1_Licht01Schalten": {
+                "config": {
+                  "ga": "1/0/1+<1/0/2"
+                },
+                "label": "=EG +RM1 Licht01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Pumpe01Schalten": {
+                "config": {
+                  "ga": "1/0/21"
+                },
+                "label": "=EG +RM1 Pumpe01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Solltemperatur01SollTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/15"
+                },
+                "label": "=EG +RM1 Solltemperatur01:(Soll Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Szenen01Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/18"
+                },
+                "label": "=EG +RM1 Szenen01:(Aufruf)",
+                "type": "number"
+              },
+              "i_EG_RM1_Temperatur01IstTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/14"
+                },
+                "label": "=EG +RM1 Temperatur01:(Ist Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Text01Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/20"
+                },
+                "label": "=EG +RM1 Text01:(Anzeige)",
+                "type": "string"
+              }
+            }
+          },
+          "knx:ip:bridge": {
+            "config": {
+              "autoReconnectPeriod": 30,
+              "ipAddress": "192.0.2.1",
+              "portNumber": 3671,
+              "type": "TUNNEL"
+            },
+            "isBridge": true
+          }
+        },
+        "version": 1
+      }
+    },
+    "flags-11.json": {
+      "allowed_status": {
+        "knx:device:bridge:generic": [
+          "ONLINE",
+          "OFFLINE:BRIDGE_OFFLINE",
+          "OFFLINE:NONE"
+        ],
+        "knx:ip:bridge": [
+          "ONLINE",
+          "OFFLINE:COMMUNICATION_ERROR"
+        ]
+      },
+      "counts": {
+        "channels": 12,
+        "group_addresses": 22,
+        "items": 23,
+        "links": 12,
+        "things": 2,
+        "unused_addresses": 1
+      },
+      "legacy_sha256": {
+        "items/knx.items": "d663b706e26fb0efe536357ccee9d330366f9bfba415600743cf6f7615703560",
+        "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
+        "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
+        "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",
+        "things/knx.things": "84fffa195a5de11ca736abf30ca83084c582bf4d64c3aa86e707bd0c04916972"
+      },
+      "model": {
+        "items": {
+          "Base": {
+            "icon": "house",
+            "label": "Testhaus",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Dimmen01DimmWert": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Fenster01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_FensterZwei01Kontakt": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "tags": [
+              "Window"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "alexa": {
+                "value": "Thermostat"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Thermostat"
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Jalousie01JalousieAufAb": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "metadata": {
+              "alexa": {
+                "value": "Blind"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1,
+                  "sendUpDownForExtents": "true"
+                },
+                "value": "WindowCovering"
+              }
+            },
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Group"
+          },
+          "equipment_i_EG_RM1_Licht01Schalten": {
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "tags": [
+              "Lightbulb"
+            ],
+            "type": "Group"
+          },
+          "i_EG_RM1_Dimmen01DimmWert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert",
+            "groups": [
+              "equipment_i_EG_RM1_Dimmen01DimmWert"
+            ],
+            "icon": "light",
+            "label": "RM1 Dimmen01",
+            "metadata": {
+              "alexa": {
+                "value": "Light"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Lighting, Lighting.Brightness"
+              }
+            },
+            "tags": [
+              "Light"
+            ],
+            "type": "Dimmer"
+          },
+          "i_EG_RM1_Fenster01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Fenster01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_Fenster01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 Fenster01",
+            "metadata": {
+              "alexa": {
+                "value": "ContactDetectionState"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "ContactSensor"
+              }
+            },
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_FensterZwei01Kontakt": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_FensterZwei01Kontakt",
+            "groups": [
+              "equipment_i_EG_RM1_FensterZwei01Kontakt"
+            ],
+            "icon": "window",
+            "label": "RM1 FensterZwei01",
+            "metadata": {
+              "alexa": {
+                "value": "ContactDetectionState"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "ContactSensor"
+              }
+            },
+            "tags": [
+              "OpenState",
+              "Opening"
+            ],
+            "type": "Contact"
+          },
+          "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl",
+            "groups": [
+              "equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"
+            ],
+            "icon": "heating_mode",
+            "label": "RM1 Heizen01",
+            "metadata": {
+              "alexa": {
+                "config": {
+                  "COOL": "2",
+                  "HEAT": "1",
+                  "OFF": "4"
+                },
+                "value": "HeatingCoolingMode"
+              },
+              "commandDescription": {
+                "config": {
+                  "options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              },
+              "homekit": {
+                "config": {
+                  "COOL": "2",
+                  "HEAT": "1",
+                  "OFF": "4"
+                },
+                "value": "CurrentHeatingCoolingMode, TargetHeatingCoolingMode"
+              },
+              "listWidget": {
+                "config": {
+                  "iconUseState": "true"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "HVAC"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Helligkeit01Messwert": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Helligkeit01Messwert",
+            "dimension": "Illuminance",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "sun",
+            "label": "RM1 Helligkeit01",
+            "metadata": {
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "LightSensor"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Light"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Jalousie01JalousieAufAb": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb",
+            "groups": [
+              "equipment_i_EG_RM1_Jalousie01JalousieAufAb"
+            ],
+            "icon": "rollershutter",
+            "label": "RM1 Jalousie01",
+            "metadata": {
+              "alexa": {
+                "value": "PositionState"
+              },
+              "homekit": {
+                "value": "CurrentPosition, TargetPosition, PositionState"
+              }
+            },
+            "tags": [
+              "Blinds"
+            ],
+            "type": "Rollershutter"
+          },
+          "i_EG_RM1_Licht01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Licht01Schalten",
+            "groups": [
+              "equipment_i_EG_RM1_Licht01Schalten"
+            ],
+            "icon": "light",
+            "label": "RM1 01",
+            "metadata": {
+              "alexa": {
+                "value": "Light"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Lighting"
+              }
+            },
+            "tags": [
+              "Control",
+              "Light"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Pumpe01Schalten": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Pumpe01Schalten",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "pump",
+            "label": "pumpe",
+            "metadata": {
+              "alexa": {
+                "value": "Switch"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "Switchable"
+              },
+              "synonyms": {
+                "value": "wasser, pumpe"
+              }
+            },
+            "tags": [
+              "control"
+            ],
+            "type": "Switch"
+          },
+          "i_EG_RM1_Solltemperatur01SollTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Solltemperatur01SollTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Solltemperatur01",
+            "metadata": {
+              "alexa": {
+                "value": "CurrentTemperature"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "TargetTemperature"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Setpoint",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Szenen01Aufruf": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Szenen01Aufruf",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "movecontrol",
+            "label": "RM1 Szenen01",
+            "metadata": {
+              "commandDescription": {
+                "config": {
+                  "options": "0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              },
+              "stateDescription": {
+                "config": {
+                  "options": "NULL=unbekannt ...,0.0=kochen,1.0=fernsehen"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Equipment"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Temperatur01IstTemperatur": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Temperatur01IstTemperatur",
+            "dimension": "Temperature",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "temperature",
+            "label": "RM1 Temperatur01",
+            "metadata": {
+              "alexa": {
+                "value": "CurrentTemperature"
+              },
+              "homekit": {
+                "config": {
+                  "instance": 1
+                },
+                "value": "CurrentTemperature"
+              },
+              "stateDescription": {
+                "config": {
+                  "pattern": "%.1f %unit%"
+                },
+                "value": ""
+              }
+            },
+            "tags": [
+              "Measurement",
+              "Temperature"
+            ],
+            "type": "Number"
+          },
+          "i_EG_RM1_Text01Anzeige": {
+            "channel": "knx:device:bridge:generic:i_EG_RM1_Text01Anzeige",
+            "groups": [
+              "map1_1"
+            ],
+            "icon": "text",
+            "label": "RM1 Text01",
+            "type": "String"
+          },
+          "map1": {
+            "groups": [
+              "Base"
+            ],
+            "label": "=EG",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map1_1": {
+            "groups": [
+              "map1"
+            ],
+            "label": "",
+            "tags": [
+              "Room"
+            ],
+            "type": "Group"
+          },
+          "map2": {
+            "groups": [
+              "Base"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Location"
+            ],
+            "type": "Group"
+          },
+          "map2_1": {
+            "groups": [
+              "map2"
+            ],
+            "label": "unknown",
+            "tags": [
+              "Room",
+              "unknown"
+            ],
+            "type": "Group"
+          }
+        },
+        "sitemaps": {
+          "knx": {
+            "label": "MiCasa",
+            "widgets": [
+              {
+                "label": "=EG",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map1_1",
+                    "label": "",
+                    "type": "Group",
+                    "widgets": [
+                      {
+                        "item": "i_EG_RM1_Dimmen01DimmWert",
+                        "label": "RM1 Dimmen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Jalousie01JalousieAufAb",
+                        "label": "RM1 Jalousie01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Heizen01Betriebsartvorwahl",
+                        "label": "RM1 Heizen01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Licht01Schalten",
+                        "label": "RM1 01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Pumpe01Schalten",
+                        "label": "pumpe",
+                        "type": "Default",
+                        "visibilityRules": [
+                          {
+                            "conditions": [
+                              {
+                                "condition": "==",
+                                "item": "extended_view",
+                                "value": "ON"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "item": "i_EG_RM1_Temperatur01IstTemperatur",
+                        "label": "RM1 Temperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Solltemperatur01SollTemperatur",
+                        "label": "RM1 Solltemperatur01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Fenster01Kontakt",
+                        "label": "RM1 Fenster01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_FensterZwei01Kontakt",
+                        "label": "RM1 FensterZwei01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Szenen01Aufruf",
+                        "label": "RM1 Szenen01",
+                        "type": "Selection"
+                      },
+                      {
+                        "item": "i_EG_RM1_Helligkeit01Messwert",
+                        "label": "RM1 Helligkeit01",
+                        "type": "Default"
+                      },
+                      {
+                        "item": "i_EG_RM1_Text01Anzeige",
+                        "label": "RM1 Text01",
+                        "type": "Default"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "unknown",
+                "type": "Frame",
+                "widgets": [
+                  {
+                    "item": "map2_1",
+                    "label": "unknown",
+                    "type": "Group"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "things": {
+          "knx:device:bridge:generic": {
+            "bridge": "knx:ip:bridge",
+            "channels": {
+              "i_EG_RM1_Dimmen01DimmWert": {
+                "config": {
+                  "increaseDecrease": "1/0/7",
+                  "position": "1/0/3+<1/0/4",
+                  "switch": "1/0/5+<1/0/6"
+                },
+                "label": "=EG +RM1 Dimmen01:(Dimm Wert)",
+                "type": "dimmer"
+              },
+              "i_EG_RM1_Fenster01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/16"
+                },
+                "label": "=EG +RM1 Fenster01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_FensterZwei01Kontakt": {
+                "config": {
+                  "ga": "1.019:1/0/17"
+                },
+                "label": "=EG +RM1 FensterZwei01:(Kontakt)",
+                "type": "contact"
+              },
+              "i_EG_RM1_Heizen01Betriebsartvorwahl": {
+                "config": {
+                  "ga": "20.102:1/0/12+<1/0/13"
+                },
+                "label": "=EG +RM1 Heizen01:(Betriebsartvorwahl)",
+                "type": "number"
+              },
+              "i_EG_RM1_Helligkeit01Messwert": {
+                "config": {
+                  "ga": "9.004:1/0/19"
+                },
+                "label": "=EG +RM1 Helligkeit01:(Messwert)",
+                "type": "number"
+              },
+              "i_EG_RM1_Jalousie01JalousieAufAb": {
+                "config": {
+                  "position": "1/0/10+<1/0/11",
+                  "stopMove": "1/0/9",
+                  "upDown": "1/0/8"
+                },
+                "label": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)",
+                "type": "rollershutter"
+              },
+              "i_EG_RM1_Licht01Schalten": {
+                "config": {
+                  "ga": "1/0/1+<1/0/2"
+                },
+                "label": "=EG +RM1 Licht01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Pumpe01Schalten": {
+                "config": {
+                  "ga": "1/0/21"
+                },
+                "label": "=EG +RM1 Pumpe01:(Schalten)",
+                "type": "switch"
+              },
+              "i_EG_RM1_Solltemperatur01SollTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/15"
+                },
+                "label": "=EG +RM1 Solltemperatur01:(Soll Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Szenen01Aufruf": {
+                "config": {
+                  "ga": "17.001:1/0/18"
+                },
+                "label": "=EG +RM1 Szenen01:(Aufruf)",
+                "type": "number"
+              },
+              "i_EG_RM1_Temperatur01IstTemperatur": {
+                "config": {
+                  "ga": "9.001:1/0/14"
+                },
+                "label": "=EG +RM1 Temperatur01:(Ist Temperatur)",
+                "type": "number"
+              },
+              "i_EG_RM1_Text01Anzeige": {
+                "config": {
+                  "ga": "16.000:1/0/20"
+                },
+                "label": "=EG +RM1 Text01:(Anzeige)",
+                "type": "string"
+              }
+            }
+          },
+          "knx:ip:bridge": {
+            "config": {
+              "autoReconnectPeriod": 30,
+              "ipAddress": "192.0.2.1",
+              "portNumber": 3671,
+              "type": "TUNNEL"
+            },
+            "isBridge": true
+          }
+        },
+        "version": 1
+      }
+    }
+  },
+  "schema_version": 1
+}

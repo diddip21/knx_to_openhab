@@ -1,0 +1,109 @@
+# Public synthetic ETS/openHAB acceptance catalog (#93)
+
+All buildings, devices, addresses and manufacturer records here are invented by
+`build_catalog.py`. No data was copied from Charne, customer exports or ETS's
+manufacturer database. The fixture sources use the repository's license. The
+XML uses the ETS 5.7 schema namespace `/project/20`; these are parser-compatible
+test archives, not certified or signed exports made with ETS. `P-0001.signature`
+is an explicit synthetic parser marker, not a certificate or a real signature.
+Only the documentation network gateway **192.0.2.1:3671** is used. No KNX hardware,
+HomeKit device, Alexa account or cloud service is contacted.
+
+## Cases and independent expectations
+
+| ID | Data | Covered contract |
+| --- | --- | --- |
+| T01 | 15 GAs, actual `.knxproj` and matching parser JSON | Real ZIP/XML/hardware/application parser, building/floor/room/device/CO/GA/DPT graph; switch, dimmer, shutter, HVAC and temperatures |
+| T02 | 45 GAs, three rooms, two floors | Complete switch/status, dimmer value/status/switch/status/relative, shutter travel/stop/position/status, HVAC mode/status, current/setpoint temperatures |
+| T03 | 22 GAs, four project-flag dumps | Independent HomeKit/Alexa flags, default shutter extents from #89, mappings/overrides, icon/semantic/name/synonyms/debug/ignore/influx, contacts and scenes |
+| T04 | Two versions of one invented house | Added/removed/renamed GAs, changed DPT/configuration, stale Item/Channel/Link detection, A→A→B→A, Legacy→YAML→Legacy, exact backups and rollback |
+| T05 | Contacts in two rooms, scene DPT 17.001, illuminance, text | Multiple window rules and room/equipment memberships, zero-based scene options and labels; configured DPT mappings |
+| T06 | Four rooms/two floors and Unicode names; separate two-level archive | Umlaut/ß identifier normalization, Unicode labels, parser address representations and stable output |
+| T07 | Separate negative inputs | Unsupported extension, damaged archive, invalid JSON, absent locations/GAs, colliding generated names; failed jobs cannot deploy |
+| T08 | 180 GAs, 12 rooms/two floors | Mixed reference house, all functions in T02, deterministic model/counts and bounded generation time |
+| T09 | 1,200 GAs, 40 rooms/two floors | Scheduled load tier, repeated generation/deploy, runtime convergence with the same full REST/log oracle |
+| T10 | No real exports committed | Optional later verification requires explicit owner release and anonymization; #93 remains the tracking entry |
+
+Each valid directory has a committed `expected.json`: exact Items (type, label,
+icon, groups, tags, metadata), Things, channel UIDs/types/configuration, exact
+Item→Channel links, object counts, sitemap model and legacy file hashes. Tests
+never create these expected results from their current actual output. Independent
+functional assertions verify channel GA/DPT strings, flags, scenes, persistence
+and window rules in addition to the snapshots. Parser JSON differs from a parser
+run only by the omitted environment-specific `info.xknxproject_version` field.
+
+`catalog.json` is the public allowlist. The runtime runner does not accept an
+arbitrary customer project path. Generated jobs, REST comparisons, incremental
+log reports and assertion traces are safe to archive because every input is
+synthetic. Do not expand artifact collection to arbitrary host files, sessions,
+environment variables, credentials or existing real project fixtures.
+
+## Syntax and deliberate scope boundaries
+
+Names include `=EG +RM1` location prefixes. Device functions use the current
+`config.json` suffixes; communication objects have explicit DPTs and read/write/
+transmit flags. GA description tags are semicolon-separated. Example:
+`icon=pump;semantic=control;name=pumpe;synonyms=wasser,pumpe;influx;debug`.
+Scenes use `1='kochen',2='fernsehen'` with DPT 17.001. `ignore` is a separate GA.
+The current GA description reader lowercases values; fixtures intentionally use
+lowercase tag values. Changes to case preservation, accepted syntax and the full
+metadata/override inventory belong to [#90](https://github.com/diddip21/knx_to_openhab/issues/90).
+
+Project flags in `flags-00.json` … `flags-11.json` use
+`info.comment="homekit=true;alexa=false"` and the other three combinations.
+The installed xknxproject parser does not export ProjectInformation.Comment;
+therefore the flag cases explicitly use parser dumps. The real-archive cases
+still exercise the production parser, including all GA descriptions. This does
+not prove an ETS UI click path; that gap remains in #90.
+
+T02/T05 cover supported shutter position and HVAC mode/temperature outputs.
+Lamella-specific characteristics, full thermostat accessory completeness, every
+manufacturer/ETS version, multi-building generation, every possible metadata
+override and contradictory/unknown metadata policy are not claimed here. The
+broader metadata/device inventory is tracked in #90; the generator refactor and
+building flow remain in [#80](https://github.com/diddip21/knx_to_openhab/issues/80).
+No real device behavior is inferred from software tests.
+
+## Rebuild and validate
+
+```bash
+python tests/fixtures/openhab_e2e/build_catalog.py --check
+pytest -q tests/test_ets_catalog.py tests/test_openhab_catalog_guards.py
+```
+
+`build_catalog.py` creates the archives and JSON dumps deterministically, with
+fixed ZIP metadata and no timestamps/random IDs in content. To update sources:
+
+```bash
+python tests/fixtures/openhab_e2e/build_catalog.py
+python tests/smoke/record_catalog_expectations.py --accept-output-changes
+```
+
+The second command is an explicit maintenance operation, never part of CI.
+Review semantic changes and hash changes, check the independent assertions and
+run real runtime acceptance before accepting a new oracle. Merely recording
+current generator behavior is not evidence that it is correct.
+
+## Runtime CI contract
+
+`.github/workflows/openhab-catalog.yml` provisions a disposable Debian 13 VM,
+Java 21, official matching openHAB/openhab-addons 5.2 packages, and this exact
+checkout using the actual installer and unprivileged systemd application user.
+Every case uses authenticated production HTTP upload, generation, staging and
+deploy endpoints. The runtime checks all declared fields, exact owned link pairs,
+removed objects, siblings in saved configuration and unchanged unmanaged files.
+OFFLINE is allowed only for the manifest's named bridge connection/device bridge
+states; configuration errors never count as successful loading.
+
+Both `openhab.log` and `events.log` are checked from byte/inode baselines on every
+poll. Missing logs, lost rotated segments, truncation, parser errors, unexpected
+ERROR/FATAL and model warnings fail. Only the exact handshake timeout for
+192.0.2.1:3671 is separately recorded as expected; other KNX errors still fail.
+A successful poll must continue to match the complete REST oracle and clean
+logs through an eight-second watcher window. Waiting alone cannot pass a phase.
+
+Short cases run for PRs. Medium/load tiers run in the scheduled matrix or through
+manual dispatch. The VM always copies diagnostics back, and a separate final
+step enforces both its exit marker and completed success report; missing reports
+or a failed VM cannot produce green CI. Infrastructure/package availability
+failures remain failures rather than silently skipping runtime acceptance.

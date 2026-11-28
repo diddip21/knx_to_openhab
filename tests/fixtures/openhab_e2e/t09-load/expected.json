@@ -14,7 +14,7 @@
         "unused_addresses": 0
       },
       "legacy_sha256": {
-        "items/knx.items": "3a58e43134579dbf3328e3a1fc24b323c76ebf44950a73368f13e608a4810806",
+        "items/knx.items": "8e5a557910ff90a0d55d442efa2d43fef85ef157dd1d8073b65a46280e42b39e",
         "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
         "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
         "sitemaps/knx.sitemap": "318a890425a598cd22dc8456ae13e1b29a15e05aab70555802fa35ae48404bef",

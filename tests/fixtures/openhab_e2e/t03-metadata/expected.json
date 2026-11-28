@@ -14,7 +14,7 @@
         "unused_addresses": 1
       },
       "legacy_sha256": {
-        "items/knx.items": "e6d148b73f4ea2f71218ac1b88fd45f8154d59e9f526fd2612af8df00a13a1ff",
+        "items/knx.items": "584123ba41d7af555ec9483e00204dea4c8fc9df3146a8b2b7968636df4dd725",
         "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
         "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
         "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",
@@ -193,7 +193,7 @@
         "unused_addresses": 1
       },
       "legacy_sha256": {
-        "items/knx.items": "b7be134d18d6ff356e31f0b8376560461b6f0497d706d7b67f18f786f8f6ac77",
+        "items/knx.items": "e5a317fec26a73289b6b65155e5a382e531745271ba15671946ea9ba60cdddd2",
         "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
         "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
         "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",
@@ -372,7 +372,7 @@
         "unused_addresses": 1
       },
       "legacy_sha256": {
-        "items/knx.items": "faf606a9bc9a192bbfe0cb56bbfaa5e2cab3d70a0875782f8c168fa13d72eb9e",
+        "items/knx.items": "8a3b1f1dc0d00dceed7c32a8781916ddb54d6be0110a9da1f350470b774191f9",
         "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
         "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
         "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",
@@ -551,7 +551,7 @@
         "unused_addresses": 1
       },
       "legacy_sha256": {
-        "items/knx.items": "d663b706e26fb0efe536357ccee9d330366f9bfba415600743cf6f7615703560",
+        "items/knx.items": "23b9dd3258d35a2e55223a7be9c59ccb3e5c70aec5a0717fae346852f795a804",
         "persistence/influxdb.persist": "782846d78dd668ead35a57abc0ee7350b7e3e524fa45a1aa29d0b298b0af943e",
         "rules/fenster.rules": "50401dde9033c9e3f1fe389837f4ac79c4fc90a46baffa5f617b103650fbcd2d",
         "sitemaps/knx.sitemap": "5375282ec7b35f4fa619b6389e1f919429fd39f3f8eb99d0176a96d20b41555a",

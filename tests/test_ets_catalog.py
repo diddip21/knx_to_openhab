@@ -77,6 +77,21 @@ def test_zero_dpt_subtype_is_preserved(tmp_path):
     assert model["items"]["i_EG_RM1_Text01Anzeige"]["type"] == "String"
 
 
+def test_short_only_room_name_has_identical_legacy_and_yaml_tags(tmp_path):
+    """A room named only +RM1 must not gain an empty tag in the DSL."""
+    target = tmp_path / "output"
+    generate(CATALOG / "t01-parser/project-a.knxproj", target)
+    model = json.loads((target / "model.json").read_text(encoding="utf-8"))
+    line = next(
+        line
+        for line in (target / "items/knx.items").read_text(encoding="utf-8").splitlines()
+        if re.match(r"Group\s+map1_1\s", line)
+    )
+    tags = re.search(r"\[([^]]*)\]", line)
+    assert tags is not None
+    assert re.findall(r'"([^"]*)"', tags.group(1)) == model["items"]["map1_1"]["tags"]
+
+
 def test_protected_archive_is_real_and_requires_correct_password():
     from xknxproject.exceptions import InvalidPasswordException
 

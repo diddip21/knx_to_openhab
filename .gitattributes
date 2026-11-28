@@ -2,3 +2,6 @@
 tests/fixtures/openhab_e2e/** text eol=lf
 tests/fixtures/openhab_e2e/**/*.knxproj binary
 tests/smoke/*.sh text eol=lf
+
+# Legacy golden files intentionally preserve the generator's existing spaces.
+tests/fixtures/expected_output/** whitespace=-blank-at-eol

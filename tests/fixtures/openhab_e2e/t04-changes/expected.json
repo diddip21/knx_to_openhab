@@ -14,7 +14,7 @@
         "unused_addresses": 0
       },
       "legacy_sha256": {
-        "items/knx.items": "8bbc35fe17af8e72ec95d81252e255d30a377c1d7f7a36d02de61d61945ca6ca",
+        "items/knx.items": "0b541ae4d6f276c964d450042a8c9eedd0a6f5b47f2d7732b6f5660c0a4c370a",
         "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
         "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
         "sitemaps/knx.sitemap": "6fdf07028c32fe143947bf8cf6afc8525d16cda74859d3ac6d519ed76575ea55",
@@ -199,7 +199,7 @@
         "unused_addresses": 0
       },
       "legacy_sha256": {
-        "items/knx.items": "34f4e760147662c3560e7d332a4f21ebcb6203aabccbe6106f7d1f5df8346c9a",
+        "items/knx.items": "59eb24ad5988d674341a4ac360f1a0f687eb0e4d28f0efc5e327a0d3c3e952cf",
         "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
         "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
         "sitemaps/knx.sitemap": "a3aae924f3e4f7c03b7bf435fdfd4c9163952e65a208db301aa1d2eb09601fc0",

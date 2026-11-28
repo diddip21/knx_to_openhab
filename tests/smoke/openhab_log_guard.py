@@ -19,7 +19,9 @@ FATAL = re.compile(
 )
 EXPECTED_GATEWAY_TIMEOUT = re.compile(
     r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} "
-    r"\[ERROR\] \[/IP Tunneling udp://192\.0\.2\.1:3671\] - "
+    # The console pattern truncates the logger; Debian's file pattern retains
+    # two more characters. Keep both observed forms exact.
+    r"\[ERROR\] \[(?:/IP|et/IP) Tunneling udp://192\.0\.2\.1:3671\] - "
     r"establishing connection failed, timeout connecting to control endpoint "
     r"udp://192\.0\.2\.1:3671$"
 )

@@ -318,7 +318,7 @@ def gen_building(include_yaml_model=False):
         description = room["Description"].split(";")
         room_variables = {
             "visibility": "",
-            "semantic": f'["Room", "{room_name}"]',
+            "semantic": f'["Room", "{room_name}"]' if room_name else '["Room"]',
             "icon": "",
             "synonyms": "",
             "name": room_name,

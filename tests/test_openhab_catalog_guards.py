@@ -55,11 +55,13 @@ TIMEOUT = (
 )
 
 
-def test_only_exact_documentation_gateway_timeout_is_expected(logs, tmp_path):
+@pytest.mark.parametrize("logger", ["/IP", "et/IP"])
+def test_only_exact_documentation_gateway_timeout_is_expected(logs, tmp_path, logger):
     baseline = snapshot(logs)
-    append(logs[0], TIMEOUT)
+    line = TIMEOUT.replace("[/IP", "[" + logger)
+    append(logs[0], line)
     data = check_since(baseline, "timeout", tmp_path / "report.json", logs)
-    assert data["expected_gateway_timeouts"] == [{"file": "openhab.log", "line": TIMEOUT}]
+    assert data["expected_gateway_timeouts"] == [{"file": "openhab.log", "line": line}]
     assert not data["fatal_lines"]
 
 

@@ -5,6 +5,8 @@ import argparse
 import grp
 import os
 import pwd
+import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -22,14 +24,18 @@ from web_ui.backend.deploy_policy import (  # noqa: E402
 )
 
 
-def write_protected_openhab_root(config_dir, openhab_root, service_gid):
+def write_protected_openhab_root(
+    config_dir, openhab_root, service_gid, marker="managed_openhab_root"
+):
     """Publish the resolved OpenHAB root for the standalone root helper."""
     config_dir = Path(config_dir)
     openhab_root = Path(openhab_root).resolve()
     if not openhab_root.is_absolute() or any(ch in str(openhab_root) for ch in "\r\n\0"):
         raise ValueError("OpenHAB root must be an absolute path without control characters")
 
-    target = config_dir / "managed_openhab_root"
+    if marker not in {"managed_openhab_root", "managed_openhab_userdata"}:
+        raise ValueError("Unknown protected openHAB path marker")
+    target = config_dir / marker
     descriptor, temporary_path = tempfile.mkstemp(prefix=".managed-openhab-root-", dir=config_dir)
     try:
         os.fchown(descriptor, 0, service_gid)
@@ -51,10 +57,31 @@ def write_protected_openhab_root(config_dir, openhab_root, service_gid):
         raise
 
 
+def detect_openhab_userdata(value=None):
+    value = value or os.environ.get("OPENHAB_USERDATA", "")
+    if not value:
+        try:
+            process = subprocess.run(
+                ["openhab-cli", "info"], capture_output=True, text=True, timeout=5, check=False
+            )
+            match = re.search(r"(?m)^\s*OPENHAB_USERDATA\s*\|\s*(.*?)\s*\|", process.stdout)
+            if process.returncode == 0 and match:
+                value = match[1]
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if not value:
+        return None
+    path = Path(value)
+    if not path.is_absolute() or ".." in path.parts or any(char in value for char in "\r\n\0"):
+        raise ValueError("OPENHAB_USERDATA must name an absolute directory")
+    return path.resolve()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--service-user", default="knxohui")
     parser.add_argument("--openhab-group", default="openhab")
+    parser.add_argument("--openhab-userdata", default="")
     args = parser.parse_args()
 
     try:
@@ -68,6 +95,13 @@ def main():
         provision_managed_files(root, managed, service_uid, openhab_gid)
         config_dir = os.environ.get("KNXOH_CONFIG_DIR") or get_paths(PROJECT_ROOT).config_dir
         write_protected_openhab_root(config_dir, root, service_gid)
+        userdata = detect_openhab_userdata(args.openhab_userdata)
+        if userdata is not None:
+            write_protected_openhab_root(
+                config_dir, userdata, service_gid, "managed_openhab_userdata"
+            )
+        elif not (Path(config_dir) / "managed_openhab_userdata").exists():
+            print("HomeKit file setup is unavailable until OPENHAB_USERDATA is detected by setup.")
     except (KeyError, OSError, RuntimeError, ValueError) as error:
         print(f"Cannot provision managed OpenHAB outputs: {error}", file=sys.stderr)
         return 1

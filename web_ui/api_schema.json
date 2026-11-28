@@ -1,5 +1,28 @@
 {
   "paths": {
+    "/api/homekit/bridges": {
+      "get": {"description": "Read sanitized HomeKit count/ports from local native cfg and ConfigAdmin persistence via the restricted installer-owned file helper. No openHAB API/token. runtime_status=not_checked."},
+      "post": {
+        "description": "JSON {count: positive integer}. Atomically persist instances in local service cfg, preserve larger known counts and other properties, and create a root-private backup. Does not save generator configuration or prove openHAB loading/Apple Home visibility.",
+        "responses": {
+          "200": {"description": "Local file count verified; configuration_source=files, runtime_status=not_checked. No PIN or service configuration contents returned."},
+          "400": {"description": "Invalid count or port range."},
+          "409": {"description": "Conflicting/unsupported/concurrently changed files, operation busy, or saved count not verified."},
+          "502": {"description": "Local file operation unavailable; success not confirmed."},
+          "503": {"description": "Run the current installer/permission repair to install the restricted helper and register detected openHAB paths."}
+        }
+      }
+    },
+    "/api/config": {
+      "get": {"description": "Read generator configuration, including optional general.homekit_bridge_count (default 1)."},
+      "post": {
+        "description": "Replace generator configuration. Preserve sibling fields when sending the full object. general.homekit_bridge_count must be a positive JSON integer for already configured bridges 1 to N.",
+        "responses": {
+          "200": {"description": "Configuration saved."},
+          "400": {"description": "Invalid configuration object, general object or HomeKit bridge count; configuration is not saved."}
+        }
+      }
+    },
     "/api/upload": {"post": {"description": "Upload .knxproj/.knxprojarchive file", "consumes": ["multipart/form-data"]}},
     "/api/jobs": {"get": {"description": "List jobs"}},
     "/api/job/{id}": {"get": {"description": "Job detail"}},

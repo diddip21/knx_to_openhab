@@ -8,6 +8,9 @@ if [[ $# -ne 1 ]]; then
 fi
 
 case "$1" in
+  homekit-bridges)
+    /usr/bin/python3 -I /usr/local/libexec/knx_to_openhab/configure_homekit.py
+    ;;
   provision-yaml)
     /usr/bin/python3 -I /usr/local/libexec/knx_to_openhab/provision_managed_outputs.py
     ;;

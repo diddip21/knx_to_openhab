@@ -63,6 +63,7 @@ def test_sudoers_policy_only_allows_named_service_actions():
     for action in ("refresh", "openhab", "evcc"):
         assert f"/usr/local/sbin/knxohui-service-update {action}" in policy
     assert "/usr/local/sbin/knxohui-service-update start-web-update" in policy
+    assert "/usr/local/sbin/knxohui-service-update homekit-bridges" in policy
 
 
 def test_installer_scripts_install_and_validate_the_restricted_policy():
@@ -92,6 +93,11 @@ def test_installer_scripts_install_and_validate_the_restricted_policy():
         "knxohui-backup-cleanup.timer",
     ):
         assert f'"$REPO_ROOT/installer/{artifact}"' in setup
+
+    for artifact in ("configure_homekit.py", "homekit_files.py"):
+        assert artifact in setup and artifact in repair
+    helper = (ROOT / "installer" / "service_update.sh").read_text(encoding="utf-8")
+    assert "/usr/bin/python3 -I /usr/local/libexec/knx_to_openhab/configure_homekit.py" in helper
 
 
 def test_updater_runs_in_its_own_systemd_unit_outside_the_web_service_cgroup():

@@ -350,7 +350,7 @@ def build(target=HERE, check=False):
         duplicate = dict(original, address="1/0/16", name=original["name"] + "!")
         source["group_addresses"]["1/0/16"] = duplicate
         save(invalid / "colliding-names.json", json_bytes(source))
-        save(invalid / "malformed.json", b'{"info": \n')
+        save(invalid / "malformed.json", b'{"info":\n')
 
 
 if __name__ == "__main__":

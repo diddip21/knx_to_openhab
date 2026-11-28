@@ -39,7 +39,7 @@ apt-get install -y --no-install-recommends "openhab=$OH_VERSION" "openhab-addons
 dpkg-query -W -f='${Version}\n' openhab | tee "$REPORT/installed-version.txt" | grep -Fx "$OH_VERSION"
 java -version 2> "$REPORT/java-version.txt"
 grep -q 'version "21' "$REPORT/java-version.txt"
-printf '%s\n' 'binding = knx' > /etc/openhab/services/addons.cfg
+printf '%s\n' 'binding = knx,telegram' > /etc/openhab/services/addons.cfg
 printf '\n%s\n' 'org.openhab.restauth:allowBasicAuth=true' >> /etc/openhab/services/runtime.cfg
 
 # Install this exact checked-out PR revision through the actual installer.
@@ -72,6 +72,31 @@ done
 [[ "$ready" == 1 ]]
 python3 tests/smoke/create_openhab_admin.py "$OPENHAB_SMOKE_USER" "$OPENHAB_SMOKE_PASSWORD" \
     > "$REPORT/admin-signup.log" 2>&1
+# REST becoming reachable precedes add-on and auth-registry initialization.
+# Establish a stable authenticated binding-ready condition before log baselines.
+PYTHONPATH="$REPO" /opt/knx_to_openhab/venv/bin/python - <<'PY'
+import time
+from urllib.error import HTTPError, URLError
+from tests.smoke.verify_openhab_rest import fetch
+deadline = time.monotonic() + 240
+stable = None
+while time.monotonic() < deadline:
+    try:
+        types = fetch('/thing-types/knx:ip')
+        bindings = fetch('/bindings')
+        assert types['UID'] == 'knx:ip'
+        assert {'knx', 'telegram'} <= {binding['id'] for binding in bindings}
+        fetch('/links')
+        if stable is None:
+            stable = time.monotonic()
+        if time.monotonic() - stable >= 5:
+            break
+    except (HTTPError, URLError, AssertionError, KeyError):
+        stable = None
+    time.sleep(1)
+else:
+    raise SystemExit('Authenticated REST and required bindings never became ready')
+PY
 # Baselines are required for BOTH log files; no missing-log success path.
 test -f /var/log/openhab/openhab.log
 test -f /var/log/openhab/events.log

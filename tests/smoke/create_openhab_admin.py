@@ -50,7 +50,20 @@ def assert_basic_auth(username: str, password: str) -> bool:
     )
     try:
         with urlopen(request, timeout=10) as response:
-            return response.status == 200
+            if response.status != 200:
+                return False
+        # During first startup REST can answer before the auth filter/user
+        # registry is ready. A 200 alone does not prove authentication works.
+        invalid = base64.b64encode(b"nonexistent-catalog-user:invalid-fixture-password").decode()
+        invalid_request = Request(
+            LINKS_URL,
+            headers={"Accept": "application/json", "Authorization": f"Basic {invalid}"},
+        )
+        try:
+            with urlopen(invalid_request, timeout=10):
+                return False
+        except HTTPError as error:
+            return error.code in (401, 403)
     except (HTTPError, URLError, TimeoutError):
         return False
 

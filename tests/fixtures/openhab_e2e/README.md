@@ -31,6 +31,9 @@ never create these expected results from their current actual output. Independen
 functional assertions verify channel GA/DPT strings, flags, scenes, persistence
 and window rules in addition to the snapshots. Parser JSON differs from a parser
 run only by the omitted environment-specific `info.xknxproject_version` field.
+The committed parser reference was generated with **xknxproject 3.12.0**, as used
+by CI. Install current requirements before rebuilding; newly added/changed parser
+fields deliberately fail the snapshot comparison and require explicit review.
 
 `catalog.json` is the public allowlist. The runtime runner does not accept an
 arbitrary customer project path. Generated jobs, REST comparisons, incremental

@@ -2551,7 +2551,7 @@
               "number": "",
               "description": "Test room 2",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2564,7 +2564,7 @@
               "number": "",
               "description": "Test room 3",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2577,7 +2577,7 @@
               "number": "",
               "description": "Test room 4",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2590,7 +2590,7 @@
               "number": "",
               "description": "Test room 5",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2603,7 +2603,7 @@
               "number": "",
               "description": "Test room 6",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2616,7 +2616,7 @@
               "number": "",
               "description": "Test room 7",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2629,7 +2629,7 @@
               "number": "",
               "description": "Test room 8",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2642,7 +2642,7 @@
               "number": "",
               "description": "Test room 9",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2655,7 +2655,7 @@
               "number": "",
               "description": "Test room 10",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2668,7 +2668,7 @@
               "number": "",
               "description": "Test room 11",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2681,7 +2681,7 @@
               "number": "",
               "description": "Test room 12",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2694,7 +2694,7 @@
               "number": "",
               "description": "Test room 13",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2707,7 +2707,7 @@
               "number": "",
               "description": "Test room 14",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2720,7 +2720,7 @@
               "number": "",
               "description": "Test room 15",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2733,7 +2733,7 @@
               "number": "",
               "description": "Test room 16",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2746,7 +2746,7 @@
               "number": "",
               "description": "Test room 17",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2759,7 +2759,7 @@
               "number": "",
               "description": "Test room 18",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2772,7 +2772,7 @@
               "number": "",
               "description": "Test room 19",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2785,7 +2785,7 @@
               "number": "",
               "description": "Test room 20",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             }
@@ -2812,7 +2812,7 @@
               "number": "",
               "description": "Test room 21",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2825,7 +2825,7 @@
               "number": "",
               "description": "Test room 22",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2838,7 +2838,7 @@
               "number": "",
               "description": "Test room 23",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2851,7 +2851,7 @@
               "number": "",
               "description": "Test room 24",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2864,7 +2864,7 @@
               "number": "",
               "description": "Test room 25",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2877,7 +2877,7 @@
               "number": "",
               "description": "Test room 26",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2890,7 +2890,7 @@
               "number": "",
               "description": "Test room 27",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2903,7 +2903,7 @@
               "number": "",
               "description": "Test room 28",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2916,7 +2916,7 @@
               "number": "",
               "description": "Test room 29",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2929,7 +2929,7 @@
               "number": "",
               "description": "Test room 30",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2942,7 +2942,7 @@
               "number": "",
               "description": "Test room 31",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2955,7 +2955,7 @@
               "number": "",
               "description": "Test room 32",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2968,7 +2968,7 @@
               "number": "",
               "description": "Test room 33",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2981,7 +2981,7 @@
               "number": "",
               "description": "Test room 34",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -2994,7 +2994,7 @@
               "number": "",
               "description": "Test room 35",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -3007,7 +3007,7 @@
               "number": "",
               "description": "Test room 36",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -3020,7 +3020,7 @@
               "number": "",
               "description": "Test room 37",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -3033,7 +3033,7 @@
               "number": "",
               "description": "Test room 38",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -3046,7 +3046,7 @@
               "number": "",
               "description": "Test room 39",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             },
@@ -3059,7 +3059,7 @@
               "number": "",
               "description": "Test room 40",
               "project_uid": null,
-              "devices": ["1.1.1"],
+              "devices": [],
               "spaces": {},
               "functions": []
             }

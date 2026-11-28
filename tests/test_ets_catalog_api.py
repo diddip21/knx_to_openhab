@@ -140,13 +140,15 @@ def test_http_repeat_format_changes_and_rollback(catalog_server):
         result = client.json(f"/api/job/{job['id']}/deploy", "POST", {})
         assert result["success"] is True
         job = client.json(f"/api/job/{job['id']}")
-        assert_backup(job, before)
+        assert_backup(job, {**before, "items/catalog-unmanaged.items": sentinel})
         verify_files(root, expectation(case), output_format)
         if first_files is None:
             first_files = file_snapshot(root)
         if case == cases[0]:
             assert file_snapshot(root) == first_files
         assert (root / "items/catalog-unmanaged.items").read_bytes() == sentinel
+    sentinel = b'Switch Catalog_Unmanaged "operator edit after backup"\n'
+    (root / "items/catalog-unmanaged.items").write_bytes(sentinel)
     result = client.json(f"/api/job/{job['id']}/rollback", "POST", {})
     assert result["ok"] is True
     verify_files(root, expectation(cases[1]), "yaml")

@@ -39,7 +39,7 @@ apt-get install -y --no-install-recommends "openhab=$OH_VERSION" "openhab-addons
 dpkg-query -W -f='${Version}\n' openhab | tee "$REPORT/installed-version.txt" | grep -Fx "$OH_VERSION"
 java -version 2> "$REPORT/java-version.txt"
 grep -q 'version "21' "$REPORT/java-version.txt"
-printf '%s\n' 'binding = knx,telegram' > /etc/openhab/services/addons.cfg
+printf '%s\n' 'remote = false' 'binding = knx,telegram' > /etc/openhab/services/addons.cfg
 printf '\n%s\n' 'org.openhab.restauth:allowBasicAuth=true' >> /etc/openhab/services/runtime.cfg
 
 # Install this exact checked-out PR revision through the actual installer.
@@ -72,6 +72,14 @@ done
 [[ "$ready" == 1 ]]
 python3 tests/smoke/create_openhab_admin.py "$OPENHAB_SMOKE_USER" "$OPENHAB_SMOKE_PASSWORD" \
     > "$REPORT/admin-signup.log" 2>&1
+# Matching openhab-addons is installed locally. Use Karaf's supported feature
+# installation and record resolver failures instead of relying on a silent
+# asynchronous add-on queue or external Maven availability.
+timeout 180 /usr/share/openhab/runtime/bin/client -u openhab -p habopen -r 20 \
+    'feature:install openhab-binding-knx openhab-binding-telegram' \
+    > "$REPORT/addon-install-console.log" 2>&1
+/usr/share/openhab/runtime/bin/client -u openhab -p habopen \
+    'feature:list -i' > "$REPORT/installed-features.txt" 2>&1
 # REST becoming reachable precedes add-on and auth-registry initialization.
 # Establish a stable authenticated binding-ready condition before log baselines.
 PYTHONPATH="$REPO" /opt/knx_to_openhab/venv/bin/python - "$REPORT" <<'PY'
@@ -88,7 +96,7 @@ import requests
 # filesystem watcher for services/addons.cfg.
 response = requests.put('http://127.0.0.1:8080/rest/services/org.openhab.addons/config',
     auth=(os.environ['OPENHAB_SMOKE_USER'], os.environ['OPENHAB_SMOKE_PASSWORD']),
-    headers={'Content-Type': 'application/json'}, json={'binding': 'knx,telegram'}, timeout=20)
+    headers={'Content-Type': 'application/json'}, json={'remote': False, 'binding': 'knx,telegram'}, timeout=20)
 response.raise_for_status()
 deadline = time.monotonic() + 240
 stable = None

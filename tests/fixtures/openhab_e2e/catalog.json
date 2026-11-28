@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "parser_reference": "xknxproject 3.12.0",
   "valid": [
     {"id": "t01-parser", "source": "project-a.knxproj", "tier": "short"},
     {"id": "t02-functions", "source": "project-a.knxproj", "tier": "short"},

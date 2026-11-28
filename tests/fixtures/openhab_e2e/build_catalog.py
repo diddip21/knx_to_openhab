@@ -272,7 +272,10 @@ def project_members(entries, *, two_level=False):
             Name=f"+RM{room}",
             Description=f"Test room {room}",
         )
-        element(space, "DeviceInstanceRef", RefId="D-1")
+        # A physical actuator appears in exactly one space, although its
+        # channels serve GAs explicitly assigned to several logical rooms.
+        if room == 1:
+            element(space, "DeviceInstanceRef", RefId="D-1")
     ranges = element(element(install, "GroupAddresses"), "GroupRanges")
     main = element(ranges, "GroupRange", Name="=EG", RangeStart=2048, RangeEnd=4095)
     middle_groups = {}
@@ -333,7 +336,15 @@ def project_members(entries, *, two_level=False):
             Number=index,
             Text=entry["device"],
             FunctionText=entry["function"],
-            ObjectSize="1 Bit" if entry["dpt"].startswith("1-") else "2 Bytes",
+            ObjectSize={
+                1: "1 Bit",
+                3: "4 Bit",
+                5: "1 Byte",
+                9: "2 Bytes",
+                16: "14 Bytes",
+                17: "1 Byte",
+                20: "1 Byte",
+            }[int(entry["dpt"].split("-")[0])],
             DatapointType="DPST-" + entry["dpt"],
             ReadFlag="Enabled" if entry["status"] else "Disabled",
             WriteFlag="Disabled" if entry["status"] else "Enabled",

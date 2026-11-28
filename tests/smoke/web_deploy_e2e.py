@@ -229,7 +229,7 @@ def run(tier, reports):
         assert result.get("success") is True, result
         job = client.json(f"/api/job/{job['id']}")
         assert job["deployed"] is True
-        assert_backup(job, before)
+        assert_backup(job, {**before, "items/catalog-unmanaged.items": sentinel_bytes})
         newest = job["backups"][-1]["path"]
         assert newest not in previous_backups, "Backup name reused across deployments"
         previous_backups.add(newest)
@@ -255,6 +255,14 @@ def run(tier, reports):
         yaml_job = phase(case, "yaml", label + "-yaml")
         # Explicit reverse format transition through a fresh deploy.
         phase(case, "legacy", label + "-return-legacy")
+        # An operator edit AFTER the backup distinguishes managed-only restore
+        # from accidentally unpacking the entire archive over unrelated files.
+        sentinel_bytes = (
+            'Switch Catalog_Unmanaged "operator edit after backup"\n'
+            'Switch extended_view "debug visibility"\n'
+            f"// iteration {index}\n"
+        ).encode()
+        sentinel.write_bytes(sentinel_bytes)
         # Rollback the YAML job restores its pre-deploy legacy snapshot through
         # the actual API, even after another generation/deployment.
         baseline = snapshot()

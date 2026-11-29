@@ -64,7 +64,7 @@ def assert_basic_auth(username: str, password: str) -> bool:
                 return False
         except HTTPError as error:
             return error.code in (401, 403)
-    except (HTTPError, URLError, TimeoutError):
+    except (HTTPError, URLError, TimeoutError, ConnectionError):
         return False
 
 
@@ -130,7 +130,7 @@ def main() -> None:
             return
         try:
             create_account(username, password)
-        except (HTTPError, URLError, TimeoutError, RuntimeError) as error:
+        except (HTTPError, URLError, TimeoutError, ConnectionError, RuntimeError) as error:
             last_error = f"{type(error).__name__}: {error}"
         # The user registry can initialize after the HTTP server has bound.
         for _ in range(3):

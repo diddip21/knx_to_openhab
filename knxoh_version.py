@@ -40,6 +40,9 @@ def _read_release_tag(version_file: Path) -> Optional[str]:
 
     if not isinstance(metadata, dict):
         return None
+    commit_hash = metadata.get("commit_hash")
+    if not isinstance(commit_hash, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_hash):
+        return None
     release_tag = metadata.get("release_tag")
     if not isinstance(release_tag, str) or not _valid_semver(release_tag, require_tag_prefix=True):
         return None

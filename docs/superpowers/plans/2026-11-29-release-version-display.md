@@ -50,7 +50,8 @@
   - `test_version_display_uses_exact_git_tag`: exact-tag checkout returns the tag.
   - `test_version_display_marks_untagged_checkout_as_development`: untagged Git checkout returns a development label and short hash, not the contents of `VERSION`.
   - `test_version_display_uses_version_file_without_git_metadata`: source archive with `VERSION=1.2.3` and no Git metadata returns `v1.2.3`.
-  - `test_version_display_fails_closed_for_invalid_active_metadata`: malformed `version.json` returns `Version unknown`.
+  - `test_version_display_fails_closed_for_invalid_active_metadata`: malformed release tags in `version.json` return `Version unknown`.
+  - `test_version_display_fails_closed_for_invalid_transactional_commit_hash`: a valid tag with a malformed commit hash returns `Version unknown`.
 - [x] **Step 2: Run the helper tests and confirm they fail for the missing resolver**
 
 Run: `python -m pytest tests/test_knxoh_version.py -q`

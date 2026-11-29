@@ -47,7 +47,8 @@ def test_version_display_uses_transactional_release_metadata(tmp_path):
 
 def test_version_display_preserves_prerelease_and_build_metadata(tmp_path):
     (tmp_path / "version.json").write_text(
-        json.dumps({"release_tag": "v1.5.0-rc.1+build.2"}), encoding="utf-8"
+        json.dumps({"release_tag": "v1.5.0-rc.1+build.2", "commit_hash": "a" * 40}),
+        encoding="utf-8",
     )
 
     assert _version_display(tmp_path) == "v1.5.0-rc.1+build.2"
@@ -80,5 +81,14 @@ def test_version_display_fails_closed_for_invalid_active_metadata(tmp_path):
         encoding="utf-8",
     )
     (tmp_path / "VERSION").write_text("1.2.3\n", encoding="ascii")
+
+    assert _version_display(tmp_path) == "Version unknown"
+
+
+def test_version_display_fails_closed_for_invalid_transactional_commit_hash(tmp_path):
+    (tmp_path / "version.json").write_text(
+        json.dumps({"release_tag": "v1.2.3", "commit_hash": "invalid"}),
+        encoding="utf-8",
+    )
 
     assert _version_display(tmp_path) == "Version unknown"

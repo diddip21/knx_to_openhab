@@ -67,6 +67,12 @@ broader metadata/device inventory is tracked in #90; the generator refactor and
 building flow remain in [#80](https://github.com/diddip21/knx_to_openhab/issues/80).
 No real device behavior is inferred from software tests.
 
+The contact default uses `Status` (Point) and `Opening` (Property), a combination
+valid in both the older and current openHAB semantic hierarchies. The runtime
+test exposed the former `OpenState, Opening` pair as two Properties in current
+openHAB. Explicit user mapping overrides remain unchanged and have a separate
+regression test.
+
 ## Rebuild and validate
 
 The negative encrypted ETS6 archive uses a public password
@@ -140,6 +146,11 @@ startup warnings are reported separately. Invalid active models and duplicate
 providers remain failures.
 A successful poll must continue to match the complete REST oracle and clean
 logs through an eight-second watcher window. Waiting alone cannot pass a phase.
+Before an intentional format-switch service cycle, the runner observes a fresh
+known gateway timeout together with the exact gateway's OFFLINE/COMMUNICATION_ERROR
+state. This avoids cancelling an in-flight synthetic handshake during shutdown;
+InterruptedException remains an unexpected ERROR. Idle-wait observations and
+the timeout witness are archived, and missing evidence fails after 90 seconds.
 
 Short cases run for PRs. Medium/load tiers run in the scheduled matrix or through
 manual dispatch. The VM always copies diagnostics back, and a separate final

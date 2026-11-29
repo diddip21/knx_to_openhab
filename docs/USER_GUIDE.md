@@ -191,7 +191,7 @@ The generator automatically determines the OpenHAB Item type based on the **Data
 | **DPST-1-1**               | Switch                 | On/Off                                        | Control                  |
 | **DPST-1-5**               | Switch                 | Alarm                                         | Alarm                    |
 | **DPST-1-11**              | Switch                 | Status                                        | Measurement, Status      |
-| **DPST-1-19**              | Contact                | Window/Door Contact                           | OpenState, Opening       |
+| **DPST-1-19**              | Contact                | Window/Door Contact                           | Status, Opening          |
 | **DPST-1-24**              | Switch                 | Window Day/Night                              | Control                  |
 | **DPST-1-100**             | Switch                 | Heating/Cooling Status                        | Measurement, Status      |
 | **DPST-5-1**               | Dimmer                 | Percentage (0-100%)                           | Measurement              |
@@ -214,6 +214,7 @@ The generator automatically determines the OpenHAB Item type based on the **Data
 **Notes:**
 
 - DPTs with "Number:X" use OpenHAB's Unit of Measurement (UoM) system
+- The default window-contact tags `Status, Opening` use one semantic Point and one Property and work with both older and current openHAB tag hierarchies. Explicit saved mappings remain unchanged. If an existing `datapoint_mappings.DPST-1-19.semantic_info` still contains `OpenState, Opening`, change it to `["Status", "Opening"]` when using current openHAB: `OpenState` is now itself a Property, so the old pair is invalid.
 - Some DPTs have specific Alexa/HomeKit integrations configured (e.g., Temperature, Humidity, Window Contact)
 - HVAC modes (DPST-5-010, DPST-20-102) include predefined state options (Komfort=1, Standby=2, Nacht=3, Frostschutz=4)
 

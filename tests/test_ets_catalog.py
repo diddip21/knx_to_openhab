@@ -20,7 +20,15 @@ CATALOG = ROOT / "tests/fixtures/openhab_e2e"
 CASES = [case for case in load_catalog()["valid"] if case["tier"] != "load"]
 
 
-def generate(source, target, output_format="legacy", *, check=True, measure_memory=False):
+def generate(
+    source,
+    target,
+    output_format="legacy",
+    *,
+    check=True,
+    measure_memory=False,
+    config_overrides=None,
+):
     environment = os.environ.copy()
     for key in tuple(environment):
         if key.startswith("KNXOH_"):
@@ -29,6 +37,7 @@ def generate(source, target, output_format="legacy", *, check=True, measure_memo
     data = configuration / "data"
     data.mkdir(parents=True, exist_ok=True)
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    cfg.update(config_overrides or {})
     (data / "generator.json").write_text(json.dumps(cfg), encoding="utf-8")
     (configuration / "config.json").write_text(
         json.dumps({"openhab_path": str(target)}), encoding="utf-8"
@@ -90,6 +99,30 @@ def test_short_only_room_name_has_identical_legacy_and_yaml_tags(tmp_path):
     tags = re.search(r"\[([^]]*)\]", line)
     assert tags is not None
     assert re.findall(r'"([^"]*)"', tags.group(1)) == model["items"]["map1_1"]["tags"]
+
+
+def test_window_contacts_have_one_semantic_point_and_property(tmp_path):
+    generate(CATALOG / "t05-special/project-a.knxproj", tmp_path / "output")
+    model = json.loads((tmp_path / "output/model.json").read_text(encoding="utf-8"))
+    contacts = [item for item in model["items"].values() if item["type"] == "Contact"]
+    assert len(contacts) == 4
+    # Status is a Point in old and current openHAB versions; Opening is the
+    # Property. OpenState is a child Property of Opening in current openHAB.
+    assert all(item["tags"] == ["Status", "Opening"] for item in contacts)
+
+
+def test_explicit_contact_semantics_override_is_preserved(tmp_path):
+    mappings = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["datapoint_mappings"]
+    mappings["DPST-1-19"]["semantic_info"] = '["Status", "OpenState"]'
+    generate(
+        CATALOG / "t05-special/project-a.knxproj",
+        tmp_path / "output",
+        config_overrides={"datapoint_mappings": mappings},
+    )
+    model = json.loads((tmp_path / "output/model.json").read_text(encoding="utf-8"))
+    contacts = [item for item in model["items"].values() if item["type"] == "Contact"]
+    assert len(contacts) == 4
+    assert all(item["tags"] == ["Status", "OpenState"] for item in contacts)
 
 
 def test_protected_archive_is_real_and_requires_correct_password():

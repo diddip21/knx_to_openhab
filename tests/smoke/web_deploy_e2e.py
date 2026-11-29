@@ -22,7 +22,7 @@ from tests.smoke.catalog import (
     text_digest,
 )
 from tests.smoke.openhab_log_guard import check_since, snapshot
-from tests.smoke.verify_openhab_rest import verify
+from tests.smoke.verify_openhab_rest import fetch, verify
 
 
 class WebClient:
@@ -198,6 +198,62 @@ def verify_live(
         check_since(baseline, label, reports / f"{label}-logs.json", empty_models=empty_models)
 
 
+def wait_for_gateway_idle(reports, label, timeout=90):
+    """Observe a fresh completed synthetic handshake before planned shutdown.
+
+    Cancelling an in-flight Calimero handshake logs InterruptedException. Keep
+    that an error, and begin the intentional service cycle just after the
+    documented timeout and matching OFFLINE state instead of masking it.
+    """
+    baseline = snapshot()
+    deadline = time.monotonic() + timeout
+    observed_timeout = None
+    seen = 0
+    report = {"status": "failed", "observations": []}
+    try:
+        while time.monotonic() < deadline:
+            delta = check_since(baseline, label, reports / f"{label}-idle-logs.json")
+            timeouts = delta["expected_gateway_timeouts"]
+            if len(timeouts) > seen:
+                observed_timeout = time.monotonic()
+                seen = len(timeouts)
+                report["timeout_witness"] = timeouts[-1]
+            try:
+                thing = fetch("/things/knx:ip:bridge")
+                state = thing.get("statusInfo", {})
+                report["observations"].append({"UID": thing.get("UID"), "state": state})
+                if (
+                    thing.get("UID") == "knx:ip:bridge"
+                    and state.get("status") == "OFFLINE"
+                    and state.get("statusDetail") == "COMMUNICATION_ERROR"
+                    and observed_timeout is not None
+                    and time.monotonic() - observed_timeout < 2
+                ):
+                    report["status"] = "passed"
+                    return
+            except (HTTPError, URLError, TimeoutError, ValueError) as error:
+                report["last_error"] = str(error)
+            time.sleep(0.5)
+        raise AssertionError(
+            "Synthetic gateway never reached a freshly observed idle OFFLINE state"
+        )
+    finally:
+        baseline.close()
+        (reports / f"{label}-idle.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
+
+
+def wait_before_format_switch(root, output_format, reports, label):
+    current = (
+        "yaml"
+        if (root / "yaml/knx.yaml").read_bytes().strip()
+        else "legacy" if (root / "things/knx.things").read_bytes().strip() else None
+    )
+    if current is not None and current != output_format:
+        wait_for_gateway_idle(reports, label)
+
+
 def run(tier, reports):
     assert (
         os.environ.get("CI") == os.environ.get("GITHUB_ACTIONS") == "true"
@@ -241,6 +297,7 @@ def run(tier, reports):
             job = client.upload(upload_source or source_path(case), password=password)
         assert file_snapshot(root) == before, "Generation changed live configuration before deploy"
         assert_staged(job, expected, output_format)
+        wait_before_format_switch(root, output_format, reports, label + "-before-deploy")
         result = client.json(f"/api/job/{job['id']}/deploy", "POST", {})
         assert result.get("success") is True, result
         job = client.json(f"/api/job/{job['id']}")
@@ -260,8 +317,6 @@ def run(tier, reports):
             output_format=output_format,
         )
         assert sentinel.read_bytes() == sentinel_bytes
-        from tests.smoke.verify_openhab_rest import fetch
-
         assert any(
             item["name"] == "Catalog_Unmanaged" for item in fetch("/items")
         ), "Unmanaged REST Item disappeared"
@@ -281,6 +336,7 @@ def run(tier, reports):
         ).encode()
         sentinel.write_bytes(sentinel_bytes)
         baseline = snapshot()
+        wait_before_format_switch(root, output_format, reports, label + "-before-rollback")
         # Change managed bytes too, so an ineffective rollback cannot pass just
         # because generation had already produced the expected configuration.
         active = root / "yaml/knx.yaml"

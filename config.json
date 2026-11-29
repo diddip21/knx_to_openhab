@@ -26,7 +26,7 @@
       "item_icon": "window",
       "item_type": "Contact",
       "metadata": "",
-      "semantic_info": "[\"OpenState\", \"Opening\"]"
+      "semantic_info": "[\"Status\", \"Opening\"]"
     },
     "DPST-1-24": {
       "alexa": "",

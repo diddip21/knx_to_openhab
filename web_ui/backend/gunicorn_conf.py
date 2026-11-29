@@ -11,7 +11,7 @@ bind = f"{bind_host}:{port}"
 workers = 1
 # A model format switch quiesces openHAB and can need bounded recovery starts.
 # Keep the synchronous deployment request alive through that transaction.
-timeout = 300
+timeout = 600
 accesslog = "-"
 errorlog = "-"
 # Reload on code changes if needed (optional)

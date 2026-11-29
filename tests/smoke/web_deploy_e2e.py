@@ -43,7 +43,7 @@ class WebClient:
                     data=payload or {},
                     timeout=30,
                 )
-        timeout = 300 if endpoint.endswith(("/deploy", "/rollback")) else 30
+        timeout = 600 if endpoint.endswith(("/deploy", "/rollback")) else 30
         return self.session.request(method, self.url + endpoint, json=payload, timeout=timeout)
 
     def json(self, endpoint, method="GET", payload=None):

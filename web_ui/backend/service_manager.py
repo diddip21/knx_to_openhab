@@ -10,7 +10,9 @@ def _model_switch_service_action(action):
         ["sudo", "-n", "systemctl", action, "openhab.service"],
         capture_output=True,
         text=True,
-        timeout=60,
+        # Debian's openHAB unit allows a 90-second shutdown before escalation.
+        # Do not abandon the systemd job while it is still quiescing the JVM.
+        timeout=120,
     )
     if result.returncode:
         raise RuntimeError(f"Cannot {action} openHAB for model format switch: {result.stderr}")

@@ -406,7 +406,7 @@ def gen_building(include_yaml_model=False):
                 "label": room_name,
             }
             if visibility := parse_visibility(room_variables["visibility"]):
-                yaml_room_widget["visibilityRules"] = visibility
+                yaml_room_widget["visibility"] = visibility
             yaml_floor_widget["widgets"].append(yaml_room_widget)
 
             addresses = room["Addresses"]
@@ -930,7 +930,7 @@ def gen_building(include_yaml_model=False):
                             "label": item_label,
                         }
                         if visibility := parse_visibility(item_variables["visibility"]):
-                            yaml_widget["visibilityRules"] = visibility
+                            yaml_widget["visibility"] = visibility
                         yaml_room_widget.setdefault("widgets", []).append(yaml_widget)
 
                         if "influx" in address["Description"]:

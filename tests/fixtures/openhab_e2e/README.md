@@ -79,6 +79,11 @@ The structured YAML metadata keeps unquoted HomeKit `sendUpDownForExtents`,
 Quoted values and unrelated parameters keep their existing string behavior.
 REST mutation tests reject numeric 0/1 in place of false/true, as well as a
 Boolean accidentally used for the numeric HomeKit instance.
+Debug visibility uses the native YAML sitemap `visibility` field with
+`item`/`operator`/`argument` rules for rooms and individual widgets. These differ
+from REST widget DTO fields; regression tests cover both generated paths, all
+six comparison operators and malformed expressions. The actual openHAB YAML
+parser remains the runtime compatibility check.
 
 ## Rebuild and validate
 

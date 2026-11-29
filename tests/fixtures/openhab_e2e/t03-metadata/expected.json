@@ -83,15 +83,11 @@
                         "item": "i_EG_RM1_Pumpe01Schalten",
                         "label": "pumpe",
                         "type": "Default",
-                        "visibilityRules": [
+                        "visibility": [
                           {
-                            "conditions": [
-                              {
-                                "condition": "==",
-                                "item": "extended_view",
-                                "value": "ON"
-                              }
-                            ]
+                            "argument": "ON",
+                            "item": "extended_view",
+                            "operator": "=="
                           }
                         ]
                       },
@@ -262,15 +258,11 @@
                         "item": "i_EG_RM1_Pumpe01Schalten",
                         "label": "pumpe",
                         "type": "Default",
-                        "visibilityRules": [
+                        "visibility": [
                           {
-                            "conditions": [
-                              {
-                                "condition": "==",
-                                "item": "extended_view",
-                                "value": "ON"
-                              }
-                            ]
+                            "argument": "ON",
+                            "item": "extended_view",
+                            "operator": "=="
                           }
                         ]
                       },
@@ -441,15 +433,11 @@
                         "item": "i_EG_RM1_Pumpe01Schalten",
                         "label": "pumpe",
                         "type": "Default",
-                        "visibilityRules": [
+                        "visibility": [
                           {
-                            "conditions": [
-                              {
-                                "condition": "==",
-                                "item": "extended_view",
-                                "value": "ON"
-                              }
-                            ]
+                            "argument": "ON",
+                            "item": "extended_view",
+                            "operator": "=="
                           }
                         ]
                       },
@@ -620,15 +608,11 @@
                         "item": "i_EG_RM1_Pumpe01Schalten",
                         "label": "pumpe",
                         "type": "Default",
-                        "visibilityRules": [
+                        "visibility": [
                           {
-                            "conditions": [
-                              {
-                                "condition": "==",
-                                "item": "extended_view",
-                                "value": "ON"
-                              }
-                            ]
+                            "argument": "ON",
+                            "item": "extended_view",
+                            "operator": "=="
                           }
                         ]
                       },

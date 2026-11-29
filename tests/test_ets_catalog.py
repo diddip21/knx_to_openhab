@@ -184,6 +184,20 @@ def test_equal_display_labels_still_belong_to_distinct_rooms(outputs):
     assert items[0][1]["groups"] != items[1][1]["groups"]
 
 
+def test_ga_debug_uses_native_yaml_visibility_fields(outputs):
+    target = outputs[("t03-metadata", "flags-00.json", "yaml")]
+    model = yaml.safe_load((target / "yaml/knx.yaml").read_text(encoding="utf-8"))
+    pump = next(
+        widget
+        for frame in model["sitemaps"]["knx"]["widgets"]
+        for room in frame["widgets"]
+        for widget in room.get("widgets", [])
+        if widget.get("item") == "i_EG_RM1_Pumpe01Schalten"
+    )
+    assert pump["visibility"] == [{"item": "extended_view", "operator": "==", "argument": "ON"}]
+    assert "visibilityRules" not in pump
+
+
 def test_protected_archive_is_real_and_requires_correct_password():
     from xknxproject.exceptions import InvalidPasswordException
 

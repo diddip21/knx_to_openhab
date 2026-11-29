@@ -143,12 +143,12 @@ def normalize_icon(icon: str | None) -> str | None:
 
 
 def parse_visibility(fragment: str) -> list[dict[str, Any]] | None:
-    """Convert the simple sitemap visibility expression emitted by this project."""
+    """Convert a simple expression to native YAML UniqueCondition rule fields."""
     match = _VISIBILITY.search(fragment or "")
     if not match:
         return None
     item, operator, argument = match.groups()
-    return [{"conditions": [{"item": item, "condition": operator, "value": argument.strip()}]}]
+    return [{"item": item, "operator": operator, "argument": argument.strip()}]
 
 
 def add_item(model: dict[str, Any], name: str, item: Mapping[str, Any]) -> None:

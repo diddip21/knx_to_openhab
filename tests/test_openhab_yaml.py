@@ -368,16 +368,24 @@ def test_only_supported_unquoted_homekit_options_change_type():
     }
 
 
-def test_visibility_uses_openhab_52_rule_and_condition_dtos():
+def test_visibility_uses_native_openhab_52_yaml_rule_fields():
     assert parse_visibility("visibility=[extended_view==ON]") == [
-        {"conditions": [{"item": "extended_view", "condition": "==", "value": "ON"}]}
+        {"item": "extended_view", "operator": "==", "argument": "ON"}
     ]
 
 
-def test_visibility_preserves_non_default_condition_operator():
-    assert parse_visibility("visibility=[temperature>=18]") == [
-        {"conditions": [{"item": "temperature", "condition": ">=", "value": "18"}]}
+@pytest.mark.parametrize("operator", ["==", "!=", "<=", ">=", "<", ">"])
+def test_visibility_preserves_condition_operator_and_argument(operator):
+    assert parse_visibility(f"visibility=[temperature {operator} 18]") == [
+        {"item": "temperature", "operator": operator, "argument": "18"}
     ]
+
+
+@pytest.mark.parametrize(
+    "fragment", ["", "visibility=item==ON", "visibility=[item=ON]", "visibility=[bad item==ON]"]
+)
+def test_invalid_visibility_fragment_is_not_exported_as_a_broken_rule(fragment):
+    assert parse_visibility(fragment) is None
 
 
 def test_generated_debug_visibility_uses_openhab_52_sitemap_schema(tmp_path):
@@ -394,10 +402,10 @@ def test_generated_debug_visibility_uses_openhab_52_sitemap_schema(tmp_path):
         "widgets"
     ][0]
 
-    expected_rules = [{"conditions": [{"item": "extended_view", "condition": "==", "value": "ON"}]}]
-    assert room_widget["visibilityRules"] == expected_rules
-    assert "visibility" not in room_widget
-    assert serialized_widget["visibilityRules"] == expected_rules
+    expected_rules = [{"item": "extended_view", "operator": "==", "argument": "ON"}]
+    assert room_widget["visibility"] == expected_rules
+    assert "visibilityRules" not in room_widget
+    assert serialized_widget["visibility"] == expected_rules
 
 
 def test_model_validation_rejects_orphaned_groups():

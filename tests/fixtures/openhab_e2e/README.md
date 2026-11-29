@@ -110,6 +110,13 @@ removed objects, siblings in saved configuration and unchanged unmanaged files.
 OFFLINE is allowed only for the manifest's named bridge connection/device bridge
 states; configuration errors never count as successful loading.
 
+Cases run in Legacy → YAML → Legacy groups to limit service interruptions. Every
+source gets generation, repeated deployment and rollback in both formats. Before
+rollback the runner changes managed bytes and an unmanaged file, proving actual
+restoration and preservation respectively. Dedicated cross-format rollbacks
+exercise both provider directions, and the A/B scenario restores changed models
+as well as checking fresh B → A generation.
+
 When actual managed model files change between DSL and YAML, deployment and
 rollback pause an already-running systemd openHAB service, write the selected
 format, then start it again. This is necessary because an emptied DSL Things

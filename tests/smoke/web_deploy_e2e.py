@@ -270,33 +270,72 @@ def run(tier, reports):
         print(f"PASS {label}", flush=True)
         return job
 
-    for index, case in enumerate(cases):
-        label = f"{index:02}-{case['id']}-{Path(case['source']).stem}"
-        first = phase(case, "legacy", label + "-legacy")
-        legacy = file_snapshot(root)
-        again = phase(case, "legacy", label + "-repeat", rerun=first)
-        assert file_snapshot(root) == legacy, "Repeated deploy changed generated file bytes"
-        yaml_job = phase(case, "yaml", label + "-yaml")
-        # Explicit reverse format transition through a fresh deploy.
-        phase(case, "legacy", label + "-return-legacy")
+    def rollback(job, case, output_format, label, expected_files):
+        nonlocal sentinel_bytes
         # An operator edit AFTER the backup distinguishes managed-only restore
         # from accidentally unpacking the entire archive over unrelated files.
         sentinel_bytes = (
             'Switch Catalog_Unmanaged "operator edit after backup"\n'
             'Switch extended_view "debug visibility"\n'
-            f"// iteration {index}\n"
+            f"// {label}\n"
         ).encode()
         sentinel.write_bytes(sentinel_bytes)
-        # Rollback the YAML job restores its pre-deploy legacy snapshot through
-        # the actual API, even after another generation/deployment.
         baseline = snapshot()
-        rolled = client.json(f"/api/job/{yaml_job['id']}/rollback", "POST", {})
+        # Change managed bytes too, so an ineffective rollback cannot pass just
+        # because generation had already produced the expected configuration.
+        active = root / "yaml/knx.yaml"
+        marker = b"\n# operator edit before rollback\n"
+        if not active.read_bytes().strip():
+            active = root / "items/knx.items"
+            marker = b"\n// operator edit before rollback\n"
+        with active.open("ab") as stream:
+            stream.write(marker)
+        rolled = client.json(f"/api/job/{job['id']}/rollback", "POST", {})
         assert rolled.get("ok") is True, rolled
-        assert file_snapshot(root) == legacy, "Rollback failed to restore exact managed bytes"
+        assert (
+            file_snapshot(root) == expected_files
+        ), "Rollback failed to restore exact managed bytes"
         assert sentinel.read_bytes() == sentinel_bytes
         verify_live(
-            expectation(case), label + "-rollback", reports, baseline, owned_items, owned_channels
+            expectation(case),
+            label,
+            reports,
+            baseline,
+            owned_items,
+            owned_channels,
+            output_format=output_format,
         )
+        phases.append({"phase": label, "job": job["id"], "status": "passed"})
+        (reports / "phases.json").write_text(json.dumps(phases, indent=2) + "\n", encoding="utf-8")
+        print(f"PASS {label}", flush=True)
+
+    first_yaml_job = None
+    before_yaml = None
+    # Group formats to avoid restarting openHAB for every individual fixture.
+    # Each source still gets real generation, repeat and nontrivial rollback in
+    # BOTH formats; dedicated cross-format rollbacks below exercise both ways.
+    for output_format in ("legacy", "yaml"):
+        for index, case in enumerate(cases):
+            label = f"{index:02}-{case['id']}-{Path(case['source']).stem}-{output_format}"
+            before = file_snapshot(root)
+            first = phase(case, output_format, label)
+            if output_format == "yaml" and first_yaml_job is None:
+                first_yaml_job, before_yaml = first, before
+            generated = file_snapshot(root)
+            again = phase(case, output_format, label + "-repeat", rerun=first)
+            assert file_snapshot(root) == generated, "Repeated deploy changed generated file bytes"
+            rollback(again, case, output_format, label + "-rollback", generated)
+
+    before_return = file_snapshot(root)
+    first_return_job = None
+    for index, case in enumerate(cases):
+        job = phase(
+            case, "legacy", f"{index:02}-{case['id']}-{Path(case['source']).stem}-return-legacy"
+        )
+        if first_return_job is None:
+            first_return_job = job
+    rollback(first_return_job, cases[-1], "yaml", "cross-rollback-to-yaml", before_return)
+    rollback(first_yaml_job, cases[-1], "legacy", "cross-rollback-to-legacy", before_yaml)
     if tier == "short":
         parser_case = next(case for case in cases if case["id"] == "t01-parser")
         phase(
@@ -306,13 +345,17 @@ def run(tier, reports):
             upload_source=CATALOG / "t07-invalid/protected.knxproj",
             password="synthetic-catalog-password",
         )
-        # A -> B is already exercised above; prove B -> A too.
+        # Prove changed model restoration as well as fresh B -> A generation.
         case_a = next(
             case for case in cases if case["id"] == "t04-changes" and "-a." in case["source"]
         )
         case_b = next(
             case for case in cases if case["id"] == "t04-changes" and "-b." in case["source"]
         )
+        phase(case_a, "legacy", "changes-baseline-a")
+        state_a = file_snapshot(root)
+        changed = phase(case_b, "legacy", "changes-first-b")
+        rollback(changed, case_a, "legacy", "changes-rollback-a", state_a)
         phase(case_b, "legacy", "changes-final-b")
         phase(case_a, "legacy", "changes-final-a")
         for negative in catalog["invalid"]:

@@ -1,6 +1,8 @@
 # t06-structure
 
 Four rooms/two floors with Unicode/umlaut/ss labels and stable identifier normalization.
+Two separate rooms use `name=identische anzeige` on a temperature GA: matching
+display labels must keep distinct Item IDs and room memberships.
 
 Fully synthetic data, created by [`../build_catalog.py`](../build_catalog.py);
 repository license, ETS XML schema 20 (ETS 5.7 style), not an actual ETS-authored

@@ -125,6 +125,65 @@ def test_explicit_contact_semantics_override_is_preserved(tmp_path):
     assert all(item["tags"] == ["Status", "OpenState"] for item in contacts)
 
 
+@pytest.mark.parametrize(
+    "bad_address",
+    [
+        "1/0/256",
+        "1/8/1",
+        "32/0/1",
+        "1/2048",
+        "32/1",
+        "-1/0/1",
+        "1/-1/1",
+        "1/0/-1",
+        "1/0/x",
+        "1//1",
+        "1/0/1/2",
+        "",
+        None,
+        12,
+        True,
+        " 1/0/1",
+    ],
+)
+def test_invalid_group_address_is_rejected_before_export(tmp_path, bad_address):
+    project = json.loads((CATALOG / "t01-parser/project-a.json").read_text(encoding="utf-8"))
+    project["group_addresses"]["1/0/14"]["address"] = bad_address
+    source = tmp_path / "invalid-ga.json"
+    source.write_text(json.dumps(project), encoding="utf-8")
+    target = tmp_path / "output"
+    result = generate(source, target, check=False)
+    assert result.returncode != 0, "Invalid KNX address was exported"
+    assert "Invalid KNX group address" in result.stdout + result.stderr
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("address", ["0/0/1", "31/7/255", "1/2047", "31/2047"])
+def test_valid_group_address_bounds_and_both_layouts_are_preserved(tmp_path, address):
+    project = json.loads((CATALOG / "t01-parser/project-a.json").read_text(encoding="utf-8"))
+    project["group_addresses"]["1/0/14"]["address"] = address
+    project["group_ranges"][address.split("/")[0]] = project["group_ranges"]["1"]
+    source = tmp_path / "valid-boundary.json"
+    source.write_text(json.dumps(project), encoding="utf-8")
+    generate(source, tmp_path / "output")
+    model = json.loads((tmp_path / "output/model.json").read_text(encoding="utf-8"))
+    channels = model["things"]["knx:device:bridge:generic"]["channels"]
+    assert channels["i_EG_RM1_Temperatur01IstTemperatur"]["config"]["ga"] == "9.001:" + address
+
+
+def test_equal_display_labels_still_belong_to_distinct_rooms(outputs):
+    target = outputs[("t06-structure", "project-a.knxproj", "legacy")]
+    model = json.loads((target / "model.json").read_text(encoding="utf-8"))
+    items = [
+        (name, item)
+        for name, item in model["items"].items()
+        if item.get("label") == "identische anzeige"
+    ]
+    assert len(items) == 2
+    assert items[0][0] != items[1][0]
+    assert items[0][1]["groups"] != items[1][1]["groups"]
+
+
 def test_protected_archive_is_real_and_requires_correct_password():
     from xknxproject.exceptions import InvalidPasswordException
 

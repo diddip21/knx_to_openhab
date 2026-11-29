@@ -14,10 +14,10 @@
         "unused_addresses": 0
       },
       "legacy_sha256": {
-        "items/knx.items": "387f6fd5d410768b8d706112deb50da4014cdcbd445748a8da1abc148a372359",
+        "items/knx.items": "9de772ab2d62f30195c40c4f857439281e3b3978897ff20ec1689e98f72687e8",
         "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
         "rules/fenster.rules": "2b5151cd4630f5833e621f7255697ea69440e80764ed2613c6efe10b24e6200e",
-        "sitemaps/knx.sitemap": "537133ef179e5d9ef8c5fcfa3264168dad22bc24fe867866a438302f34895da9",
+        "sitemaps/knx.sitemap": "3c3ec18990e2908b6f8c8399b6ba7b0cffb18f51b6347aef00b62b7ce37b93ab",
         "things/knx.things": "573b119d0e1f198d0f665d30e3ae14ee546d4415bd6a02b30cf17d912ce5577f"
       },
       "model": {
@@ -50,7 +50,7 @@
           "i_EG_RM1_Dimmen01DimmWert": {"channel": "knx:device:bridge:generic:i_EG_RM1_Dimmen01DimmWert", "groups": ["equipment_i_EG_RM1_Dimmen01DimmWert"], "icon": "light", "label": "RM1 Dimmen01", "tags": ["Light"], "type": "Dimmer"},
           "i_EG_RM1_Fenster01Kontakt": {"channel": "knx:device:bridge:generic:i_EG_RM1_Fenster01Kontakt", "groups": ["equipment_i_EG_RM1_Fenster01Kontakt"], "icon": "window", "label": "RM1 Fenster01", "tags": ["Status", "Opening"], "type": "Contact"},
           "i_EG_RM1_FensterZwei01Kontakt": {"channel": "knx:device:bridge:generic:i_EG_RM1_FensterZwei01Kontakt", "groups": ["equipment_i_EG_RM1_FensterZwei01Kontakt"], "icon": "window", "label": "RM1 FensterZwei01", "tags": ["Status", "Opening"], "type": "Contact"},
-          "i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess": {"channel": "knx:device:bridge:generic:i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess", "dimension": "Temperature", "groups": ["map1_1"], "icon": "temperature", "label": "RM1 Größe ÄÖÜ ß01", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Measurement", "Temperature"], "type": "Number"},
+          "i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess": {"channel": "knx:device:bridge:generic:i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess", "dimension": "Temperature", "groups": ["map1_1"], "icon": "temperature", "label": "identische anzeige", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Measurement", "Temperature"], "type": "Number"},
           "i_EG_RM1_Heizen01Betriebsartvorwahl": {"channel": "knx:device:bridge:generic:i_EG_RM1_Heizen01Betriebsartvorwahl", "groups": ["equipment_i_EG_RM1_Heizen01Betriebsartvorwahl"], "icon": "heating_mode", "label": "RM1 Heizen01", "metadata": {"commandDescription": {"config": {"options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"}, "value": ""}, "listWidget": {"config": {"iconUseState": "true"}, "value": ""}, "stateDescription": {"config": {"options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"}, "value": ""}}, "tags": ["HVAC"], "type": "Number"},
           "i_EG_RM1_Helligkeit01Messwert": {"channel": "knx:device:bridge:generic:i_EG_RM1_Helligkeit01Messwert", "dimension": "Illuminance", "groups": ["map1_1"], "icon": "sun", "label": "RM1 Helligkeit01", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Measurement", "Light"], "type": "Number"},
           "i_EG_RM1_Jalousie01JalousieAufAb": {"channel": "knx:device:bridge:generic:i_EG_RM1_Jalousie01JalousieAufAb", "groups": ["equipment_i_EG_RM1_Jalousie01JalousieAufAb"], "icon": "rollershutter", "label": "RM1 Jalousie01", "tags": ["Blinds"], "type": "Rollershutter"},
@@ -61,7 +61,7 @@
           "i_EG_RM2_Dimmen02DimmWert": {"channel": "knx:device:bridge:generic:i_EG_RM2_Dimmen02DimmWert", "groups": ["equipment_i_EG_RM2_Dimmen02DimmWert"], "icon": "light", "label": "RM2 Dimmen02", "tags": ["Light"], "type": "Dimmer"},
           "i_EG_RM2_Fenster02Kontakt": {"channel": "knx:device:bridge:generic:i_EG_RM2_Fenster02Kontakt", "groups": ["equipment_i_EG_RM2_Fenster02Kontakt"], "icon": "window", "label": "RM2 Fenster02", "tags": ["Status", "Opening"], "type": "Contact"},
           "i_EG_RM2_FensterZwei02Kontakt": {"channel": "knx:device:bridge:generic:i_EG_RM2_FensterZwei02Kontakt", "groups": ["equipment_i_EG_RM2_FensterZwei02Kontakt"], "icon": "window", "label": "RM2 FensterZwei02", "tags": ["Status", "Opening"], "type": "Contact"},
-          "i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess": {"channel": "knx:device:bridge:generic:i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess", "dimension": "Temperature", "groups": ["map1_2"], "icon": "temperature", "label": "RM2 Größe ÄÖÜ ß02", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Measurement", "Temperature"], "type": "Number"},
+          "i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess": {"channel": "knx:device:bridge:generic:i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess", "dimension": "Temperature", "groups": ["map1_2"], "icon": "temperature", "label": "identische anzeige", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Measurement", "Temperature"], "type": "Number"},
           "i_EG_RM2_Heizen02Betriebsartvorwahl": {"channel": "knx:device:bridge:generic:i_EG_RM2_Heizen02Betriebsartvorwahl", "groups": ["equipment_i_EG_RM2_Heizen02Betriebsartvorwahl"], "icon": "heating_mode", "label": "RM2 Heizen02", "metadata": {"commandDescription": {"config": {"options": "1=Komfort,2=Standby,3=Nacht,4=Frostschutz"}, "value": ""}, "listWidget": {"config": {"iconUseState": "true"}, "value": ""}, "stateDescription": {"config": {"options": "NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"}, "value": ""}}, "tags": ["HVAC"], "type": "Number"},
           "i_EG_RM2_Helligkeit02Messwert": {"channel": "knx:device:bridge:generic:i_EG_RM2_Helligkeit02Messwert", "dimension": "Illuminance", "groups": ["map1_2"], "icon": "sun", "label": "RM2 Helligkeit02", "metadata": {"stateDescription": {"config": {"pattern": "%.1f %unit%"}, "value": ""}}, "tags": ["Measurement", "Light"], "type": "Number"},
           "i_EG_RM2_Jalousie02JalousieAufAb": {"channel": "knx:device:bridge:generic:i_EG_RM2_Jalousie02JalousieAufAb", "groups": ["equipment_i_EG_RM2_Jalousie02JalousieAufAb"], "icon": "rollershutter", "label": "RM2 Jalousie02", "tags": ["Blinds"], "type": "Rollershutter"},
@@ -135,7 +135,7 @@
                       },
                       {
                         "item": "i_EG_RM1_GroesseAeOeUess01IstGroesseAeOeUess",
-                        "label": "RM1 Größe ÄÖÜ ß01",
+                        "label": "identische anzeige",
                         "type": "Default"
                       },
                       {
@@ -197,7 +197,7 @@
                       },
                       {
                         "item": "i_EG_RM2_GroesseAeOeUess02IstGroesseAeOeUess",
-                        "label": "RM2 Größe ÄÖÜ ß02",
+                        "label": "identische anzeige",
                         "type": "Default"
                       },
                       {

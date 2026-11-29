@@ -18,8 +18,8 @@ HomeKit device, Alexa account or cloud service is contacted.
 | T03 | 22 GAs, four project-flag dumps | Independent HomeKit/Alexa flags, default shutter extents from #89, mappings/overrides, icon/semantic/name/synonyms/debug/ignore/influx, contacts and scenes |
 | T04 | Two versions of one invented house | Added/removed/renamed GAs, changed DPT/configuration, stale Item/Channel/Link detection, A→A→B→A, Legacy→YAML→Legacy, exact backups and rollback |
 | T05 | Contacts in two rooms, scene DPT 17.001, illuminance, text | Multiple window rules and room/equipment memberships, zero-based scene options and labels; configured DPT mappings |
-| T06 | Four rooms/two floors and Unicode names; separate two-level archive | Umlaut/ß identifier normalization, Unicode labels, parser address representations and stable output |
-| T07 | Separate negative inputs | Unsupported extension, damaged archive, invalid JSON, absent locations/GAs, colliding generated names, encrypted ETS6; failed jobs cannot deploy |
+| T06 | Four rooms/two floors and Unicode names; separate two-level archive | Umlaut/ß identifier normalization, Unicode and identical labels in separate rooms, parser address representations and stable output |
+| T07 | Separate negative inputs | Unsupported extension, damaged archive, invalid JSON, absent/invalid GAs or locations, colliding generated names, encrypted ETS6; failed jobs cannot deploy |
 | T08 | 180 GAs, 12 rooms/two floors | Mixed reference house, all functions in T02, deterministic model/counts and bounded generation time |
 | T09 | 1,200 GAs, 40 devices/40 rooms/two floors | Scheduled load tier, 30 COs per device, repeated generation/deploy, runtime convergence with the same full REST/log oracle |
 | T10 | No real exports committed | Optional later verification requires explicit owner release and anonymization; #93 remains the tracking entry |
@@ -81,6 +81,11 @@ to make invented test data reproducible. Tests verify missing/wrong passwords
 fail, and the real Web upload accepts the correct password. This is not an
 example of protecting real data. Unknown DPTs retain the existing omission
 behavior: a separate regression proves supported sibling GAs survive.
+Used parser-dump GAs are validated before generation: supported two-level fields
+must fit 0–31/0–2047 and three-level fields 0–31/0–7/0–255. Negative tests cover
+overflow, negative components, malformed layouts and non-string values; positive
+boundary cases retain their original representation. `1/0/256` is a separate
+HTTP/runtime negative fixture, so corrupt addresses cannot pass staging/deploy.
 
 The load regression measures peak traced Python allocations during parsing and
 generation (under 512 MiB) and wall time (under 45 seconds), twice in fresh

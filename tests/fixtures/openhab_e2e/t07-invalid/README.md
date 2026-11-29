@@ -1,6 +1,9 @@
 # t07-invalid
 
 Negative uploads/generation inputs. Never deploy these as valid configurations.
+`invalid-ga.json` uses `1/0/256`, outside the three-level subgroup range; it must
+fail before export and leave the preceding live model unchanged. Boundary tests
+also cover both supported layouts, signs, overflow, separators and value types.
 
 Fully synthetic data, created by [`../build_catalog.py`](../build_catalog.py);
 repository license, ETS XML schema 20 and protected schema 21 (ETS6 style), not an actual ETS-authored

@@ -172,6 +172,16 @@ def get_room_name(room, floor_data):
     return room_short_name, room_long_name, room_name_plain
 
 
+def _validate_group_address(value):
+    """Reject malformed/out-of-range parser-dump addresses before any export."""
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+(?:/[0-9]+){1,2}", value):
+        parts = [int(part) for part in value.split("/")]
+        limits = (31, 2047) if len(parts) == 2 else (31, 7, 255)
+        if all(part <= limit for part, limit in zip(parts, limits)):
+            return
+    raise ValueError(f"Invalid KNX group address: {value!r}")
+
+
 def get_addresses(project: KNXProject):
     """Extract and process information from a KNX project."""
     group_addresses = project["group_addresses"]
@@ -187,6 +197,7 @@ def get_addresses(project: KNXProject):
     for address in group_addresses.values():
         if should_ignore_address(address):
             continue
+        _validate_group_address(address.get("address"))
 
         res_floor = find_floor_in_address(address, group_ranges)
         res_room = RE_ITEM_ROOM.search(address["name"])

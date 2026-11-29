@@ -409,6 +409,8 @@ def build(target=HERE, check=False):
             if name == "t06-structure":
                 for entry in entries:
                     entry["name"] = entry["name"].replace("Temperatur", "Größe ÄÖÜ ß")
+                    if entry["room"] in (1, 2) and entry["function"] == "Ist Temperatur":
+                        entry["description"] = "name=identische anzeige"
             archive = archive_bytes(
                 project_members(
                     entries,
@@ -453,6 +455,9 @@ def build(target=HERE, check=False):
         source = json.loads((target / "t01-parser/project-a.json").read_bytes())
         source["group_addresses"]["1/0/14"].pop("address")
         save(invalid / "missing-ga.json", json_bytes(source))
+        source = json.loads((target / "t01-parser/project-a.json").read_bytes())
+        source["group_addresses"]["1/0/14"]["address"] = "1/0/256"
+        save(invalid / "invalid-ga.json", json_bytes(source))
 
 
 if __name__ == "__main__":

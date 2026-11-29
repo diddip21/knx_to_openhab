@@ -24,6 +24,7 @@
     {"source": "t07-invalid/missing-addresses.json", "error": "empty"},
     {"source": "t07-invalid/colliding-names.json", "error": "duplicate generated"},
     {"source": "t07-invalid/missing-ga.json", "error": "address"},
+    {"source": "t07-invalid/invalid-ga.json", "error": "Invalid KNX group address"},
     {"source": "t07-invalid/protected.knxproj", "error": "password"}
   ]
 }

@@ -103,7 +103,7 @@ def test_start_failure_restores_original_files_then_retries(service, monkeypatch
     assert service == ["stop", "write", "start", "stop", "restore", "start"]
 
 
-def test_recovery_failure_is_reported_and_service_start_is_attempted(service):
+def test_recovery_failure_is_reported_and_openhab_stays_stopped(service):
     def recover():
         service.append("restore")
         raise OSError("restore denied")
@@ -112,7 +112,8 @@ def test_recovery_failure_is_reported_and_service_start_is_attempted(service):
         with service_manager.paused_openhab_for_model_switch(True, recover):
             raise OSError("disk full")
     assert "restore denied" in str(caught.value.__notes__)
-    assert service == ["stop", "restore", "start"]
+    assert "remains stopped" in str(caught.value.__notes__)
+    assert service == ["stop", "restore"]
 
 
 @pytest.mark.parametrize(

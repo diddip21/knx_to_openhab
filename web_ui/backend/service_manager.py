@@ -40,6 +40,8 @@ def paused_openhab_for_model_switch(required, recover):
             recover()
         except BaseException as recovery_error:
             error.add_note(f"Cannot recover original model files: {recovery_error}")
+            error.add_note("openHAB remains stopped because model recovery is incomplete.")
+            return
         try:
             _model_switch_service_action("start")
         except BaseException as start_error:

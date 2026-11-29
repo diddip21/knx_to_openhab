@@ -138,6 +138,8 @@ Same-format deployments continue to use live reload. A previously stopped or abs
 
 Allow the format-switch request to finish: a slow JVM shutdown can take up to the systemd stop timeout (120 seconds in the official openHAB package). The application allows up to 150 seconds for stopping and 60 seconds for starting, with up to ten minutes for the complete request including failure recovery. Check the reported result before retrying a deployment.
 
+Automatic service control applies only when the output root matches the protected installer registration. Temporary/unregistered output directories use file-only deployment and never pause a host service. If an unregistered directory is actually loaded by openHAB, stop/start that service yourself when switching formats, as for a CLI export.
+
 `influxdb.persist` remains in the persistence directory. The existing stateful `fenster.rules` also remains textual; wrapping its body in a YAML Script action would reset its counters and change the 15-minute notification behavior.
 
 The gateway IP field has two distinct uses. The live action targets only the managed file from the last successful deployment, displayed relative to the OpenHAB root; pending format or path selections do not redirect it.

@@ -2,8 +2,11 @@
 
 import os
 import shutil
+import stat
 import subprocess
 import tarfile
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -13,6 +16,7 @@ from web_ui.backend import service_manager
 
 @pytest.fixture
 def service(monkeypatch):
+    monkeypatch.setattr(service_manager, "is_registered_openhab_root", lambda _: True)
     monkeypatch.setattr(
         service_manager, "get_service_status", lambda _: {"status": "active", "active": True}
     )
@@ -141,6 +145,62 @@ def test_development_host_without_systemctl_keeps_file_only_workflow(monkeypatch
     with service_manager.paused_openhab_for_model_switch(True, lambda: None):
         pass
     status.assert_not_called()
+
+
+def test_unregistered_output_target_never_touches_host_services(tmp_path, monkeypatch):
+    monkeypatch.setattr(service_manager, "get_paths", lambda: SimpleNamespace(config_dir=tmp_path))
+    monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/systemctl")
+    status = Mock(side_effect=AssertionError("temporary deployment must not inspect host service"))
+    monkeypatch.setattr(service_manager, "get_service_status", status)
+    with service_manager.paused_openhab_for_model_switch(
+        True, lambda: None, openhab_root=str(tmp_path / "temporary-openhab")
+    ):
+        pass
+    status.assert_not_called()
+
+
+@pytest.mark.skipif(
+    os.name != "posix", reason="Installer registration uses POSIX owner/mode policy"
+)
+@pytest.mark.parametrize(
+    "file_uid,file_mode,parent_uid,parent_mode,value,wanted",
+    [
+        (0, stat.S_IFREG | 0o640, 0, stat.S_IFDIR | 0o750, "matching", True),
+        (1000, stat.S_IFREG | 0o640, 0, stat.S_IFDIR | 0o750, "matching", False),
+        (0, stat.S_IFREG | 0o660, 0, stat.S_IFDIR | 0o750, "matching", False),
+        (0, stat.S_IFLNK | 0o640, 0, stat.S_IFDIR | 0o750, "matching", False),
+        (0, stat.S_IFREG | 0o640, 1000, stat.S_IFDIR | 0o750, "matching", False),
+        (0, stat.S_IFREG | 0o640, 0, stat.S_IFDIR | 0o770, "matching", False),
+        (0, stat.S_IFREG | 0o640, 0, stat.S_IFLNK | 0o750, "matching", False),
+        (0, stat.S_IFREG | 0o640, 0, stat.S_IFDIR | 0o750, "other", False),
+        (0, stat.S_IFREG | 0o640, 0, stat.S_IFDIR | 0o750, "relative", False),
+        (0, stat.S_IFREG | 0o640, 0, stat.S_IFDIR | 0o750, "two-lines", False),
+    ],
+)
+def test_only_protected_matching_installer_registration_enables_service_cycle(
+    tmp_path, monkeypatch, file_uid, file_mode, parent_uid, parent_mode, value, wanted
+):
+    root = tmp_path / "openhab"
+    marker = tmp_path / "managed_openhab_root"
+    values = {
+        "matching": str(root),
+        "other": str(tmp_path / "other"),
+        "relative": "openhab",
+        "two-lines": str(root) + "\nextra",
+    }
+    marker.write_text(values[value] + "\n", encoding="utf-8")
+    monkeypatch.setattr(service_manager, "get_paths", lambda: SimpleNamespace(config_dir=tmp_path))
+    real_lstat = Path.lstat
+
+    def metadata(path):
+        if path == marker:
+            return SimpleNamespace(st_uid=file_uid, st_mode=file_mode)
+        if path == tmp_path:
+            return SimpleNamespace(st_uid=parent_uid, st_mode=parent_mode)
+        return real_lstat(path)
+
+    monkeypatch.setattr(Path, "lstat", metadata)
+    assert service_manager.is_registered_openhab_root(str(root)) is wanted
 
 
 def test_failed_recovery_start_preserves_original_error(service, monkeypatch):

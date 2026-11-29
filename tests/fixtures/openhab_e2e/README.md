@@ -135,7 +135,7 @@ restoration and preservation respectively. Dedicated cross-format rollbacks
 exercise both provider directions, and the A/B scenario restores changed models
 as well as checking fresh B → A generation.
 
-When actual managed model files change between DSL and YAML, deployment and
+When installer-registered managed model files change between DSL and YAML, deployment and
 rollback pause an already-running systemd openHAB service, write the selected
 format, then start it again. This is necessary because an emptied DSL Things
 file does not reliably unload the old provider's cached Things in openHAB 5.2.
@@ -145,6 +145,10 @@ failures restore the original bytes before recovery startup. The installer
 sudoers policy allows start/stop only for the fixed `openhab.service`, with no
 new directory write access. Existing installations need the updated policy via
 the installer/permission repair before a running-service format switch.
+Automatic host control additionally requires the protected installer marker to
+match the exact output root. Temporary/unregistered destinations retain file-only
+operation even on hosts with a running openHAB service. Tests reject mismatched,
+non-root-owned, writable or symlinked registration files/directories.
 
 Both `openhab.log` and `events.log` are checked from byte/inode baselines on every
 poll. POSIX descriptors preserve the old log even if startup rotation compresses

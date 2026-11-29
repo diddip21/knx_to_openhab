@@ -371,7 +371,9 @@ def deploy_staged_files(mapping, staging_dir, openhab_root, managed_paths):
                 raise DeployPolicyError("Cannot recover managed files: " + "; ".join(errors))
 
         with paused_openhab_for_model_switch(
-            model_switch_required(current_models, prospective, managed_paths), recover
+            model_switch_required(current_models, prospective, managed_paths),
+            recover,
+            openhab_root=openhab_root,
         ):
             for source_fd, target_fd, _relative in opened:
                 _copy_file_descriptors(source_fd, target_fd)
@@ -483,6 +485,7 @@ def restore_managed_files(backup_path, openhab_root, managed_relatives):
                 _current_model_contents(openhab_root, model_paths), staged_contents, model_paths
             ),
             recover,
+            openhab_root=openhab_root,
         ):
             try:
                 for relative, target_fd, _original in opened:

@@ -1,8 +1,39 @@
+import os
 import shutil
+import stat
 import subprocess
 from contextlib import contextmanager
+from pathlib import Path
+
+from knxoh_paths import get_paths
 
 ALLOWED_SERVICES = {"openhab.service", "knxohui.service", "evcc.service"}
+
+
+def is_registered_openhab_root(openhab_root):
+    """Only installer-registered targets may affect the host's openHAB service."""
+    if not openhab_root or os.name != "posix":
+        return False
+    marker = Path(get_paths().config_dir) / "managed_openhab_root"
+    try:
+        info, parent = marker.lstat(), marker.parent.lstat()
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or not stat.S_ISDIR(parent.st_mode)
+            or info.st_uid != 0
+            or parent.st_uid != 0
+            or info.st_mode & 0o022
+            or parent.st_mode & 0o022
+        ):
+            return False
+        values = marker.read_text(encoding="utf-8").splitlines()
+        return (
+            len(values) == 1
+            and os.path.isabs(values[0])
+            and os.path.realpath(values[0]) == os.path.realpath(openhab_root)
+        )
+    except (OSError, UnicodeError):
+        return False
 
 
 def _model_switch_service_action(action):
@@ -19,14 +50,18 @@ def _model_switch_service_action(action):
 
 
 @contextmanager
-def paused_openhab_for_model_switch(required, recover):
+def paused_openhab_for_model_switch(required, recover, *, openhab_root=None):
     """Keep a running systemd openHAB stopped while its model provider changes.
 
     Empty DSL files do not reliably unload cached Things. Restoring the old
     bytes before starting on failure also prevents mixed providers on recovery.
     A previously stopped/missing service is never started implicitly.
     """
-    if not required or shutil.which("systemctl") is None:
+    if (
+        not required
+        or not is_registered_openhab_root(openhab_root)
+        or shutil.which("systemctl") is None
+    ):
         yield
         return
     status = get_service_status("openhab.service")

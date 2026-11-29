@@ -73,7 +73,7 @@ def test_full_generation(project_file, mock_config, caplog, tmp_path):
     logger.info(f"Testing project: {project_file}")
 
     # Setup arguments
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = project_file
     test_args.knxPW = None  # Assume no password or hardcoded if needed
     test_args.readDump = project_file.suffix == ".json"
@@ -150,7 +150,7 @@ def test_full_generation_with_invalid_file(mock_config, tmp_path, caplog):
     invalid_file.write_text("invalid content")
 
     # Setup arguments
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = invalid_file
     test_args.knxPW = None
     test_args.readDump = False
@@ -187,7 +187,7 @@ def test_full_generation_with_nonexistent_file(mock_config, tmp_path, caplog):
     nonexistent_file = tmp_path / "nonexistent.knxproj"
 
     # Setup arguments
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = nonexistent_file
     test_args.knxPW = None
     test_args.readDump = False
@@ -231,7 +231,7 @@ def test_full_generation_with_permission_error(mock_config, tmp_path):
         pytest.skip("chmod not available on this system")
 
     # Setup arguments
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = tmp_path / "dummy.knxproj"  # Won't actually exist
     test_args.knxPW = None
     test_args.readDump = False
@@ -265,7 +265,7 @@ def test_full_generation_with_permission_error(mock_config, tmp_path):
 def test_full_generation_with_mocked_dependencies(project_file, mock_config, tmp_path, caplog):
     """Test full generation with mocked dependencies to isolate the core functionality."""
     # Setup arguments
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = project_file
     test_args.knxPW = None
     test_args.readDump = project_file.suffix == ".json"
@@ -308,7 +308,7 @@ def test_full_generation_with_mocked_dependencies(project_file, mock_config, tmp
 def test_full_generation_output_content_validation(project_file, mock_config, tmp_path, caplog):
     """Test that the generated files have expected content structure."""
     # Setup arguments
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = project_file
     test_args.knxPW = None
     test_args.readDump = project_file.suffix == ".json"
@@ -387,7 +387,7 @@ def test_full_generation_error_handling_edge_cases(mock_config, tmp_path, caplog
     empty_file = tmp_path / "empty.knxproj"
     empty_file.write_text("")
 
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = empty_file
     test_args.knxPW = None
     test_args.readDump = False
@@ -417,7 +417,7 @@ def test_full_generation_error_handling_edge_cases(mock_config, tmp_path, caplog
 def test_full_generation_with_exception_in_processing(project_file, mock_config, tmp_path):
     """Test how the system handles exceptions during the processing phase."""
     # Setup arguments
-    test_args = MagicMock()
+    test_args = MagicMock(version=False)
     test_args.file_path = project_file
     test_args.knxPW = None
     test_args.readDump = project_file.suffix == ".json"

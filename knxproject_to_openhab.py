@@ -789,7 +789,16 @@ def main():
     parser.add_argument("--file_path", type=Path, help="Path to the input KNX project.")
     parser.add_argument("--knxPW", type=str, help="Password for KNX project file if protected")
     parser.add_argument("--readDump", action="store_true", help="Read KNX project from JSON dump")
+    parser.add_argument(
+        "--version", action="store_true", help="Show the application release version and exit"
+    )
     args = parser.parse_args()
+
+    if args.version:
+        from knxoh_version import get_version_display
+
+        print(get_version_display(Path(__file__).resolve().parent))
+        return
 
     if not args.file_path:
         try:

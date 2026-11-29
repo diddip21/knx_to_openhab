@@ -8,6 +8,17 @@ from ipaddress import ip_address
 from pathlib import Path
 from typing import Any
 
+if __name__ == "__main__":
+    version_parser = argparse.ArgumentParser(add_help=False)
+    version_parser.add_argument("--version", action="store_true")
+    version_args, _ = version_parser.parse_known_args()
+    if version_args.version:
+        from knxoh_version import get_version_display
+
+        print(get_version_display(Path(__file__).resolve().parent))
+        raise SystemExit(0)
+
+
 from xknxproject.models.knxproject import KNXProject
 from xknxproject.xknxproj import XKNXProj
 

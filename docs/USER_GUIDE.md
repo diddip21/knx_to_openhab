@@ -136,7 +136,7 @@ Migration is intentionally explicit: never load the generated legacy model files
 
 Same-format deployments continue to use live reload. A previously stopped or absent service remains stopped. If a write or service start fails, deployment restores the original file bytes before attempting recovery startup; incomplete recovery leaves openHAB stopped and reports the error. Existing installations need the current restricted sudoers policy from setup or permission repair, which permits start/stop only for `openhab.service`. CLI exports do not manage services: stop openHAB yourself before changing formats and start it after the export. Emptying an active legacy Things file alone does not reliably unload its cached definitions in openHAB 5.2.
 
-Allow the format-switch request to finish: a slow JVM shutdown can take up to the systemd stop timeout (commonly 90 seconds). The application bounds each service action at two minutes and allows the complete request, including failure recovery, up to ten minutes. Check the reported result before retrying a deployment.
+Allow the format-switch request to finish: a slow JVM shutdown can take up to the systemd stop timeout (120 seconds in the official openHAB package). The application allows up to 150 seconds for stopping and 60 seconds for starting, with up to ten minutes for the complete request including failure recovery. Check the reported result before retrying a deployment.
 
 `influxdb.persist` remains in the persistence directory. The existing stateful `fenster.rules` also remains textual; wrapping its body in a YAML Script action would reset its counters and change the 15-minute notification behavior.
 

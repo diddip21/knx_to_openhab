@@ -58,6 +58,7 @@ PY
 bash /opt/knx_to_openhab/installer/setup.sh > "$REPORT/installer.log" 2>&1
 systemctl is-active --quiet knxohui
 systemctl enable --now openhab
+systemctl show openhab --property=TimeoutStopUSec > "$REPORT/service-timeouts.txt"
 
 export OPENHAB_SMOKE_USER=ci-openhab-catalog
 export OPENHAB_SMOKE_PASSWORD=ci-only-password-not-for-real-systems

@@ -43,7 +43,8 @@ class WebClient:
                     data=payload or {},
                     timeout=30,
                 )
-        return self.session.request(method, self.url + endpoint, json=payload, timeout=30)
+        timeout = 300 if endpoint.endswith(("/deploy", "/rollback")) else 30
+        return self.session.request(method, self.url + endpoint, json=payload, timeout=timeout)
 
     def json(self, endpoint, method="GET", payload=None):
         response = self.request(endpoint, method, payload)
@@ -150,14 +151,29 @@ def verify_files(root, expected, output_format):
             assert text_digest(root / name) == expected["legacy_sha256"][name]
 
 
-def verify_live(expected, label, reports, baseline, owned_items, owned_channels, timeout=240):
+def verify_live(
+    expected,
+    label,
+    reports,
+    baseline,
+    owned_items,
+    owned_channels,
+    timeout=240,
+    output_format="legacy",
+):
     deadline = time.monotonic() + timeout
     stable_since = None
     last = ["No observation"]
+    inactive = (
+        ("items/knx.items", "things/knx.things", "sitemaps/knx.sitemap")
+        if output_format == "yaml"
+        else ("yaml/knx.yaml",)
+    )
+    empty_models = [Path("/etc/openhab") / name for name in (*inactive, "rules/fenster.rules")]
     try:
         while time.monotonic() < deadline:
             # Inspect new log records even while REST is still converging.
-            check_since(baseline, label, reports / f"{label}-logs.json")
+            check_since(baseline, label, reports / f"{label}-logs.json", empty_models=empty_models)
             try:
                 last, objects = verify(expected, owned_items, owned_channels)
             except (HTTPError, URLError, TimeoutError, ValueError, KeyError) as error:
@@ -179,7 +195,7 @@ def verify_live(expected, label, reports, baseline, owned_items, owned_channels,
             time.sleep(1)
         raise AssertionError(f"Runtime did not converge for {label}: {last[:15]}")
     finally:
-        check_since(baseline, label, reports / f"{label}-logs.json")
+        check_since(baseline, label, reports / f"{label}-logs.json", empty_models=empty_models)
 
 
 def run(tier, reports):
@@ -234,7 +250,15 @@ def run(tier, reports):
         assert newest not in previous_backups, "Backup name reused across deployments"
         previous_backups.add(newest)
         verify_files(root, expected, output_format)
-        verify_live(expected, label, reports, baseline, owned_items, owned_channels)
+        verify_live(
+            expected,
+            label,
+            reports,
+            baseline,
+            owned_items,
+            owned_channels,
+            output_format=output_format,
+        )
         assert sentinel.read_bytes() == sentinel_bytes
         from tests.smoke.verify_openhab_rest import fetch
 

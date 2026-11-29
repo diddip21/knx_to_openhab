@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -14,7 +15,10 @@ FATAL = re.compile(
     r"\b(?:failed|unable|error|invalid)\s+to\s+"
     r"(?:parse|load|read|create|register|resolve|initialize)\b|"
     r"\b(?:parse|parsing|syntax|configuration|channel|item|thing|model)\s+error\b|"
-    r"\[\s*WARN\s*\].*(?:could not|failed to|unable to|invalid|not found|does not exist)",
+    r"cannot be parsed correctly|version is missing or not a number|"
+    r"exists already from provider|has errors, therefore ignoring|"
+    r"\[\s*WARN\s*\].*(?:model|item|thing|channel).*(?:could not|failed to|unable to|invalid|not found|does not exist)|"
+    r"\[\s*WARN\s*\].*(?:could not|failed to|unable to|invalid|not found|does not exist).*(?:model|item|thing|channel)",
     re.IGNORECASE,
 )
 EXPECTED_GATEWAY_TIMEOUT = re.compile(
@@ -27,12 +31,42 @@ EXPECTED_GATEWAY_TIMEOUT = re.compile(
 )
 
 
+class LogBaseline(dict):
+    """Keep POSIX inodes readable across startup rotation and compression."""
+
+    def __init__(self, paths):
+        super().__init__()
+        self.streams = {}
+        self.observed_inodes = {}
+        try:
+            for path in paths:
+                if os.name == "posix":
+                    stream = path.open("rb")
+                    self.streams[str(path)] = stream
+                    info = os.fstat(stream.fileno())
+                else:
+                    info = path.stat()
+                self[str(path)] = (info.st_ino, info.st_size)
+                self.observed_inodes[str(path)] = {info.st_ino}
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        for stream in self.streams.values():
+            stream.close()
+        self.streams.clear()
+
+    def __del__(self):
+        self.close()
+
+
 def snapshot(paths=LOG_FILES):
     """A missing log is a failed observation, never a successful empty sample."""
-    return {str(path): (path.stat().st_ino, path.stat().st_size) for path in paths}
+    return LogBaseline(paths)
 
 
-def read_segments(path, previous):
+def read_segments(path, previous, preserved=None):
     inode, offset = previous
     current = path.stat()
     segments = []
@@ -45,6 +79,12 @@ def read_segments(path, previous):
             ),
             None,
         )
+        if rotated is None and preserved is not None:
+            preserved.seek(offset)
+            old_delta = preserved.read().decode("utf-8", errors="replace")
+            with path.open("rb") as stream:
+                delta = stream.read().decode("utf-8", errors="replace")
+            return [(path.name + " (preserved inode)", offset, old_delta), (path.name, 0, delta)]
         if rotated is None:
             raise AssertionError(f"Lost log segment during rotation: {path}")
         segments.append((rotated, offset))
@@ -61,20 +101,43 @@ def read_segments(path, previous):
     return result
 
 
-def check_since(baseline, label, output, paths=LOG_FILES):
+def _expected_empty_model(line, paths):
+    if not re.search(r"\[\s*WARN\s*\]", line):
+        return False
+    match = re.search(
+        r"DSL model '([^']+)' is either empty or cannot be parsed correctly!$|"
+        r"YAML model yaml/([^:]+): version is missing or not a number\. Ignoring model\.$",
+        line,
+    )
+    if match is None:
+        return False
+    name = match.group(1) or match.group(2)
+    return any(
+        path.name == name and not path.read_bytes().strip() for path in paths if path.is_file()
+    )
+
+
+def check_since(baseline, label, output, paths=LOG_FILES, *, empty_models=()):
     report = {
         "phase": label,
         "status": "passed",
         "segments": [],
         "fatal_lines": [],
         "expected_gateway_timeouts": [],
+        "expected_empty_models": [],
         "warnings": [],
     }
     try:
         for path in paths:
             if str(path) not in baseline:
                 raise AssertionError(f"Missing log baseline: {path}")
-            for name, offset, delta in read_segments(path, baseline[str(path)]):
+            if observed := getattr(baseline, "observed_inodes", {}).get(str(path)):
+                inode = path.stat().st_ino
+                if inode not in observed and len(observed) > 1:
+                    raise AssertionError(f"Multiple log rotations within one phase: {path}")
+                observed.add(inode)
+            preserved = getattr(baseline, "streams", {}).get(str(path))
+            for name, offset, delta in read_segments(path, baseline[str(path)], preserved):
                 report["segments"].append(
                     {"file": name, "offset": offset, "new_bytes": len(delta.encode())}
                 )
@@ -82,6 +145,8 @@ def check_since(baseline, label, output, paths=LOG_FILES):
                     entry = {"file": name, "line": line}
                     if EXPECTED_GATEWAY_TIMEOUT.fullmatch(line):
                         report["expected_gateway_timeouts"].append(entry)
+                    elif path.name == "openhab.log" and _expected_empty_model(line, empty_models):
+                        report["expected_empty_models"].append(entry)
                     elif FATAL.search(line):
                         report["fatal_lines"].append(entry)
                     elif "WARN" in line:

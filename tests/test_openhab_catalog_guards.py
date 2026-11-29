@@ -1,6 +1,7 @@
 """Mutation tests prove that runtime acceptance helpers actually reject regressions."""
 
 import copy
+import io
 import json
 
 import pytest
@@ -36,6 +37,9 @@ def append(path, text):
         "IllegalArgumentException: bad channel",
         "failed to register channel",
         "configuration error: broken thing",
+        "[WARN ] - DSL model 'knx.things' is either empty or cannot be parsed correctly!",
+        "[WARN ] - YAML model yaml/knx.yaml: version is missing or not a number. Ignoring model.",
+        '[WARN ] - Cannot add Thing. It exists already from provider "GenericThingProvider"!',
     ],
 )
 def test_guard_rejects_each_error_in_both_logs(logs, tmp_path, index, line):
@@ -107,6 +111,90 @@ def test_rotation_reads_old_tail_and_new_file(logs, tmp_path):
     logs[0].write_text("[INFO] new file\n")
     with pytest.raises(AssertionError, match="old tail must not be lost"):
         check_since(baseline, "rotated", tmp_path / "report.json", logs)
+
+
+@pytest.mark.parametrize(
+    "old_tail,new_line",
+    [("[ERROR] old compressed tail", "[INFO] new"), ("[INFO] old", "[ERROR] new file")],
+)
+def test_rotated_inode_remains_observed_after_compression(logs, tmp_path, old_tail, new_line):
+    baseline = snapshot(logs)
+    # Emulate the retained POSIX descriptor without requiring unlink-open-file
+    # semantics on Windows; Linux CI also exercises actual service rotation.
+    if str(logs[0]) in baseline.streams:
+        baseline.streams[str(logs[0])].close()
+    baseline.streams[str(logs[0])] = io.BytesIO(logs[0].read_bytes() + (old_tail + "\n").encode())
+    logs[0].rename(tmp_path / "old-unlinked-log")
+    (tmp_path / "old-unlinked-log").unlink()
+    logs[0].write_text(new_line + "\n")
+    with pytest.raises(AssertionError, match="New openHAB errors"):
+        check_since(baseline, "compressed", tmp_path / "report.json", logs)
+
+
+def test_preserved_log_streams_can_be_closed_explicitly(logs):
+    baseline = snapshot(logs)
+    streams = list(baseline.streams.values())
+    baseline.close()
+    baseline.close()
+    assert all(stream.closed for stream in streams)
+    assert baseline.streams == {}
+
+
+def test_unrecoverable_rotation_still_fails_closed(logs, tmp_path):
+    baseline = snapshot(logs)
+    baseline.close()
+    logs[0].rename(tmp_path / "deleted-log")
+    (tmp_path / "deleted-log").unlink()
+    logs[0].write_text("new log\n")
+    with pytest.raises(AssertionError, match="Lost log segment"):
+        check_since(baseline, "lost", tmp_path / "report.json", logs)
+
+
+def test_second_rotation_cannot_silently_drop_an_intermediate_segment(logs, tmp_path):
+    baseline = snapshot(logs)
+    logs[0].rename(logs[0].with_suffix(".log.1"))
+    logs[0].write_text("[INFO] first replacement\n")
+    check_since(baseline, "first", tmp_path / "report.json", logs)
+    logs[0].rename(logs[0].with_suffix(".log.2"))
+    logs[0].write_text("[INFO] second replacement\n")
+    with pytest.raises(AssertionError, match="Multiple log rotations"):
+        check_since(baseline, "second", tmp_path / "report.json", logs)
+
+
+@pytest.mark.parametrize("kind", ["dsl", "yaml"])
+@pytest.mark.parametrize("content", [b"", b"actual active model"])
+def test_empty_model_warning_is_allowed_only_for_explicit_inactive_empty_file(
+    logs, tmp_path, kind, content
+):
+    name = "knx.things" if kind == "dsl" else "knx.yaml"
+    model = tmp_path / name
+    model.write_bytes(content)
+    line = (
+        "[WARN ] - DSL model 'knx.things' is either empty or cannot be parsed correctly!"
+        if kind == "dsl"
+        else "[WARN ] - YAML model yaml/knx.yaml: version is missing or not a number. Ignoring model."
+    )
+    baseline = snapshot(logs)
+    append(logs[0], line)
+    if content:
+        with pytest.raises(AssertionError, match="New openHAB errors"):
+            check_since(baseline, "active", tmp_path / "report.json", logs, empty_models=[model])
+    else:
+        report = check_since(
+            baseline, "inactive", tmp_path / "report.json", logs, empty_models=[model]
+        )
+        assert report["expected_empty_models"] == [{"file": "openhab.log", "line": line}]
+
+
+def test_startup_voice_warning_is_recorded_without_hiding_model_failures(logs, tmp_path):
+    baseline = snapshot(logs)
+    line = "[WARN ] [VoiceManagerConfiguration] - No configuration description found for system:voice, unable to apply defaults!"
+    append(logs[0], line)
+    report = check_since(baseline, "startup", tmp_path / "report.json", logs)
+    assert report["warnings"] == [{"file": "openhab.log", "line": line}]
+    append(logs[0], "[WARN ] - unable to apply invalid Thing model")
+    with pytest.raises(AssertionError):
+        check_since(baseline, "model-error", tmp_path / "report.json", logs)
 
 
 def test_truncation_fails_closed(logs, tmp_path):

@@ -1346,6 +1346,7 @@ function renderLog() {
 
 document.addEventListener('knx-language-change', () => {
   refreshLocalizedMessages()
+  if (currentVersionData) renderVersionBadge(currentVersionData)
   if (allLogEntries.length > 0) renderLog()
   if (currentJobData) renderJobDetails(currentJobData)
   if (currentStatsData) updateStatisticsDisplay(currentStatsData)
@@ -2785,25 +2786,42 @@ document.addEventListener('DOMContentLoaded', () => {
 // Version Management Functions
 let currentVersionData = null
 let latestVersionData = null
+
+function releaseVersionLabel(releaseTag, commitShort, isCurrentVersion = false) {
+  if (typeof releaseTag === 'string' && releaseTag.trim() && releaseTag !== 'unknown') {
+    return releaseTag
+  }
+  if (isCurrentVersion && typeof commitShort === 'string' && commitShort && commitShort !== 'unknown') {
+    return `Dev · ${commitShort}`
+  }
+  return window.I18N.t('header.unknown')
+}
+
+function renderVersionBadge(versionInfo) {
+  const headerVersion = document.getElementById('headerVersion')
+  if (!headerVersion) return
+
+  clearLocalizedMessage(headerVersion)
+  headerVersion.removeAttribute('data-i18n')
+  headerVersion.textContent = releaseVersionLabel(
+    versionInfo.release_tag,
+    versionInfo.commit_short,
+    true
+  )
+}
+
 async function loadVersion() {
   try {
     const response = await apiFetch('/api/version')
     const data = await response.json()
     currentVersionData = data
-    const headerCommit = document.getElementById('headerCommit')
-    if (data.commit_short) {
-      clearLocalizedMessage(headerCommit)
-      headerCommit.removeAttribute('data-i18n')
-      headerCommit.textContent = data.commit_short
-    } else {
-      setLocalizedMessage(headerCommit, 'header.unknown')
-    }
+    renderVersionBadge(data)
 
     // Check for updates in background after loading version
     setTimeout(checkForUpdatesBackground, 2000)
   } catch (error) {
     console.error('Failed to load version:', error)
-    setLocalizedMessage(document.getElementById('headerCommit'), 'header.unknown')
+    setLocalizedMessage(document.getElementById('headerVersion'), 'header.unknown')
   }
 }
 async function checkForUpdatesBackground() {
@@ -2851,12 +2869,21 @@ async function checkForUpdates() {
 }
 function renderUpdateDialog(updateData) {
   // Fill in current version
+  document.getElementById('dialogCurrentRelease').textContent = releaseVersionLabel(
+    updateData.current_release_tag,
+    updateData.current_commit,
+    true
+  )
   document.getElementById('dialogCurrentCommit').textContent = updateData.current_commit
   document.getElementById('dialogCurrentMessage').textContent = updateData.current_message
   const currentDate = new Date(updateData.current_date)
   document.getElementById('dialogCurrentDate').textContent = localizedDateTime(currentDate)
 
-  // Fill in latest version
+  // Fill in latest stable release
+  document.getElementById('dialogLatestRelease').textContent = releaseVersionLabel(
+    updateData.latest_release_tag,
+    updateData.latest_commit
+  )
   document.getElementById('dialogLatestCommit').textContent = updateData.latest_commit
   document.getElementById('dialogLatestMessage').textContent = updateData.latest_message
   document.getElementById('dialogLatestAuthor').textContent = updateData.latest_author

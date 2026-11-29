@@ -279,6 +279,17 @@ def test_catalog_rebuild_is_byte_identical():
 @pytest.mark.slow
 def test_large_fixture_is_deterministic_and_bounded(tmp_path):
     case = next(case for case in load_catalog()["valid"] if case["tier"] == "load")
+    project = XKNXProj(source_path(case), language="de-DE").parse()
+    project["info"].pop("xknxproject_version", None)
+    assert project == json.loads(
+        (CATALOG / case["id"] / "project-a.json").read_text(encoding="utf-8")
+    )
+    assert len(project["devices"]) == 40
+    assert len(project["communication_objects"]) == 1200
+    assert {len(device["communication_object_ids"]) for device in project["devices"].values()} == {
+        30
+    }
+    assert len({device["space_id"] for device in project["devices"].values()}) == 40
     for label in ("first", "second"):
         target = tmp_path / label
         generate(source_path(case), target, measure_memory=True)

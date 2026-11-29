@@ -201,7 +201,7 @@ def records(kind="basic", rooms=2, version="a"):
     return result
 
 
-def project_members(entries, *, two_level=False):
+def project_members(entries, *, two_level=False, per_room_devices=False):
     master = ET.Element("KNX")
     data = element(master, "MasterData")
     element(element(data, "Manufacturers"), "Manufacturer", Id="M-FFFF", Name="Synthetic")
@@ -229,17 +229,19 @@ def project_members(entries, *, two_level=False):
         Name="Test line",
         MediumTypeRefId="MT-0",
     )
-    device = element(
-        line,
-        "DeviceInstance",
-        Id="D-1",
-        Address=1,
-        Name="Test device",
-        Description=GATEWAY,
-        ProductRefId="M-FFFF_P-1",
-        Hardware2ProgramRefId="M-FFFF_H-1_HP-1",
-    )
-    refs = element(device, "ComObjectInstanceRefs")
+    refs = {}
+    for number in sorted({entry["room"] for entry in entries}) if per_room_devices else [1]:
+        device = element(
+            line,
+            "DeviceInstance",
+            Id=f"D-{number}",
+            Address=number,
+            Name=f"Test device {number}" if per_room_devices else "Test device",
+            Description=GATEWAY if number == 1 else "Synthetic temperature inputs",
+            ProductRefId="M-FFFF_P-1" if number == 1 else "M-FFFF_P-2",
+            Hardware2ProgramRefId="M-FFFF_H-1_HP-1",
+        )
+        refs[number] = element(device, "ComObjectInstanceRefs")
     install = root.find("./Project/Installations/Installation")
     locations = element(install, "Locations")
     building = element(
@@ -274,8 +276,8 @@ def project_members(entries, *, two_level=False):
         )
         # A physical actuator appears in exactly one space, although its
         # channels serve GAs explicitly assigned to several logical rooms.
-        if room == 1:
-            element(space, "DeviceInstanceRef", RefId="D-1")
+        if room == 1 or per_room_devices:
+            element(space, "DeviceInstanceRef", RefId=f"D-{room}" if per_room_devices else "D-1")
     ranges = element(element(install, "GroupAddresses"), "GroupRanges")
     main = element(ranges, "GroupRange", Name="=EG", RangeStart=2048, RangeEnd=4095)
     middle_groups = {}
@@ -300,6 +302,14 @@ def project_members(entries, *, two_level=False):
         Text="KNX IP Interface",
         OrderNumber="SYNTHETIC",
     )
+    if per_room_devices:
+        element(
+            hw.find("Products"),
+            "Product",
+            Id="M-FFFF_P-2",
+            Text="Synthetic temperature inputs",
+            OrderNumber="SYNTHETIC-INPUT",
+        )
     element(
         element(element(hw, "Hardware2Programs"), "Hardware2Program", Id="M-FFFF_H-1_HP-1"),
         "ApplicationProgramRef",
@@ -322,7 +332,7 @@ def project_members(entries, *, two_level=False):
             DatapointType="DPST-" + entry["dpt"],
         )
         element(
-            refs,
+            refs[entry["room"] if per_room_devices else 1],
             "ComObjectInstanceRef",
             RefId=f"O-{index}_R-1",
             Links=f"GA-{index}",
@@ -399,7 +409,13 @@ def build(target=HERE, check=False):
             if name == "t06-structure":
                 for entry in entries:
                     entry["name"] = entry["name"].replace("Temperatur", "Größe ÄÖÜ ß")
-            archive = archive_bytes(project_members(entries, two_level=name == "t06-two-level"))
+            archive = archive_bytes(
+                project_members(
+                    entries,
+                    two_level=name == "t06-two-level",
+                    per_room_devices=name == "t09-load",
+                )
+            )
             temp_archive = Path(temporary) / "project.knxproj"
             temp_archive.write_bytes(archive)
             project = normalize_parser(XKNXProj(temp_archive, language="de-DE").parse())

@@ -121,12 +121,12 @@ def test_rotated_inode_remains_observed_after_compression(logs, tmp_path, old_ta
     baseline = snapshot(logs)
     # Emulate the retained POSIX descriptor without requiring unlink-open-file
     # semantics on Windows; Linux CI also exercises actual service rotation.
-    if str(logs[0]) in baseline.streams:
-        baseline.streams[str(logs[0])].close()
-    baseline.streams[str(logs[0])] = io.BytesIO(logs[0].read_bytes() + (old_tail + "\n").encode())
+    append(logs[0], old_tail)
+    if str(logs[0]) not in baseline.streams:
+        baseline.streams[str(logs[0])] = io.BytesIO(logs[0].read_bytes())
     logs[0].rename(tmp_path / "old-unlinked-log")
-    (tmp_path / "old-unlinked-log").unlink()
     logs[0].write_text(new_line + "\n")
+    (tmp_path / "old-unlinked-log").unlink()
     with pytest.raises(AssertionError, match="New openHAB errors"):
         check_since(baseline, "compressed", tmp_path / "report.json", logs)
 
@@ -144,8 +144,8 @@ def test_unrecoverable_rotation_still_fails_closed(logs, tmp_path):
     baseline = snapshot(logs)
     baseline.close()
     logs[0].rename(tmp_path / "deleted-log")
-    (tmp_path / "deleted-log").unlink()
     logs[0].write_text("new log\n")
+    (tmp_path / "deleted-log").unlink()
     with pytest.raises(AssertionError, match="Lost log segment"):
         check_since(baseline, "lost", tmp_path / "report.json", logs)
 

@@ -21,7 +21,7 @@ HomeKit device, Alexa account or cloud service is contacted.
 | T06 | Four rooms/two floors and Unicode names; separate two-level archive | Umlaut/ß identifier normalization, Unicode labels, parser address representations and stable output |
 | T07 | Separate negative inputs | Unsupported extension, damaged archive, invalid JSON, absent locations/GAs, colliding generated names, encrypted ETS6; failed jobs cannot deploy |
 | T08 | 180 GAs, 12 rooms/two floors | Mixed reference house, all functions in T02, deterministic model/counts and bounded generation time |
-| T09 | 1,200 GAs, 40 rooms/two floors | Scheduled load tier, repeated generation/deploy, runtime convergence with the same full REST/log oracle |
+| T09 | 1,200 GAs, 40 devices/40 rooms/two floors | Scheduled load tier, 30 COs per device, repeated generation/deploy, runtime convergence with the same full REST/log oracle |
 | T10 | No real exports committed | Optional later verification requires explicit owner release and anonymization; #93 remains the tracking entry |
 
 Each valid directory has a committed `expected.json`: exact Items (type, label,
@@ -122,9 +122,15 @@ new directory write access. Existing installations need the updated policy via
 the installer/permission repair before a running-service format switch.
 
 Both `openhab.log` and `events.log` are checked from byte/inode baselines on every
-poll. Missing logs, lost rotated segments, truncation, parser errors, unexpected
-ERROR/FATAL and model warnings fail. Only the exact handshake timeout for
-192.0.2.1:3671 is separately recorded as expected; other KNX errors still fail.
+poll. POSIX descriptors preserve the old log even if startup rotation compresses
+or unlinks it. Missing logs, lost segments, additional rotations within one phase,
+truncation, parser errors, unexpected ERROR/FATAL and model load failures fail.
+Only the exact handshake timeout for 192.0.2.1:3671 is accepted as an expected
+ERROR; other KNX errors still fail. Empty-model WARN messages are accepted only
+for explicitly inactive model files (or an optional empty window-rule file),
+after verifying those files are actually empty. These warnings and unrelated
+startup warnings are reported separately. Invalid active models and duplicate
+providers remain failures.
 A successful poll must continue to match the complete REST oracle and clean
 logs through an eight-second watcher window. Waiting alone cannot pass a phase.
 

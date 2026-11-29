@@ -1,6 +1,7 @@
 # t09-load
 
-1200 GAs over 40 rooms/two floors, reserved for the load tier of runtime CI.
+1200 GAs over 40 distinct physical device instances and 40 rooms/two floors,
+with 30 linked communication objects per device, reserved for the load tier of runtime CI.
 
 Fully synthetic data, created by [`../build_catalog.py`](../build_catalog.py);
 repository license, ETS XML schema 20 (ETS 5.7 style), not an actual ETS-authored

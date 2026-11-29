@@ -37,6 +37,7 @@
 - Modify: `knxproject_to_openhab.py`
 - Create: `tests/test_knxoh_version.py`
 - Create: `tests/test_cli_version.py`
+- Modify: `tests/test_full_generation.py` (mocked argparse namespaces provide `version=False`)
 
 **Interfaces:**
 - Produces `get_version_display(app_dir: Path) -> str` in `knxoh_version.py`.
@@ -77,6 +78,7 @@ Expected: the early-version test fails on the current import order and the help 
   - Keep the existing normal CLI parsing and behavior unchanged.
   - Handle `--version` with argparse-compatible flag semantics and print the helper result before heavyweight imports.
   - Include `--version` in the normal parser's help output and handle it if `main()` is called directly.
+  - Keep the existing generator path active when argparse returns `version=False`; tests that mock the parsed namespace must set this new boolean explicitly.
 - [x] **Step 8: Run the focused CLI and helper tests**
 
 Run: `python -m pytest tests/test_knxoh_version.py tests/test_cli_version.py -q`
@@ -147,18 +149,18 @@ git commit -m "feat: show release versions in the web UI"
 Run: `CAPTURE_RELEASE_VERSION_SCREENSHOTS=1 python -m pytest tests/ui/test_update_system.py -m ui -o addopts= -q -k release_version_screenshots`
 Expected: both screenshots are generated under `docs/screenshots/` and visibly show the intended release version and secondary commit information.
 
-- [ ] **Step 3: Run formatting, lint, focused tests, and the full applicable test suite**
+- [x] **Step 3: Run formatting, lint, focused tests, and the full applicable test suite**
 
 Run: `python -m black --check .`, `python -m isort --check-only .`, `python -m flake8 .`, `python -m mypy .`, focused CLI/UI tests, the repository core suite, and `git diff --check`.
 Expected: all applicable checks pass; report any platform-specific skips/failures without masking them.
 
-- [ ] **Step 4: Commit screenshot assets and screenshot documentation references**
+- [x] **Step 4: Commit screenshot assets and screenshot documentation references**
 
 ```bash
 git add tests/ui/test_update_system.py docs/screenshots/release-version-badge.png docs/screenshots/release-version-dialog.png docs/superpowers/specs/2026-11-29-release-version-display-design.md docs/superpowers/plans/2026-11-29-release-version-display.md
 git commit -m "test: capture release version UI screenshots"
 ```
 
-- [ ] **Step 5: Open the Issue #30 follow-up PR against `dev`**
+- [x] **Step 5: Open the Issue #30 follow-up PR against `dev`**
   - Link Issue #30 and summarize UI/CLI behavior, untagged fallback, preserved commit details, tests, and screenshots.
   - Push the feature branch and create the PR against `dev`; do not merge it or promote changes to `main`. Release promotion from `dev` to `main` is a separate release action.

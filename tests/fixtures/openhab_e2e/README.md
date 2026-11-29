@@ -63,8 +63,10 @@ T02/T05 cover supported shutter position and HVAC mode/temperature outputs.
 Lamella-specific characteristics, full thermostat accessory completeness, every
 manufacturer/ETS version, multi-building generation, every possible metadata
 override and contradictory/unknown metadata policy are not claimed here. The
-broader metadata/device inventory is tracked in #90; the generator refactor and
-building flow remain in [#80](https://github.com/diddip21/knx_to_openhab/issues/80).
+broader metadata/device inventory is tracked in #90. Multiple-building behavior
+and coverage are tracked in [#142](https://github.com/diddip21/knx_to_openhab/issues/142).
+The separate [#80](https://github.com/diddip21/knx_to_openhab/issues/80) refactor
+must preserve behavior and does not implement multiple-building support.
 No real device behavior is inferred from software tests.
 
 The contact default uses `Status` (Point) and `Opening` (Property), a combination

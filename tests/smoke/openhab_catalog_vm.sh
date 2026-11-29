@@ -99,8 +99,21 @@ from tests.smoke.verify_openhab_rest import fetch
 deadline = time.monotonic() + 240
 stable = None
 diagnostic = {}
+previous_activity = None
 while time.monotonic() < deadline:
     try:
+        # FeatureInstaller can still be waiting for a .kar repository and then
+        # refresh the already-visible bindings. Such a late refresh interrupts
+        # the first KNX connection. Require an idle initializer as well as REST
+        # readiness, rather than treating installed=true as final startup.
+        activity = [
+            line for line in Path('/var/log/openhab/openhab.log').read_text().splitlines()
+            if 'FeatureInstaller' in line or 'Starting openHAB' in line
+        ][-20:]
+        if activity != previous_activity:
+            stable = None
+            previous_activity = activity
+        diagnostic['startup_activity'] = activity
         diagnostic['addon_configuration'] = fetch('/services/org.openhab.addons/config')
         types = fetch('/thing-types/knx:ip')
         addons = {name: fetch('/addons/binding-' + name) for name in ('knx', 'telegram')}
@@ -110,7 +123,8 @@ while time.monotonic() < deadline:
         fetch('/links')
         if stable is None:
             stable = time.monotonic()
-        if time.monotonic() - stable >= 5:
+        diagnostic['stable_seconds'] = time.monotonic() - stable
+        if diagnostic['stable_seconds'] >= 30:
             break
     except (HTTPError, URLError, AssertionError, KeyError) as error:
         diagnostic['last_error'] = repr(error)

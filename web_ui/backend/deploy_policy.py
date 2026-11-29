@@ -6,6 +6,8 @@ import stat
 import tarfile
 from pathlib import PurePosixPath
 
+from .service_manager import paused_openhab_for_model_switch
+
 
 class DeployPolicyError(ValueError):
     """Raised when a staged deployment escapes the managed output boundary."""
@@ -348,14 +350,25 @@ def deploy_staged_files(mapping, staging_dir, openhab_root, managed_paths):
                 os.path.join(staging_dir, "openhab"), staged_relative, os.O_RDONLY
             )
             try:
-                target_fd = _open_regular_file(openhab_root, target_relative, os.O_WRONLY)
+                target_fd = _open_regular_file(openhab_root, target_relative, os.O_RDWR)
             except Exception:
                 os.close(source_fd)
                 raise
             opened.append((source_fd, target_fd, target_relative))
 
-        for source_fd, target_fd, _relative in opened:
-            _copy_file_descriptors(source_fd, target_fd)
+        originals = {relative: _read_all(target) for _, target, relative in opened}
+        prospective = {relative: _read_all(source) for source, _, relative in opened}
+        current_models = _current_model_contents(openhab_root, managed_paths)
+
+        def recover():
+            for _, target, relative in opened:
+                _replace_file_contents(target, originals[relative])
+
+        with paused_openhab_for_model_switch(
+            model_switch_required(current_models, prospective, managed_paths), recover
+        ):
+            for source_fd, target_fd, _relative in opened:
+                _copy_file_descriptors(source_fd, target_fd)
     finally:
         for source_fd, target_fd, _relative in opened:
             os.close(source_fd)
@@ -364,12 +377,38 @@ def deploy_staged_files(mapping, staging_dir, openhab_root, managed_paths):
     return len(opened)
 
 
+def model_switch_required(current, prospective, managed_paths):
+    """Use actual file bytes, including installations without saved job history."""
+
+    def formats(contents):
+        return {
+            key
+            for key in ("things_path", "yaml_path")
+            if (relative := managed_paths.get(key)) and contents.get(relative, b"").strip()
+        }
+
+    active = formats(current)
+    return bool(active) and active != formats({**current, **prospective})
+
+
+def _current_model_contents(root, managed_paths):
+    current = {}
+    for key in ("things_path", "yaml_path"):
+        if relative := managed_paths.get(key):
+            try:
+                current[relative] = read_managed_file(root, relative, managed_paths)
+            except FileNotFoundError:
+                pass
+    return current
+
+
 def restore_managed_files(backup_path, openhab_root, managed_relatives):
     """Restore available managed regular files from a full-directory tar backup.
 
     Archive contents and current target contents are read before any live file is
     changed. If a write fails, the saved target contents are written back.
     """
+    managed_relatives = tuple(managed_relatives)
     openhab_root = os.path.realpath(os.path.abspath(openhab_root))
     archive_root = os.path.basename(os.path.normpath(openhab_root))
     staged_contents = {}
@@ -411,14 +450,18 @@ def restore_managed_files(backup_path, openhab_root, managed_relatives):
                 raise
             opened.append((relative, target_fd, original))
 
-        touched = []
-        try:
-            for relative, target_fd, _original in opened:
-                touched.append((relative, target_fd, _original))
-                _replace_file_contents(target_fd, staged_contents[relative])
-        except Exception as write_error:
+        model_paths = {
+            key: relative
+            for relative in managed_relatives
+            for key, (directory, suffix) in OUTPUT_SPECS.items()
+            if key in {"things_path", "yaml_path"}
+            and PurePosixPath(relative).parent == PurePosixPath(directory)
+            and relative.endswith(suffix)
+        }
+
+        def recover():
             recovery_errors = []
-            for relative, target_fd, original in touched:
+            for relative, target_fd, original in opened:
                 try:
                     _replace_file_contents(target_fd, original)
                 except Exception as recovery_error:
@@ -427,8 +470,20 @@ def restore_managed_files(backup_path, openhab_root, managed_relatives):
                 raise DeployPolicyError(
                     "Restore failed and one or more live files could not be recovered: "
                     + "; ".join(recovery_errors)
-                ) from write_error
-            raise
+                )
+
+        with paused_openhab_for_model_switch(
+            model_switch_required(
+                _current_model_contents(openhab_root, model_paths), staged_contents, model_paths
+            ),
+            recover,
+        ):
+            try:
+                for relative, target_fd, _original in opened:
+                    _replace_file_contents(target_fd, staged_contents[relative])
+            except Exception:
+                recover()
+                raise
     finally:
         for _relative, target_fd, _original in opened:
             os.close(target_fd)

@@ -60,6 +60,10 @@ def test_sudoers_policy_only_allows_named_service_actions():
     for service in ("openhab.service", "knxohui.service", "evcc.service"):
         for action in ("restart", "is-active"):
             assert f"systemctl {action} {service}" in policy
+    for action in ("start", "stop"):
+        assert f"systemctl {action} openhab.service" in policy
+        assert f"systemctl {action} knxohui.service" not in policy
+        assert f"systemctl {action} evcc.service" not in policy
     for action in ("refresh", "openhab", "evcc"):
         assert f"/usr/local/sbin/knxohui-service-update {action}" in policy
     assert "/usr/local/sbin/knxohui-service-update start-web-update" in policy

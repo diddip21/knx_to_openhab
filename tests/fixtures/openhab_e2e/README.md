@@ -110,6 +110,17 @@ removed objects, siblings in saved configuration and unchanged unmanaged files.
 OFFLINE is allowed only for the manifest's named bridge connection/device bridge
 states; configuration errors never count as successful loading.
 
+When actual managed model files change between DSL and YAML, deployment and
+rollback pause an already-running systemd openHAB service, write the selected
+format, then start it again. This is necessary because an emptied DSL Things
+file does not reliably unload the old provider's cached Things in openHAB 5.2.
+Same-format deployments remain live reloads. Stopped/absent services stay stopped;
+development hosts without systemctl retain file-only operation. Write/start
+failures restore the original bytes before recovery startup. The installer
+sudoers policy allows start/stop only for the fixed `openhab.service`, with no
+new directory write access. Existing installations need the updated policy via
+the installer/permission repair before a running-service format switch.
+
 Both `openhab.log` and `events.log` are checked from byte/inode baselines on every
 poll. Missing logs, lost rotated segments, truncation, parser errors, unexpected
 ERROR/FATAL and model warnings fail. Only the exact handshake timeout for

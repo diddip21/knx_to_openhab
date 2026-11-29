@@ -28,6 +28,7 @@ _ASSIGNMENT = re.compile(
 _ITEM_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _SITEMAP_NAME = re.compile(r"^[A-Za-z0-9_]+$")
 _PLAIN_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:-]*$")
+_HOMEKIT_BOOLEAN_OPTIONS = {"sendUpDownForExtents", "stop", "stopSameDirection"}
 _VISIBILITY = re.compile(
     r"visibility=\[\s*([A-Za-z_][A-Za-z0-9_]*)\s*(==|!=|<=|>=|<|>)\s*([^]]+)\s*\]"
 )
@@ -104,12 +105,17 @@ def parse_metadata(*fragments: str) -> dict[str, dict[str, Any]]:
                 config: dict[str, Any] = parse_assignments(config_fragment)
                 if namespace == "homekit":
                     for parameter in _ASSIGNMENT.finditer(config_fragment):
-                        # Preserve quoted values and every other metadata parameter.
+                        # Preserve quoted values and unrelated metadata parameters.
                         number = parameter.group("unquoted") or ""
                         if parameter.group("key") == "instance" and re.fullmatch(
                             r"[1-9][0-9]*", number
                         ):
                             config["instance"] = int(number)
+                        elif parameter.group("key") in _HOMEKIT_BOOLEAN_OPTIONS and number in {
+                            "true",
+                            "false",
+                        }:
+                            config[parameter.group("key")] = number == "true"
                 entry["config"] = config
             metadata[namespace] = entry
     return metadata

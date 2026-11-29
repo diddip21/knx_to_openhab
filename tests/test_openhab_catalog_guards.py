@@ -254,6 +254,19 @@ def test_rest_oracle_accepts_complete_model_and_unmanaged_items(runtime):
     assert compare(expected, items, things, links) == []
 
 
+@pytest.mark.parametrize("key", ["sendUpDownForExtents", "stop", "stopSameDirection"])
+@pytest.mark.parametrize("wanted,observed", [(True, 1), (False, 0)])
+def test_homekit_option_boolean_cannot_be_replaced_with_numeric_value(
+    runtime, key, wanted, observed
+):
+    expected, items, things, links = runtime
+    name = "equipment_i_EG_RM1_Jalousie01JalousieAufAb"
+    expected["model"]["items"][name]["metadata"]["homekit"]["config"][key] = wanted
+    item = next(item for item in items if item["name"] == name)
+    item["metadata"]["homekit"]["config"][key] = observed
+    assert any("not boolean" in error for error in compare(expected, items, things, links))
+
+
 @pytest.mark.parametrize(
     "mutation",
     [

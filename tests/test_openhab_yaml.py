@@ -336,14 +336,30 @@ def test_metadata_conversion_preserves_numeric_homekit_instance():
     }
 
 
-def test_only_unquoted_homekit_instance_changes_type():
+@pytest.mark.parametrize("key", ["sendUpDownForExtents", "stop", "stopSameDirection"])
+@pytest.mark.parametrize("literal,expected", [("true", True), ("false", False)])
+def test_homekit_boolean_options_match_real_dsl_value_types(key, literal, expected):
+    config = parse_metadata(f'homekit="WindowCovering" [{key}={literal}]')["homekit"]["config"]
+    assert config[key] is expected
+
+
+@pytest.mark.parametrize("key", ["sendUpDownForExtents", "stop", "stopSameDirection"])
+def test_quoted_homekit_booleans_and_other_namespaces_remain_strings(key):
+    parsed = parse_metadata(
+        f'homekit="WindowCovering" [{key}="true", unrelated=true], other="value" [{key}=true]'
+    )
+    assert parsed["homekit"]["config"] == {key: "true", "unrelated": "true"}
+    assert parsed["other"]["config"] == {key: "true"}
+
+
+def test_only_supported_unquoted_homekit_options_change_type():
     assert parse_metadata(
         'homekit="Thermostat" [instance=2, OFF="4", stop=true, Instance=3], '
         'other="value" [instance=2]'
     ) == {
         "homekit": {
             "value": "Thermostat",
-            "config": {"instance": 2, "OFF": "4", "stop": "true", "Instance": "3"},
+            "config": {"instance": 2, "OFF": "4", "stop": True, "Instance": "3"},
         },
         "other": {"value": "value", "config": {"instance": "2"}},
     }

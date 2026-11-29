@@ -72,6 +72,11 @@ valid in both the older and current openHAB semantic hierarchies. The runtime
 test exposed the former `OpenState, Opening` pair as two Properties in current
 openHAB. Explicit user mapping overrides remain unchanged and have a separate
 regression test.
+The structured YAML metadata keeps unquoted HomeKit `sendUpDownForExtents`,
+`stop` and `stopSameDirection` values as Booleans, matching the real DSL provider.
+Quoted values and unrelated parameters keep their existing string behavior.
+REST mutation tests reject numeric 0/1 in place of false/true, as well as a
+Boolean accidentally used for the numeric HomeKit instance.
 
 ## Rebuild and validate
 

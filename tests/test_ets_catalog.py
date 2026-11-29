@@ -317,7 +317,7 @@ def test_flags_tags_and_homekit_extents_contract(homekit, alexa, outputs):
     )
     if homekit:
         blinds = model["items"]["equipment_i_EG_RM1_Jalousie01JalousieAufAb"]["metadata"]["homekit"]
-        assert blinds["config"]["sendUpDownForExtents"] == "true"
+        assert blinds["config"]["sendUpDownForExtents"] is True
         assert "stop" not in blinds["config"] and "stopSameDirection" not in blinds["config"]
     persistence = (target / "persistence/influxdb.persist").read_text(encoding="utf-8")
     assert persistence.count("i_EG_RM1_Pumpe01Schalten") == 1

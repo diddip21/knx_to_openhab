@@ -73,6 +73,12 @@ def compare(expected, items, things, links, owned_items=(), owned_channels=()):
                 errors.append(f"Metadata {name}.{namespace} value differs: {observed!r}")
             elif observed.get("config", {}) != desired.get("config", {}):
                 errors.append(f"Metadata {name}.{namespace} config differs: {observed!r}")
+            for key, value in desired.get("config", {}).items():
+                actual_value = ((observed or {}).get("config") or {}).get(key)
+                if isinstance(value, bool) and type(actual_value) is not bool:
+                    errors.append(
+                        f"Metadata {name}.{namespace}.{key} is not boolean: {actual_value!r}"
+                    )
             if namespace == "homekit" and "instance" in desired.get("config", {}):
                 instance = (observed or {}).get("config", {}).get("instance")
                 # bool subclasses int in Python: True == 1 must never turn an

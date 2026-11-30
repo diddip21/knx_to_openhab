@@ -136,7 +136,6 @@ After installing dependencies, use `scripts/dev-run.ps1` on Windows or
 knx_to_openhab/
 ├── README.md                       # Main project readme
 ├── CONTRIBUTING.md                 # Contributing guidelines
-├── AGENTS.md                       # AI agent instructions
 ├── requirements.txt                # Python dependencies
 ├── config.json                     # Main KNX parser configuration
 ├── config.py                       # Config loader (executes on import!)

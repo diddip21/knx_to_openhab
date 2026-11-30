@@ -2,6 +2,10 @@
 # Git updates run as the service user and do not require sudo.
 # Package actions use a root-owned helper with fixed package names and arguments.
 Cmnd_Alias KNOHUI_SERVICE_COMMANDS = \
+    /bin/systemctl stop openhab.service, \
+    /usr/bin/systemctl stop openhab.service, \
+    /bin/systemctl start openhab.service, \
+    /usr/bin/systemctl start openhab.service, \
     /bin/systemctl restart openhab.service, \
     /usr/bin/systemctl restart openhab.service, \
     /bin/systemctl restart knxohui.service, \

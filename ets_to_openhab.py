@@ -318,7 +318,7 @@ def gen_building(include_yaml_model=False):
         description = room["Description"].split(";")
         room_variables = {
             "visibility": "",
-            "semantic": f'["Room", "{room_name}"]',
+            "semantic": f'["Room", "{room_name}"]' if room_name else '["Room"]',
             "icon": "",
             "synonyms": "",
             "name": room_name,
@@ -406,7 +406,7 @@ def gen_building(include_yaml_model=False):
                 "label": room_name,
             }
             if visibility := parse_visibility(room_variables["visibility"]):
-                yaml_room_widget["visibilityRules"] = visibility
+                yaml_room_widget["visibility"] = visibility
             yaml_floor_widget["widgets"].append(yaml_room_widget)
 
             addresses = room["Addresses"]
@@ -903,7 +903,14 @@ def gen_building(include_yaml_model=False):
                         if floor_grp:
                             root = f"{root},{floor_grp}"
 
-                        items += f'{item_type}   {item_name}   "{item_label}"   {item_icon}   ({root})   {semantic_info}    {{ channel="knx:device:bridge:generic:{item_name}" {metadata}{synonyms} }}\n'
+                        # Floor/room synonyms are a complete metadata block;
+                        # an Item already has its channel/metadata block open.
+                        item_synonyms = (
+                            ", " + synonyms.strip().removeprefix("{").removesuffix("}").strip()
+                            if synonyms
+                            else ""
+                        )
+                        items += f'{item_type}   {item_name}   "{item_label}"   {item_icon}   ({root})   {semantic_info}    {{ channel="knx:device:bridge:generic:{item_name}" {metadata}{item_synonyms} }}\n'
                         group += f"        {sitemap_type} item={item_name} label=\"{item_label}\" {item_variables['visibility']}\n"
                         yaml_item = parse_item_type(item_type)
                         yaml_item.update(
@@ -923,7 +930,7 @@ def gen_building(include_yaml_model=False):
                             "label": item_label,
                         }
                         if visibility := parse_visibility(item_variables["visibility"]):
-                            yaml_widget["visibilityRules"] = visibility
+                            yaml_widget["visibility"] = visibility
                         yaml_room_widget.setdefault("widgets", []).append(yaml_widget)
 
                         if "influx" in address["Description"]:

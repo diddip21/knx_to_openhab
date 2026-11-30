@@ -15,7 +15,7 @@ Group           Base                  "House"               <house>             
 //Group:Rollershutter            Base_BlindsWest     "Jalousie/Rollo West"                 <rollershutter>    (Base_Blinds)          ["Blinds"]         {stateDescription=""[pattern="%.1f %unit%"]}
 
 Group   map1   "=EG"  (Base) ["Location"] 
-Group   map1_1   ""    (map1)   ["Room", ""] 
+Group   map1_1   ""    (map1)   ["Room"] 
 Group   equipment_i_EG_RM1_DimmenDimmWert   "RM1 Dimmen"  <light>  (map1_1)   ["Lightbulb"] 
 Dimmer   i_EG_RM1_DimmenDimmWert   "RM1 Dimmen"   <light>   (equipment_i_EG_RM1_DimmenDimmWert)   ["Light"]    { channel="knx:device:bridge:generic:i_EG_RM1_DimmenDimmWert"  }
 Group   equipment_i_EG_RM1_JalousieJalousieAufAb   "RM1 Jalousie"  <rollershutter>  (map1_1)   ["Blinds"] 

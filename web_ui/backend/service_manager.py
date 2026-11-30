@@ -1,6 +1,107 @@
+import os
+import shutil
+import stat
 import subprocess
+from contextlib import contextmanager
+from pathlib import Path
+
+from knxoh_paths import get_paths
 
 ALLOWED_SERVICES = {"openhab.service", "knxohui.service", "evcc.service"}
+
+
+def is_registered_openhab_root(openhab_root):
+    """Only installer-registered targets may affect the host's openHAB service."""
+    if not openhab_root or os.name != "posix":
+        return False
+    marker = Path(get_paths().config_dir) / "managed_openhab_root"
+    try:
+        info, parent = marker.lstat(), marker.parent.lstat()
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or not stat.S_ISDIR(parent.st_mode)
+            or info.st_uid != 0
+            or parent.st_uid != 0
+            or info.st_mode & 0o022
+            or parent.st_mode & 0o022
+        ):
+            return False
+        values = marker.read_text(encoding="utf-8").splitlines()
+        return (
+            len(values) == 1
+            and os.path.isabs(values[0])
+            and os.path.realpath(values[0]) == os.path.realpath(openhab_root)
+        )
+    except (OSError, UnicodeError):
+        return False
+
+
+def _model_switch_service_action(action):
+    result = subprocess.run(
+        ["sudo", "-n", "systemctl", action, "openhab.service"],
+        capture_output=True,
+        text=True,
+        # The official openHAB package allows a 120-second shutdown.
+        # Do not abandon the systemd job while it is still quiescing the JVM.
+        timeout=150 if action == "stop" else 60,
+    )
+    if result.returncode:
+        raise RuntimeError(f"Cannot {action} openHAB for model format switch: {result.stderr}")
+
+
+@contextmanager
+def paused_openhab_for_model_switch(required, recover, *, openhab_root=None):
+    """Keep a running systemd openHAB stopped while its model provider changes.
+
+    Empty DSL files do not reliably unload cached Things. Restoring the old
+    bytes before starting on failure also prevents mixed providers on recovery.
+    A previously stopped/missing service is never started implicitly.
+    """
+    if (
+        not required
+        or not is_registered_openhab_root(openhab_root)
+        or shutil.which("systemctl") is None
+    ):
+        yield
+        return
+    status = get_service_status("openhab.service")
+    if status["status"] in {"inactive", "failed", "not-found"}:
+        yield
+        return
+    if not status.get("active"):
+        raise RuntimeError(f"Cannot determine safe openHAB service state: {status['status']}")
+    _model_switch_service_action("stop")
+
+    def recover_and_start(error):
+        try:
+            recover()
+        except BaseException as recovery_error:
+            error.add_note(f"Cannot recover original model files: {recovery_error}")
+            error.add_note("openHAB remains stopped because model recovery is incomplete.")
+            return
+        try:
+            _model_switch_service_action("start")
+        except BaseException as start_error:
+            error.add_note(f"Cannot restart original openHAB configuration: {start_error}")
+
+    try:
+        yield
+    except BaseException as error:
+        recover_and_start(error)
+        raise
+    else:
+        try:
+            _model_switch_service_action("start")
+        except BaseException as error:
+            # A failed/timed-out start may have partially launched the process.
+            # Quiesce it before restoring the old provider's configuration.
+            try:
+                _model_switch_service_action("stop")
+            except BaseException as stop_error:
+                error.add_note(f"Cannot stop failed openHAB start: {stop_error}")
+                raise error
+            recover_and_start(error)
+            raise
 
 
 def get_service_status(service_name: str):

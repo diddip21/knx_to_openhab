@@ -363,10 +363,13 @@ def test_missing_extents_key_defaults_to_true_on_group_in_legacy_and_yaml():
     assert len(re.findall(r'homekit\s*=\s*"WindowCovering"\s*\[', line)) == 1
 
     yaml_group = _yaml_window_covering_group(yaml_model)
-    assert yaml_group["metadata"]["homekit"]["config"] == {**options, "instance": 1}
+    assert yaml_group["metadata"]["homekit"]["config"] == {
+        "sendUpDownForExtents": True,
+        "instance": 1,
+    }
     assert parse_metadata(
         f'homekit="WindowCovering" [{", ".join(f"{k}={v}" for k, v in options.items())}]'
-    )["homekit"]["config"] == {**options, "instance": 1}
+    )["homekit"]["config"] == {"sendUpDownForExtents": True, "instance": 1}
 
 
 def test_explicit_false_removes_extents_but_keeps_instance():
@@ -406,11 +409,14 @@ def test_stop_options_are_independent_and_optional(stop, same_direction, expecte
     else:
         general[KEY_STOP_SAME_DIRECTION] = same_direction
 
-    items, _things, _yaml_model = _generate(_project(), general)
+    items, _things, yaml_model = _generate(_project(), general)
 
     options = _group_options(_window_covering_group_line(items))
     enabled = {key for key in options if key in {"stop", "stopSameDirection"}}
     assert enabled == expected
+    yaml_options = _yaml_window_covering_group(yaml_model)["metadata"]["homekit"]["config"]
+    assert {key for key in ("stop", "stopSameDirection") if key in yaml_options} == expected
+    assert all(yaml_options[key] is True for key in expected)
 
 
 def test_homekit_disabled_produces_no_homekit_metadata():

@@ -118,7 +118,7 @@ The Web UI exposes the model format under **Settings → General** and gateway c
 
 - **Legacy DSL** is the default and writes separate `.things`, `.items`, and `.sitemap` files.
 - **YAML** writes the complete native openHAB 5.2 `version: 1` model—including Things, Items, and Sitemaps—to `openhab/yaml/knx.yaml`. Known OpenHAB versions below 5.2 block YAML generation and deployment. If the installed version is unknown, the UI warns; live gateway actions remain disabled until version 5.2 or newer is confirmed.
-- Changing format is applied through the usual **Save & Reprocess → stage preview → Deploy** flow. The previous generator-owned model files are backed up and deactivated before the selected format is enabled. Deployment clears old model files in place so it does not need directory-delete permissions; rollback restores their previous contents.
+- Changing format is applied through the usual **Save & Reprocess → stage preview → Deploy** flow. The live configuration is backed up. If the managed model files change between DSL and YAML, an already-running systemd `openhab.service` is stopped while the files are written and started again afterwards. Expect a brief interruption of openHAB automations during a format switch. Deployment clears old model files in place so it does not need directory-delete permissions; rollback uses the same controlled service pause when changing formats.
 - Provision the YAML target file and its parent directory before deploying YAML. Deployment writes only to existing managed regular files and does not create a missing YAML target. Installer-managed targets are provisioned during setup; if you change `yaml_path`, provision that new target before deployment.
 
 Set `output_format` to `yaml` in the Web UI or `config.json` to generate a native openHAB 5.2 file:
@@ -133,6 +133,12 @@ Set `output_format` to `yaml` in the Web UI or `config.json` to generate a nativ
 The resulting document contains `version: 1` and the `things`, `items`, and `sitemaps` sections. The generator validates Item names, parent Groups, Bridge references, Item-channel links, and Sitemap Item references before replacing the target file.
 
 Migration is intentionally explicit: never load the generated legacy model files and `knx.yaml` at the same time, because they define the same entity IDs. A Web UI deployment backs up the live configuration and clears the generated model files from the other format. The empty files remain in place so deployment does not need directory-delete permissions; rollback restores their backed-up contents.
+
+Same-format deployments continue to use live reload. A previously stopped or absent service remains stopped. If a write or service start fails, deployment restores the original file bytes before attempting recovery startup; incomplete recovery leaves openHAB stopped and reports the error. Existing installations need the current restricted sudoers policy from setup or permission repair, which permits start/stop only for `openhab.service`. CLI exports do not manage services: stop openHAB yourself before changing formats and start it after the export. Emptying an active legacy Things file alone does not reliably unload its cached definitions in openHAB 5.2.
+
+Allow the format-switch request to finish: a slow JVM shutdown can take up to the systemd stop timeout (120 seconds in the official openHAB package). The application allows up to 150 seconds for stopping and 60 seconds for starting, with up to ten minutes for the complete request including failure recovery. Check the reported result before retrying a deployment.
+
+Automatic service control applies only when the output root matches the protected installer registration. Temporary/unregistered output directories use file-only deployment and never pause a host service. If an unregistered directory is actually loaded by openHAB, stop/start that service yourself when switching formats, as for a CLI export.
 
 `influxdb.persist` remains in the persistence directory. The existing stateful `fenster.rules` also remains textual; wrapping its body in a YAML Script action would reset its counters and change the 15-minute notification behavior.
 
@@ -187,7 +193,7 @@ The generator automatically determines the OpenHAB Item type based on the **Data
 | **DPST-1-1**               | Switch                 | On/Off                                        | Control                  |
 | **DPST-1-5**               | Switch                 | Alarm                                         | Alarm                    |
 | **DPST-1-11**              | Switch                 | Status                                        | Measurement, Status      |
-| **DPST-1-19**              | Contact                | Window/Door Contact                           | OpenState, Opening       |
+| **DPST-1-19**              | Contact                | Window/Door Contact                           | Status, Opening          |
 | **DPST-1-24**              | Switch                 | Window Day/Night                              | Control                  |
 | **DPST-1-100**             | Switch                 | Heating/Cooling Status                        | Measurement, Status      |
 | **DPST-5-1**               | Dimmer                 | Percentage (0-100%)                           | Measurement              |
@@ -210,6 +216,7 @@ The generator automatically determines the OpenHAB Item type based on the **Data
 **Notes:**
 
 - DPTs with "Number:X" use OpenHAB's Unit of Measurement (UoM) system
+- The default window-contact tags `Status, Opening` use one semantic Point and one Property and work with both older and current openHAB tag hierarchies. Explicit saved mappings remain unchanged. If an existing `datapoint_mappings.DPST-1-19.semantic_info` still contains `OpenState, Opening`, change it to `["Status", "Opening"]` when using current openHAB: `OpenState` is now itself a Property, so the old pair is invalid.
 - Some DPTs have specific Alexa/HomeKit integrations configured (e.g., Temperature, Humidity, Window Contact)
 - HVAC modes (DPST-5-010, DPST-20-102) include predefined state options (Komfort=1, Standby=2, Nacht=3, Frostschutz=4)
 

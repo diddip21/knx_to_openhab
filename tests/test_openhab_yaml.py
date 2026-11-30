@@ -163,6 +163,16 @@ def test_synthetic_yaml_matches_reviewable_golden_file():
     assert render_yaml(_synthetic_yaml_model()) == SYNTHETIC_YAML_GOLDEN.read_text(encoding="utf-8")
 
 
+def test_yaml_metadata_keys_preserve_off_on_boolean_like_names():
+    model = _synthetic_yaml_model()
+    options = {"OFF": "4", "ON": "1", "yes": "yes", "null": "null"}
+    model["items"]["ExampleDimmer"]["metadata"] = {
+        "homekit": {"value": "TargetHeatingCoolingMode", "config": options}
+    }
+    parsed = yaml.safe_load(render_yaml(model))
+    assert parsed["items"]["ExampleDimmer"]["metadata"]["homekit"]["config"] == options
+
+
 def test_yaml_export_is_mutually_exclusive_with_legacy_model_files(tmp_path):
     model = _mini_yaml_model()
     cfg = copy.deepcopy(config)
@@ -326,14 +336,30 @@ def test_metadata_conversion_preserves_numeric_homekit_instance():
     }
 
 
-def test_only_unquoted_homekit_instance_changes_type():
+@pytest.mark.parametrize("key", ["sendUpDownForExtents", "stop", "stopSameDirection"])
+@pytest.mark.parametrize("literal,expected", [("true", True), ("false", False)])
+def test_homekit_boolean_options_match_real_dsl_value_types(key, literal, expected):
+    config = parse_metadata(f'homekit="WindowCovering" [{key}={literal}]')["homekit"]["config"]
+    assert config[key] is expected
+
+
+@pytest.mark.parametrize("key", ["sendUpDownForExtents", "stop", "stopSameDirection"])
+def test_quoted_homekit_booleans_and_other_namespaces_remain_strings(key):
+    parsed = parse_metadata(
+        f'homekit="WindowCovering" [{key}="true", unrelated=true], other="value" [{key}=true]'
+    )
+    assert parsed["homekit"]["config"] == {key: "true", "unrelated": "true"}
+    assert parsed["other"]["config"] == {key: "true"}
+
+
+def test_only_supported_unquoted_homekit_options_change_type():
     assert parse_metadata(
         'homekit="Thermostat" [instance=2, OFF="4", stop=true, Instance=3], '
         'other="value" [instance=2]'
     ) == {
         "homekit": {
             "value": "Thermostat",
-            "config": {"instance": 2, "OFF": "4", "stop": "true", "Instance": "3"},
+            "config": {"instance": 2, "OFF": "4", "stop": True, "Instance": "3"},
         },
         "other": {"value": "value", "config": {"instance": "2"}},
     }
@@ -342,16 +368,24 @@ def test_only_unquoted_homekit_instance_changes_type():
     }
 
 
-def test_visibility_uses_openhab_52_rule_and_condition_dtos():
+def test_visibility_uses_native_openhab_52_yaml_rule_fields():
     assert parse_visibility("visibility=[extended_view==ON]") == [
-        {"conditions": [{"item": "extended_view", "condition": "==", "value": "ON"}]}
+        {"item": "extended_view", "operator": "==", "argument": "ON"}
     ]
 
 
-def test_visibility_preserves_non_default_condition_operator():
-    assert parse_visibility("visibility=[temperature>=18]") == [
-        {"conditions": [{"item": "temperature", "condition": ">=", "value": "18"}]}
+@pytest.mark.parametrize("operator", ["==", "!=", "<=", ">=", "<", ">"])
+def test_visibility_preserves_condition_operator_and_argument(operator):
+    assert parse_visibility(f"visibility=[temperature {operator} 18]") == [
+        {"item": "temperature", "operator": operator, "argument": "18"}
     ]
+
+
+@pytest.mark.parametrize(
+    "fragment", ["", "visibility=item==ON", "visibility=[item=ON]", "visibility=[bad item==ON]"]
+)
+def test_invalid_visibility_fragment_is_not_exported_as_a_broken_rule(fragment):
+    assert parse_visibility(fragment) is None
 
 
 def test_generated_debug_visibility_uses_openhab_52_sitemap_schema(tmp_path):
@@ -368,10 +402,10 @@ def test_generated_debug_visibility_uses_openhab_52_sitemap_schema(tmp_path):
         "widgets"
     ][0]
 
-    expected_rules = [{"conditions": [{"item": "extended_view", "condition": "==", "value": "ON"}]}]
-    assert room_widget["visibilityRules"] == expected_rules
-    assert "visibility" not in room_widget
-    assert serialized_widget["visibilityRules"] == expected_rules
+    expected_rules = [{"item": "extended_view", "operator": "==", "argument": "ON"}]
+    assert room_widget["visibility"] == expected_rules
+    assert "visibilityRules" not in room_widget
+    assert serialized_widget["visibility"] == expected_rules
 
 
 def test_model_validation_rejects_orphaned_groups():

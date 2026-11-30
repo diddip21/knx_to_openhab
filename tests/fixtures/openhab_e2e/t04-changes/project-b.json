@@ -1,0 +1,193 @@
+{
+  "info": {
+    "project_id": "P-0001",
+    "name": "Synthetic Catalog",
+    "last_modified": null,
+    "group_address_style": "ThreeLevel",
+    "guid": "00000000-0000-0000-0000-000000000001",
+    "created_by": "Synthetic test builder",
+    "schema_version": "20",
+    "tool_version": "1.0",
+    "language_code": "de-DE"
+  },
+  "communication_objects": {
+    "1.1.1/O-1_R-1": {"name": "Licht01", "number": 1, "text": "Licht01", "function_text": "Schalten", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Licht01", "dpts": [{"main": 1, "sub": 1}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/1"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-2_R-1": {"name": "Licht01", "number": 2, "text": "Licht01", "function_text": "Status", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Licht01", "dpts": [{"main": 1, "sub": 1}], "object_size": "1 Bit", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/2"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-3_R-1": {"name": "Jalousie01", "number": 3, "text": "Jalousie01", "function_text": "Jalousie Auf/Ab", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Jalousie01", "dpts": [{"main": 1, "sub": 8}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/3"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-4_R-1": {"name": "Jalousie01", "number": 4, "text": "Jalousie01", "function_text": "Stop", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Jalousie01", "dpts": [{"main": 1, "sub": 10}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/4"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-5_R-1": {"name": "Jalousie01", "number": 5, "text": "Jalousie01", "function_text": "absolute Position", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Jalousie01", "dpts": [{"main": 5, "sub": 1}], "object_size": "1 Byte", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/5"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-6_R-1": {"name": "Jalousie01", "number": 6, "text": "Jalousie01", "function_text": "Status aktuelle Position", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Jalousie01", "dpts": [{"main": 5, "sub": 1}], "object_size": "1 Byte", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/6"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-7_R-1": {"name": "Heizen01", "number": 7, "text": "Heizen01", "function_text": "Betriebsartvorwahl", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Heizen01", "dpts": [{"main": 20, "sub": 102}], "object_size": "1 Byte", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/7"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-8_R-1": {"name": "Heizen01", "number": 8, "text": "Heizen01", "function_text": "Status Betriebsmodus", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Heizen01", "dpts": [{"main": 20, "sub": 102}], "object_size": "1 Byte", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/8"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-9_R-1": {"name": "Temperatur01", "number": 9, "text": "Temperatur01", "function_text": "Ist Temperatur", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Temperatur01", "dpts": [{"main": 9, "sub": 1}], "object_size": "2 Bytes", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/9"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-10_R-1": {"name": "Solltemperatur01", "number": 10, "text": "Solltemperatur01", "function_text": "Soll Temperatur", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Solltemperatur01", "dpts": [{"main": 9, "sub": 7}], "object_size": "2 Bytes", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/10"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-11_R-1": {"name": "Feuchte01", "number": 11, "text": "Feuchte01", "function_text": "Messwert", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Feuchte01", "dpts": [{"main": 9, "sub": 7}], "object_size": "2 Bytes", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/11"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-12_R-1": {"name": "Licht02", "number": 12, "text": "Licht02", "function_text": "Schalten", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Licht02", "dpts": [{"main": 1, "sub": 1}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/12"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-13_R-1": {"name": "Licht02", "number": 13, "text": "Licht02", "function_text": "Status", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Licht02", "dpts": [{"main": 1, "sub": 1}], "object_size": "1 Bit", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/13"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-14_R-1": {"name": "Jalousie02", "number": 14, "text": "Jalousie02", "function_text": "Jalousie Auf/Ab", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Jalousie02", "dpts": [{"main": 1, "sub": 8}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/14"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-15_R-1": {"name": "Jalousie02", "number": 15, "text": "Jalousie02", "function_text": "Stop", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Jalousie02", "dpts": [{"main": 1, "sub": 10}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/15"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-16_R-1": {"name": "Jalousie02", "number": 16, "text": "Jalousie02", "function_text": "absolute Position", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Jalousie02", "dpts": [{"main": 5, "sub": 1}], "object_size": "1 Byte", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/16"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-17_R-1": {"name": "Jalousie02", "number": 17, "text": "Jalousie02", "function_text": "Status aktuelle Position", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Jalousie02", "dpts": [{"main": 5, "sub": 1}], "object_size": "1 Byte", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/17"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-18_R-1": {"name": "Heizen02", "number": 18, "text": "Heizen02", "function_text": "Betriebsartvorwahl", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Heizen02", "dpts": [{"main": 20, "sub": 102}], "object_size": "1 Byte", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/18"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-19_R-1": {"name": "Heizen02", "number": 19, "text": "Heizen02", "function_text": "Status Betriebsmodus", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Heizen02", "dpts": [{"main": 20, "sub": 102}], "object_size": "1 Byte", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/19"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-20_R-1": {"name": "Temperatur02", "number": 20, "text": "Temperatur02", "function_text": "Ist Temperatur", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Temperatur02", "dpts": [{"main": 9, "sub": 1}], "object_size": "2 Bytes", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/20"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-21_R-1": {"name": "Solltemperatur02", "number": 21, "text": "Solltemperatur02", "function_text": "Soll Temperatur", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Solltemperatur02", "dpts": [{"main": 9, "sub": 7}], "object_size": "2 Bytes", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/21"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-22_R-1": {"name": "Feuchte02", "number": 22, "text": "Feuchte02", "function_text": "Messwert", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Feuchte02", "dpts": [{"main": 9, "sub": 7}], "object_size": "2 Bytes", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/22"], "dpas": null, "text_parameter": null}
+  },
+  "topology": {
+    "1": {
+      "name": "Test area",
+      "description": null,
+      "lines": {
+        "1": {
+          "name": "Test line",
+          "description": null,
+          "devices": ["1.1.1"],
+          "medium_type": "Twisted Pair (TP)"
+        }
+      }
+    }
+  },
+  "devices": {
+    "1.1.1": {
+      "name": "Test device",
+      "hardware_name": "KNX IP Interface",
+      "order_number": "SYNTHETIC",
+      "description": "192.0.2.1",
+      "manufacturer_name": "Synthetic",
+      "individual_address": "1.1.1",
+      "application": "M-FFFF_A-0001-01-0000",
+      "project_uid": null,
+      "product_id": "M-FFFF_P-1",
+      "hardware_id": "M-FFFF_H-1",
+      "hardware_program_id": "M-FFFF_H-1_HP-1",
+      "space_id": "R-1",
+      "trade_id": null,
+      "communication_object_ids": ["1.1.1/O-1_R-1", "1.1.1/O-2_R-1", "1.1.1/O-3_R-1", "1.1.1/O-4_R-1", "1.1.1/O-5_R-1", "1.1.1/O-6_R-1", "1.1.1/O-7_R-1", "1.1.1/O-8_R-1", "1.1.1/O-9_R-1", "1.1.1/O-10_R-1", "1.1.1/O-11_R-1", "1.1.1/O-12_R-1", "1.1.1/O-13_R-1", "1.1.1/O-14_R-1", "1.1.1/O-15_R-1", "1.1.1/O-16_R-1", "1.1.1/O-17_R-1", "1.1.1/O-18_R-1", "1.1.1/O-19_R-1", "1.1.1/O-20_R-1", "1.1.1/O-21_R-1", "1.1.1/O-22_R-1"],
+      "channels": {},
+      "group_object_tree": [],
+      "serial_number": "",
+      "last_download": null,
+      "individual_address_loaded": false,
+      "application_program_loaded": false,
+      "communication_part_loaded": false,
+      "medium_config_loaded": false,
+      "parameters_loaded": false
+    }
+  },
+  "group_addresses": {
+    "1/0/1": {"name": "=EG +RM1 Licht01:(Schalten)", "identifier": "GA-1", "raw_address": 2049, "address": "1/0/1", "project_uid": null, "dpt": {"main": 1, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-1_R-1"], "description": "", "comment": ""},
+    "1/0/2": {"name": "=EG +RM1 Licht01:(Status)", "identifier": "GA-2", "raw_address": 2050, "address": "1/0/2", "project_uid": null, "dpt": {"main": 1, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-2_R-1"], "description": "", "comment": ""},
+    "1/0/3": {"name": "=EG +RM1 Jalousie01:(Jalousie Auf/Ab)", "identifier": "GA-3", "raw_address": 2051, "address": "1/0/3", "project_uid": null, "dpt": {"main": 1, "sub": 8}, "data_secure": false, "communication_object_ids": ["1.1.1/O-3_R-1"], "description": "", "comment": ""},
+    "1/0/4": {"name": "=EG +RM1 Jalousie01:(Stop)", "identifier": "GA-4", "raw_address": 2052, "address": "1/0/4", "project_uid": null, "dpt": {"main": 1, "sub": 10}, "data_secure": false, "communication_object_ids": ["1.1.1/O-4_R-1"], "description": "", "comment": ""},
+    "1/0/5": {"name": "=EG +RM1 Jalousie01:(absolute Position)", "identifier": "GA-5", "raw_address": 2053, "address": "1/0/5", "project_uid": null, "dpt": {"main": 5, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-5_R-1"], "description": "", "comment": ""},
+    "1/0/6": {"name": "=EG +RM1 Jalousie01:(Status aktuelle Position)", "identifier": "GA-6", "raw_address": 2054, "address": "1/0/6", "project_uid": null, "dpt": {"main": 5, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-6_R-1"], "description": "", "comment": ""},
+    "1/0/7": {"name": "=EG +RM1 Heizen01:(Betriebsartvorwahl)", "identifier": "GA-7", "raw_address": 2055, "address": "1/0/7", "project_uid": null, "dpt": {"main": 20, "sub": 102}, "data_secure": false, "communication_object_ids": ["1.1.1/O-7_R-1"], "description": "", "comment": ""},
+    "1/0/8": {"name": "=EG +RM1 Heizen01:(Status Betriebsmodus)", "identifier": "GA-8", "raw_address": 2056, "address": "1/0/8", "project_uid": null, "dpt": {"main": 20, "sub": 102}, "data_secure": false, "communication_object_ids": ["1.1.1/O-8_R-1"], "description": "", "comment": ""},
+    "1/0/9": {"name": "=EG +RM1 Temperatur01:(Ist Temperatur)", "identifier": "GA-9", "raw_address": 2057, "address": "1/0/9", "project_uid": null, "dpt": {"main": 9, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-9_R-1"], "description": "", "comment": ""},
+    "1/0/10": {"name": "=EG +RM1 FeuchteSoll01", "identifier": "GA-10", "raw_address": 2058, "address": "1/0/10", "project_uid": null, "dpt": {"main": 9, "sub": 7}, "data_secure": false, "communication_object_ids": ["1.1.1/O-10_R-1"], "description": "", "comment": ""},
+    "1/0/11": {"name": "=EG +RM1 Feuchte01:(Messwert)", "identifier": "GA-11", "raw_address": 2059, "address": "1/0/11", "project_uid": null, "dpt": {"main": 9, "sub": 7}, "data_secure": false, "communication_object_ids": ["1.1.1/O-11_R-1"], "description": "", "comment": ""},
+    "1/0/12": {"name": "=OG +RM2 Licht02:(Schalten)", "identifier": "GA-12", "raw_address": 2060, "address": "1/0/12", "project_uid": null, "dpt": {"main": 1, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-12_R-1"], "description": "", "comment": ""},
+    "1/0/13": {"name": "=OG +RM2 Licht02:(Status)", "identifier": "GA-13", "raw_address": 2061, "address": "1/0/13", "project_uid": null, "dpt": {"main": 1, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-13_R-1"], "description": "", "comment": ""},
+    "1/0/14": {"name": "=OG +RM2 Jalousie02:(Jalousie Auf/Ab)", "identifier": "GA-14", "raw_address": 2062, "address": "1/0/14", "project_uid": null, "dpt": {"main": 1, "sub": 8}, "data_secure": false, "communication_object_ids": ["1.1.1/O-14_R-1"], "description": "", "comment": ""},
+    "1/0/15": {"name": "=OG +RM2 Jalousie02:(Stop)", "identifier": "GA-15", "raw_address": 2063, "address": "1/0/15", "project_uid": null, "dpt": {"main": 1, "sub": 10}, "data_secure": false, "communication_object_ids": ["1.1.1/O-15_R-1"], "description": "", "comment": ""},
+    "1/0/16": {"name": "=OG +RM2 Jalousie02:(absolute Position)", "identifier": "GA-16", "raw_address": 2064, "address": "1/0/16", "project_uid": null, "dpt": {"main": 5, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-16_R-1"], "description": "", "comment": ""},
+    "1/0/17": {"name": "=OG +RM2 Jalousie02:(Status aktuelle Position)", "identifier": "GA-17", "raw_address": 2065, "address": "1/0/17", "project_uid": null, "dpt": {"main": 5, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-17_R-1"], "description": "", "comment": ""},
+    "1/0/18": {"name": "=OG +RM2 Heizen02:(Betriebsartvorwahl)", "identifier": "GA-18", "raw_address": 2066, "address": "1/0/18", "project_uid": null, "dpt": {"main": 20, "sub": 102}, "data_secure": false, "communication_object_ids": ["1.1.1/O-18_R-1"], "description": "", "comment": ""},
+    "1/0/19": {"name": "=OG +RM2 Heizen02:(Status Betriebsmodus)", "identifier": "GA-19", "raw_address": 2067, "address": "1/0/19", "project_uid": null, "dpt": {"main": 20, "sub": 102}, "data_secure": false, "communication_object_ids": ["1.1.1/O-19_R-1"], "description": "", "comment": ""},
+    "1/0/20": {"name": "=OG +RM2 Temperatur02:(Ist Temperatur)", "identifier": "GA-20", "raw_address": 2068, "address": "1/0/20", "project_uid": null, "dpt": {"main": 9, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-20_R-1"], "description": "", "comment": ""},
+    "1/0/21": {"name": "=OG +RM2 FeuchteSoll02", "identifier": "GA-21", "raw_address": 2069, "address": "1/0/21", "project_uid": null, "dpt": {"main": 9, "sub": 7}, "data_secure": false, "communication_object_ids": ["1.1.1/O-21_R-1"], "description": "", "comment": ""},
+    "1/0/22": {"name": "=OG +RM2 Feuchte02:(Messwert)", "identifier": "GA-22", "raw_address": 2070, "address": "1/0/22", "project_uid": null, "dpt": {"main": 9, "sub": 7}, "data_secure": false, "communication_object_ids": ["1.1.1/O-22_R-1"], "description": "", "comment": ""}
+  },
+  "group_ranges": {
+    "1": {
+      "name": "=EG",
+      "address_start": 2048,
+      "address_end": 4095,
+      "group_addresses": [],
+      "comment": "",
+      "group_ranges": {
+        "1/0": {
+          "name": "+RM1",
+          "address_start": 2048,
+          "address_end": 2303,
+          "group_addresses": ["1/0/1", "1/0/2", "1/0/3", "1/0/4", "1/0/5", "1/0/6", "1/0/7", "1/0/8", "1/0/9", "1/0/10", "1/0/11", "1/0/12", "1/0/13", "1/0/14", "1/0/15", "1/0/16", "1/0/17", "1/0/18", "1/0/19", "1/0/20", "1/0/21", "1/0/22"],
+          "comment": "",
+          "group_ranges": {}
+        }
+      }
+    }
+  },
+  "locations": {
+    "Testhaus": {
+      "type": "Building",
+      "identifier": "B-1",
+      "name": "Testhaus",
+      "usage_id": null,
+      "usage_text": "",
+      "number": "",
+      "description": "Entirely invented test building",
+      "project_uid": null,
+      "devices": [],
+      "spaces": {
+        "=EG": {
+          "type": "Floor",
+          "identifier": "F-0",
+          "name": "=EG",
+          "usage_id": null,
+          "usage_text": "",
+          "number": "",
+          "description": "EG",
+          "project_uid": null,
+          "devices": [],
+          "spaces": {
+            "+RM1": {
+              "type": "Room",
+              "identifier": "R-1",
+              "name": "+RM1",
+              "usage_id": null,
+              "usage_text": "",
+              "number": "",
+              "description": "Test room 1",
+              "project_uid": null,
+              "devices": ["1.1.1"],
+              "spaces": {},
+              "functions": []
+            }
+          },
+          "functions": []
+        },
+        "=OG": {
+          "type": "Floor",
+          "identifier": "F-1",
+          "name": "=OG",
+          "usage_id": null,
+          "usage_text": "",
+          "number": "",
+          "description": "OG",
+          "project_uid": null,
+          "devices": [],
+          "spaces": {
+            "+RM2": {
+              "type": "Room",
+              "identifier": "R-2",
+              "name": "+RM2",
+              "usage_id": null,
+              "usage_text": "",
+              "number": "",
+              "description": "Test room 2",
+              "project_uid": null,
+              "devices": [],
+              "spaces": {},
+              "functions": []
+            }
+          },
+          "functions": []
+        }
+      },
+      "functions": []
+    }
+  },
+  "trades": [],
+  "functions": {}
+}

@@ -1,6 +1,6 @@
 ## Summary
 
-In under 200 words, describe the user problem and why this change is useful. AI assistance is welcome; disclose agent-drafted text in the authoring environment section below.
+In under 200 words, describe the user problem and why this change is useful.
 
 ## Issue and scope
 

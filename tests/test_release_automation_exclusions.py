@@ -18,7 +18,6 @@ AUTOMATION_FILES = [
     ".github/workflows/ci.yml",
     ".github/dependabot.yml",
     ".opencode/agents/future-agent.md",
-    "AGENTS.md",
 ]
 APPLICATION_FILES = [
     "VERSION",

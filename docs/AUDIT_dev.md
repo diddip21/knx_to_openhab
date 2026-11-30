@@ -68,11 +68,11 @@ Die Web-Laufzeitkonfiguration ist getrennt: `web_ui/backend/config.json:2-19` un
 
 ## Abweichende oder unzureichende Doku-Aussagen (Ist → Soll)
 
-1. `AGENTS.md:20-25` schreibt `export_output()` `openhab_yaml.py` zu; sie liegt in `ets_to_openhab.py:1034`. Datenfluss korrigieren.
-2. `AGENTS.md:32-45` und `web_ui/README.md:20-21` nennen veraltete Zeilenzahlen; etwa `app.py` umfasst auf diesem Stand mehr als 1.500 statt 1.071 Zeilen. Flüchtige Zähler entfernen.
-3. `AGENTS.md:53` beschreibt nur `E203/W503`; `.flake8:3,7-17` ignoriert zusätzlich `E501` und mehrere Dateien-spezifische F-Codes. Exakt dokumentieren oder Ignore-Liste gezielt abbauen.
-4. `AGENTS.md:65`, `.github/copilot-instructions.md:49`, `docs/DEVELOPER_GUIDE.md:282-287`, `tests/README.md:54-57` behaupten, `pytest -q` schließe UI-Tests aus. `pytest.ini:5-17,22-35` setzt keinen Ausschluss; CI verwendet ausdrücklich `-m 'not ui' --ignore=tests/ui` (`.github/workflows/ci.yml:50`). Befehle und Aussage angleichen.
-5. `docs/DEVELOPER_GUIDE.md:300-304`, `AGENTS.md:76` und `CONTRIBUTING.md:94-96` verlangen für UI-Tests einen separat gestarteten Server oder `-o addopts=`. `tests/ui/conftest.py:63-65,135-195` startet einen eigenen Flask-Prozess auf Port 8085 (oder `UI_BASE_URL`); CI ruft UI-Tests ohne `-o addopts=` auf (`ci.yml:137`). Anleitung aktualisieren.
+1. Die Datenflussdokumentation muss `export_output()` und die YAML-Ausgabe den aktuellen Implementierungsorten zuordnen (`ets_to_openhab.py:1034`).
+2. `web_ui/README.md:20-21` nennt veraltete Zeilenzahlen; etwa `app.py` umfasst auf diesem Stand mehr als 1.500 statt 1.071 Zeilen. Flüchtige Zähler entfernen.
+3. `.flake8:3,7-17` ignoriert zusätzlich zu `E203/W503` auch `E501` und mehrere dateispezifische F-Codes. Exakt dokumentieren oder Ignore-Liste gezielt abbauen.
+4. `docs/DEVELOPER_GUIDE.md:282-287` und `tests/README.md:54-57` behaupten, `pytest -q` schließe UI-Tests aus. `pytest.ini:5-17,22-35` setzt keinen Ausschluss; CI verwendet ausdrücklich `-m 'not ui' --ignore=tests/ui` (`.github/workflows/ci.yml:50`). Befehle und Aussage angleichen.
+5. `docs/DEVELOPER_GUIDE.md:300-304` und `CONTRIBUTING.md:94-96` verlangen für UI-Tests einen separat gestarteten Server oder `-o addopts=`. `tests/ui/conftest.py:63-65,135-195` startet einen eigenen Flask-Prozess auf Port 8085 (oder `UI_BASE_URL`); CI ruft UI-Tests ohne `-o addopts=` auf (`ci.yml:137`). Anleitung aktualisieren.
 6. `docs/USER_GUIDE.md:96-98` nennt `false` als allgemeinen Auto-Place-Default. CLI-Generator verwendet `true` (`config.json:480`), Web-UI `false` (`web_ui/backend/storage.py:31`). Beide Fälle angeben.
 7. `docs/USER_GUIDE.md:35-37` nennt `.json` bei `--file_path` ohne unmittelbare Einschränkung; `knxproject_to_openhab.py:761-775` erkennt JSON automatisch nur nach dem Dateidialog, bei explizitem Pfad ist `--readDump` erforderlich. Beispiel ergänzen.
 8. `README.md:95-103` listet YAML, Legacy und Persistence, aber keine `fenster.rules`; `ets_to_openhab.py:1095-1124` erzeugt sie. Dateiliste und Bedingtheit der Reports präzisieren (`README.md:109-111`; `ets_to_openhab.py:942-945`; `jobs.py:1044`).
@@ -94,7 +94,7 @@ Die Prüfung aller Markdown-Links auf relative Zielpfade fand 24 Ziele und genau
 3. Widersprüchlicher Auto-Place-Default (`config.json:480`, `storage.py:31`, `docs/USER_GUIDE.md:97`).
 4. Falsche pytest-Standardanleitung (`pytest.ini:5-35`, `docs/DEVELOPER_GUIDE.md:282-287`).
 5. Falsche JSON-CLI-Anleitung (`docs/USER_GUIDE.md:35-37`, `knxproject_to_openhab.py:761-775`).
-6. Falsche Architekturzuordnung von YAML/Export (`AGENTS.md:20-25`, `ets_to_openhab.py:1034-1065`).
+6. Falsche Architekturzuordnung von YAML/Export (`ets_to_openhab.py:1034-1065`).
 7. Testcontainer weicht von CI und pytest-Plugins ab (`Dockerfile.test:4,24-35`, `pytest.ini:25-35`).
 8. Defekter Entwickler-Link (`installer/README.md:223`).
 9. Historische Implementierungspläne gelangten in Quell-Releases (`scripts/build_release.py:77-92`); die freigegebenen zwölf Plan-/Spec-Dateien wurden in dieser Bereinigung entfernt.
@@ -149,11 +149,9 @@ Die Spalte „Referenziert von“ nennt einen belegten internen Pfad oder den Di
 | --- | --- | --- | --- | --- | --- |
 | `.flake8` | Lintregeln | .github/workflows/ci.yml:88 | AKTUALISIEREN | .github/workflows/ci.yml:88 | mittel |
 | `.github/PULL_REQUEST_TEMPLATE.md` | PR-Vorlage | GitHub-Konvention für PR-Vorlagen | BEHALTEN | .github/PULL_REQUEST_TEMPLATE.md:1 | niedrig |
-| `.github/copilot-instructions.md` | Agenten-Doku | GitHub-Konvention für Copilot | AKTUALISIEREN | .github/copilot-instructions.md:1 | niedrig |
 | `.github/workflows/ci.yml` | CI-Pipeline | GitHub Actions bei Push/PR | BEHALTEN | .github/workflows/ci.yml:1-11 | mittel |
 | `.github/workflows/release.yml` | Release-Pipeline | GitHub Actions bei Tag-Push | BEHALTEN | .github/workflows/release.yml:1-11 | mittel |
 | `.gitignore` | Ignore-Regeln | tests/test_repository_hygiene.py:10 | AKTUALISIEREN | tests/test_repository_hygiene.py:10 | niedrig |
-| `AGENTS.md` | Agentenhinweise | Agenten-Konvention | AKTUALISIEREN | AGENTS.md:1 | niedrig |
 | `CHANGELOG.md` | Release-Notizen | docs/RELEASING.md:16 | AKTUALISIEREN | docs/RELEASING.md:16 | niedrig |
 | `CONTRIBUTING.md` | Beitragsleitfaden | README.md:29 | AKTUALISIEREN | README.md:29 | niedrig |
 | `Dockerfile.test` | ARM-Testcontainer | tests/README.md:165 | AKTUALISIEREN | tests/README.md:165 | mittel |
@@ -248,7 +246,7 @@ Die Spalte „Referenziert von“ nennt einen belegten internen Pfad oder den Di
 | `scripts/dev-setup.ps1` | Entwickler-/Release-Helfer | docs/DEVELOPER_GUIDE.md:29 | BEHALTEN | docs/DEVELOPER_GUIDE.md:29 | niedrig |
 | `scripts/dev-setup.sh` | Entwickler-/Release-Helfer | docs/DEVELOPER_GUIDE.md:43 | BEHALTEN | docs/DEVELOPER_GUIDE.md:43 | niedrig |
 | `scripts/generate_golden_files.py` | Entwickler-/Release-Helfer | docs/DEVELOPER_GUIDE.md:319 | BEHALTEN | docs/DEVELOPER_GUIDE.md:319 | niedrig |
-| `scripts/regenerate_golden.py` | Entwickler-/Release-Helfer | .github/copilot-instructions.md:54 | BEHALTEN | .github/copilot-instructions.md:54 | niedrig |
+| `scripts/regenerate_golden.py` | Entwickler-/Release-Helfer | docs/DEVELOPER_GUIDE.md:319 | BEHALTEN | docs/DEVELOPER_GUIDE.md:319 | niedrig |
 | `scripts/verify-setup.ps1` | Entwickler-/Release-Helfer | docs/DEVELOPER_GUIDE.md:150 | BEHALTEN | Prüft vorhandene Setup-Dateien; Referenz auf `DEVELOPER_GUIDE.md` korrigiert | niedrig |
 | `scripts/verify-setup.sh` | Entwickler-/Release-Helfer | scripts/dev-setup.sh:93 | BEHALTEN | Prüft vorhandene Setup-Dateien; Referenz auf `DEVELOPER_GUIDE.md` korrigiert | niedrig |
 | `sitemap.template` | Legacy-Sitemap-Wrapper | ets_to_openhab.py:1005-1007 | BEHALTEN | ets_to_openhab.py:1005-1007 | hoch |

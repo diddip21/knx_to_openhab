@@ -35,7 +35,6 @@ EXCLUDED_TOP_LEVEL = {
     "venv",
 }
 EXCLUDED_NAMES = {
-    "AGENTS.md",
     ".coverage",
     ".env",
     "Dockerfile.test",

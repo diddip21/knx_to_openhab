@@ -53,6 +53,6 @@ future project-specific persistence output.
 
 The old `docs/superpowers/` execution plans and design notes were internal
 implementation records, not product or deployment documentation. They have
-been removed from the maintained branch. The release builder also excludes
-repository-only agent instructions and this cleanup inventory; it continues to
-include the user, production, developer, and release guides.
+been removed from the maintained branch. The release builder excludes this cleanup inventory and other repository-only
+development metadata; it continues to include the user, production, developer,
+and release guides.

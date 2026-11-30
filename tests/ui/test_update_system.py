@@ -3,6 +3,7 @@
 import json
 import os
 import re
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -14,6 +15,8 @@ def _setup_version_routes(
     log_state=None,
     update_response=None,
     update_status=200,
+    current_release_tag="v1.2.3",
+    latest_release_tag="v1.4.0",
 ):
     calls = {"update": 0, "log": 0}
     current_version = {
@@ -32,6 +35,10 @@ def _setup_version_routes(
         "commit_author": "developer",
         "commit_date": "2026-07-20",
     }
+    if current_release_tag is not None:
+        current_version["release_tag"] = current_release_tag
+    if latest_release_tag is not None:
+        latest_version["release_tag"] = latest_release_tag
 
     def _fulfill(route, data, status=200):
         route.fulfill(status=status, content_type="application/json", body=json.dumps(data))
@@ -43,19 +50,21 @@ def _setup_version_routes(
         if url.endswith("/api/version"):
             return _fulfill(route, current_version)
         if url.endswith("/api/version/check"):
-            return _fulfill(
-                route,
-                {
-                    "update_available": update_available,
-                    "current_commit": current_version["commit_short"],
-                    "current_message": current_version["current_message"],
-                    "current_date": current_version["current_date"],
-                    "latest_commit": latest_version["commit_short"],
-                    "latest_message": latest_version["commit_message"],
-                    "latest_author": latest_version["commit_author"],
-                    "latest_date": latest_version["commit_date"],
-                },
-            )
+            version_check = {
+                "update_available": update_available,
+                "current_commit": current_version["commit_short"],
+                "current_message": current_version["current_message"],
+                "current_date": current_version["current_date"],
+                "latest_commit": latest_version["commit_short"],
+                "latest_message": latest_version["commit_message"],
+                "latest_author": latest_version["commit_author"],
+                "latest_date": latest_version["commit_date"],
+            }
+            if current_release_tag is not None:
+                version_check["current_release_tag"] = current_release_tag
+            if latest_release_tag is not None:
+                version_check["latest_release_tag"] = latest_release_tag
+            return _fulfill(route, version_check)
         if url.endswith("/api/version/update") and method == "POST":
             calls["update"] += 1
             if callable(update_response):
@@ -99,13 +108,44 @@ def _setup_version_routes(
 
 @pytest.mark.ui
 class TestUpdateSystem:
-    def test_version_badge_shows_version(self, page: Page, base_url, flask_server):
+    def test_version_badge_shows_release_tag(self, page: Page, base_url, flask_server):
         _setup_version_routes(page)
         page.goto(base_url)
 
         badge = page.locator("#versionBadge")
         expect(badge).to_be_visible()
-        expect(badge).to_contain_text("abc1234")
+        expect(badge).to_contain_text("v1.2.3")
+        expect(badge).not_to_contain_text("abc1234")
+
+    def test_version_badge_falls_back_to_development_commit(
+        self, page: Page, base_url, flask_server
+    ):
+        _setup_version_routes(page, current_release_tag=None, latest_release_tag=None)
+        page.goto(base_url)
+
+        badge = page.locator("#versionBadge")
+        expect(badge).to_be_visible()
+        expect(badge).to_contain_text("Dev \u00b7 abc1234")
+
+    def test_update_dialog_handles_legacy_responses_without_release_tags(
+        self, page: Page, base_url, flask_server
+    ):
+        _setup_version_routes(
+            page,
+            update_available=True,
+            current_release_tag=None,
+            latest_release_tag=None,
+        )
+        page.goto(base_url)
+        page.locator("#versionBadge").click()
+        expect(page.locator("#updateDialog[open]")).to_be_visible(timeout=10000)
+
+        expect(page.locator("#dialogCurrentRelease")).to_contain_text("abc1234")
+        expect(page.locator("#dialogLatestRelease")).to_have_text(
+            re.compile("unknown|unbekannt", re.IGNORECASE)
+        )
+        expect(page.locator("#dialogCurrentCommit")).to_have_text("abc1234")
+        expect(page.locator("#dialogLatestCommit")).to_have_text("def5678")
 
     def test_check_updates_no_update(self, page: Page, base_url, flask_server):
         _setup_version_routes(page, update_available=False)
@@ -130,8 +170,37 @@ class TestUpdateSystem:
         page.locator("#versionBadge").click()
         expect(page.locator("#updateDialog[open]")).to_be_visible(timeout=10000)
 
+        expect(page.locator("#dialogCurrentRelease")).to_have_text("v1.2.3")
+        expect(page.locator("#dialogLatestRelease")).to_have_text("v1.4.0")
+        expect(page.locator("#dialogCurrentCommit")).to_contain_text("abc1234")
         expect(page.locator("#dialogLatestCommit")).to_contain_text("def5678")
         expect(page.locator("#dialogLatestMessage")).to_contain_text("Latest improvement")
+
+    def test_release_version_screenshots(self, page: Page, base_url, flask_server):
+        _setup_version_routes(page, update_available=True)
+        page.goto(base_url)
+
+        badge = page.locator("#versionBadge")
+        expect(badge).to_contain_text("v1.2.3")
+        expect(badge).not_to_contain_text("abc1234")
+        capture_screenshots = os.environ.get("CAPTURE_RELEASE_VERSION_SCREENSHOTS") == "1"
+        if capture_screenshots:
+            screenshot_dir = Path("docs/screenshots")
+            screenshot_dir.mkdir(parents=True, exist_ok=True)
+            page.locator(".header-container").screenshot(
+                path=screenshot_dir / "release-version-badge.png"
+            )
+
+        badge.click()
+        expect(page.locator("#updateDialog[open]")).to_be_visible(timeout=10000)
+        expect(page.locator("#dialogCurrentRelease")).to_have_text("v1.2.3")
+        expect(page.locator("#dialogLatestRelease")).to_have_text("v1.4.0")
+        expect(page.locator("#dialogCurrentCommit")).to_have_text("abc1234")
+        expect(page.locator("#dialogLatestCommit")).to_have_text("def5678")
+        if capture_screenshots:
+            page.locator("#updateDialog").screenshot(
+                path=screenshot_dir / "release-version-dialog.png"
+            )
 
     def test_update_dialog_language_switch_preserves_version_details(
         self, page: Page, base_url, flask_server
@@ -144,6 +213,8 @@ class TestUpdateSystem:
         expect(page.locator("#updateDialog h2 span")).to_have_text("Systemupdate verfügbar")
         page.get_by_role("combobox", name="Sprache / Language").select_option("en")
         expect(page.locator("#updateDialog h2 span")).to_have_text("System Update Available")
+        expect(page.locator("#dialogCurrentRelease")).to_have_text("v1.2.3")
+        expect(page.locator("#dialogLatestRelease")).to_have_text("v1.4.0")
         expect(page.locator("#dialogCurrentCommit")).to_have_text("abc1234")
         expect(page.locator("#dialogLatestCommit")).to_have_text("def5678")
         expect(page.locator("#dialogLatestMessage")).to_have_text("Latest improvement")
@@ -395,7 +466,8 @@ class TestUpdateSystem:
         page.locator("#updateLogModal .close-btn").click()
         expect(page.locator("#updateLogModal[open]")).to_have_count(0)
 
-        page.locator("#versionBadge").click()
+        # The pulsing update indicator never becomes stable for Playwright's click check.
+        page.locator("#versionBadge").click(force=True)
         expect(page.locator("#updateDialog[open]")).to_be_visible(timeout=10000)
         page.locator("#dialogUpdateBtn").click()
         expect(page.locator("#updateLogContent")).to_contain_text(

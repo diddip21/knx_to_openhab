@@ -8,6 +8,17 @@ from ipaddress import ip_address
 from pathlib import Path
 from typing import Any
 
+if __name__ == "__main__":
+    version_parser = argparse.ArgumentParser(add_help=False)
+    version_parser.add_argument("--version", action="store_true")
+    version_args, _ = version_parser.parse_known_args()
+    if version_args.version:
+        from knxoh_version import get_version_display
+
+        print(get_version_display(Path(__file__).resolve().parent))
+        raise SystemExit(0)
+
+
 from xknxproject.models.knxproject import KNXProject
 from xknxproject.xknxproj import XKNXProj
 
@@ -778,7 +789,16 @@ def main():
     parser.add_argument("--file_path", type=Path, help="Path to the input KNX project.")
     parser.add_argument("--knxPW", type=str, help="Password for KNX project file if protected")
     parser.add_argument("--readDump", action="store_true", help="Read KNX project from JSON dump")
+    parser.add_argument(
+        "--version", action="store_true", help="Show the application release version and exit"
+    )
     args = parser.parse_args()
+
+    if args.version:
+        from knxoh_version import get_version_display
+
+        print(get_version_display(Path(__file__).resolve().parent))
+        return
 
     if not args.file_path:
         try:

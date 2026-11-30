@@ -17,7 +17,7 @@
       <h1><img src="/static/favicon.png" class="header-icon" alt="Logo" data-i18n-alt="header.logoAlt">LogiKNX2HAB</h1>
       <div class="version-badge" id="versionBadge" onclick="checkForUpdates()" title="Click to check for updates" data-i18n-title="header.checkUpdates">
         <span class="version-label" data-i18n="header.version">Version:</span>
-        <span id="headerCommit" data-i18n="header.loading">Loading...</span>
+        <span id="headerVersion" data-i18n="header.loading">Loading...</span>
         <span class="update-indicator" id="updateIndicator" style="display:none;">🔄</span>
       </div>
       <div class="language-selector">
@@ -361,6 +361,7 @@
       <div class="update-info-section">
           <h3 data-i18n="updates.currentVersion">Current Version</h3>
         <div class="version-details">
+          <div><strong data-i18n="updates.release">Release:</strong> <span id="dialogCurrentRelease"></span></div>
           <div><strong data-i18n="updates.commit">Commit:</strong> <span id="dialogCurrentCommit"></span></div>
           <div><strong data-i18n="updates.message">Message:</strong> <span id="dialogCurrentMessage"></span></div>
           <div><strong data-i18n="updates.date">Date:</strong> <span id="dialogCurrentDate"></span></div>
@@ -370,6 +371,7 @@
       <div class="update-info-section highlight">
           <h3 data-i18n="updates.newVersion">New Version</h3>
         <div class="version-details">
+          <div><strong data-i18n="updates.stableRelease">Stable release:</strong> <span id="dialogLatestRelease"></span></div>
           <div><strong data-i18n="updates.commit">Commit:</strong> <span id="dialogLatestCommit"></span></div>
           <div><strong data-i18n="updates.message">Message:</strong> <span id="dialogLatestMessage"></span></div>
           <div><strong data-i18n="updates.author">Author:</strong> <span id="dialogLatestAuthor"></span></div>

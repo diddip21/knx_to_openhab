@@ -44,6 +44,8 @@ EXCLUDED_NAMES = {
     "secrets.env",
     "openhab_api_token",
 }
+
+
 class ReleaseArtifactError(ValueError):
     """Raised when release metadata or source files cannot be packaged safely."""
 

@@ -947,7 +947,6 @@ class JobManager:
                     sys.stdout = captured_output
                 else:
                     # try to parse knxproj archive using XKNXProj
-                    from xknxproject.xknxproj import XKNXProj
 
                     sys.stdout = old_stdout
                     self._log_to_queue(
@@ -960,8 +959,7 @@ class JobManager:
                         },
                     )
                     sys.stdout = captured_output
-                    knxproj = XKNXProj(path=job["input"], password=pwd, language="de-DE")
-                    project = knxproj.parse()
+                    project = knxmod.parse_knx_project(job["input"], pwd)
                     sys.stdout = old_stdout
                     self._log_to_queue(
                         job_id,

@@ -20,6 +20,7 @@ from tests.smoke.catalog import (
     source_path,
 )
 from tests.smoke.web_deploy_e2e import WebClient, assert_backup, assert_staged, verify_files
+from tests.test_ets_metadata_contract import PUMP, archive_with_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(
@@ -164,6 +165,80 @@ def test_http_protected_archive_accepts_correct_password(catalog_server):
     )
     case = next(case for case in load_catalog()["valid"] if case["id"] == "t01-parser")
     assert_staged(job, expectation(case), "legacy")
+    assert file_snapshot(root) == before
+
+
+@pytest.mark.parametrize("output_format", ["legacy", "yaml"])
+def test_metadata_jobs_and_preview_do_not_leak_state(catalog_server, tmp_path, output_format):
+    client, root = catalog_server
+    sources = [
+        archive_with_metadata(
+            tmp_path / "a.knxproj", "homekit=true;alexa=false", building_name="Haus A"
+        ),
+        archive_with_metadata(
+            tmp_path / "b.knxproj", "homekit=true;alexa=true", building_name="Haus B", influx=False
+        ),
+    ]
+    initial = client.json("/api/config")
+    first_bytes = None
+    try:
+        for index in (0, 0, 1, 0):
+            cfg = client.json("/api/config")
+            general = dict(cfg["general"])
+            general["homekit_enabled"] = False if index else None
+            client.json(
+                "/api/config", "POST", {**cfg, "general": general, "output_format": output_format}
+            )
+            saved = client.json("/api/config")
+            assert saved["defines"] == cfg["defines"]
+            assert saved["datapoint_mappings"] == cfg["datapoint_mappings"]
+            for key, value in cfg["general"].items():
+                if key != "homekit_enabled":
+                    assert saved["general"][key] == value
+            preview = client.request("/api/project/preview", "POST", upload=sources[index])
+            assert preview.ok, preview.text
+            metadata = preview.json()["metadata"]
+            assert metadata["project_name"] == ("Haus B" if index else "Haus A")
+            assert metadata["homekit_enabled"] is (not bool(index))
+            assert metadata["alexa_enabled"] is bool(index)
+            before = file_snapshot(root)
+            job = client.upload(sources[index])
+            staged = {
+                Path(real).relative_to(root).as_posix(): Path(src).read_bytes()
+                for src, real in job["stage_mapping"].items()
+            }
+            output = staged[
+                "items/knx.items" if output_format == "legacy" else "yaml/knx.yaml"
+            ].decode("utf-8")
+            assert ("homekit" in output) is (not bool(index))
+            assert ("alexa" in output) is bool(index)
+            assert ("Haus B" if index else "Haus A") in output
+            assert staged["persistence/influxdb.persist"].decode("utf-8").count(PUMP) == int(
+                not index
+            )
+            assert file_snapshot(root) == before
+            if not index:
+                if first_bytes is None:
+                    first_bytes = staged
+                assert staged == first_bytes
+    finally:
+        client.json("/api/config", "POST", initial)
+
+
+@pytest.mark.parametrize(
+    "comment,scene,error",
+    [
+        ("homekit=true;homekit=false", None, "Conflicting project flag homekit"),
+        ("homekit=false", "65='TooHigh'", "Invalid scene mapping"),
+    ],
+)
+def test_invalid_metadata_job_cannot_deploy(catalog_server, tmp_path, comment, scene, error):
+    client, root = catalog_server
+    source = archive_with_metadata(tmp_path / "invalid.knxproj", comment, scene_description=scene)
+    before = file_snapshot(root)
+    job = client.upload(source, expected_status="failed")
+    assert error in str(job)
+    assert client.request(f"/api/job/{job['id']}/deploy", "POST", {}).status_code == 400
     assert file_snapshot(root) == before
 
 

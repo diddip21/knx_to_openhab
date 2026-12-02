@@ -1384,21 +1384,17 @@ if FLASK_AVAILABLE:
             if not result.valid:
                 return jsonify({"error": result.error_message}), 400
 
+            import importlib
+
+            knxmod = importlib.import_module("knxproject_to_openhab")
+
             # Load project (json dump or parse knxproj)
             if temp_path.lower().endswith(".json"):
                 with open(temp_path, "r", encoding="utf8") as file:
                     project = json.load(file)
             else:
                 # Parse knxproj archive using XKNXProj
-                from xknxproject.xknxproj import XKNXProj
-
-                knxproj = XKNXProj(path=temp_path, password=password, language="de-DE")
-                project = knxproj.parse()
-
-            # Extract project metadata
-            import importlib
-
-            knxmod = importlib.import_module("knxproject_to_openhab")
+                project = knxmod.parse_knx_project(temp_path, password)
 
             # Get building structure
             building = knxmod.create_building(project)

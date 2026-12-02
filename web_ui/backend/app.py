@@ -1498,7 +1498,7 @@ if FLASK_AVAILABLE:
             friendly_msg = _password_error_message(e)
             if friendly_msg:
                 return jsonify({"error": friendly_msg}), 400
-            return jsonify({"error": str(e)}), 500
+            return jsonify({"error": str(e)}), 400 if isinstance(e, ValueError) else 500
         finally:
             # Clean up temp file safely
             try:

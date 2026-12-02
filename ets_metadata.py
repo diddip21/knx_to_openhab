@@ -66,7 +66,7 @@ def description_values(parts):
             result[key] = True
         elif key in VALUE_TAGS:
             _validate_text(value, f"tag {key}")
-            if key == "icon" and not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+            if key == "icon" and not re.fullmatch(r"[A-Za-z0-9_.:-]+", value):
                 raise ValueError("Invalid tag icon: use an icon name")
             if key in {"semantic", "synonyms"}:
                 entries = [entry.strip() for entry in value.split(",")]

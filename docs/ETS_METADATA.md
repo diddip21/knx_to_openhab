@@ -16,6 +16,8 @@ und kein Versprechen für sämtliche Hersteller oder ETS-Versionen.
 - [ETS-Eigenschaften](https://support.knx.org/hc/en-us/articles/360007506440-Properties-Container):
   Objekt auswählen/doppelklicken; **Einstellungen** enthält Name/Beschreibung,
   **Kommentar** enthält längere Notizen. Übersetzungen/Positionen können abweichen.
+- [openHAB-Icons](https://www.openhab.org/docs/configuration/items#icons):
+  Klassische Namen sowie Quellen wie `material:favorite` und `if:mdi:lightbulb`.
 - [Projekt-Export](https://support.knx.org/hc/en-us/articles/360020990259-Project-export):
   Projektkachel oder lokale Projektliste → Export als `.knxproj`.
 
@@ -64,7 +66,7 @@ Auch bei gesetztem HomeKit-Override wird ein fehlerhafter Kommentar diagnostizie
 | Tag | Unterstützte Ebene | Wirkung / Default |
 | --- | --- | --- |
 | `name=…` | Etage, Raum, GA-Haupt-Item | Anzeige in Item und Sitemap; ID bleibt erhalten. Ohne Tag bisheriger Name. |
-| `icon=…` | Etage, Raum, GA-Haupt-Item | Iconname aus Buchstaben, Ziffern, `_` oder `-`; sonst bisheriges Icon. |
+| `icon=…` | Etage, Raum, GA-Haupt-Item | Iconname aus Buchstaben, Ziffern, `_`, `-`, `.`, `:`; sonst bisheriges Icon. |
 | `semantic=Control,Water` | Etage, Raum, GA-Haupt-Item | Ersetzt semantische Tags; kanonische Schreibweise selbst angeben. |
 | `synonyms=Wasser,Pumpe` | Etage, Raum, GA-Haupt-Item | Metadatum `synonyms="Wasser, Pumpe"`; ohne Tag keine Synonyme. |
 | `debug` | Raum, GA-Haupt-Item | Sitemap sichtbar bei `extended_view==ON`. An einer Etage ohne Sichtbarkeitseffekt. |

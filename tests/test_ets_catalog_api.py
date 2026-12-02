@@ -235,6 +235,10 @@ def test_metadata_jobs_and_preview_do_not_leak_state(catalog_server, tmp_path, o
 def test_invalid_metadata_job_cannot_deploy(catalog_server, tmp_path, comment, scene, error):
     client, root = catalog_server
     source = archive_with_metadata(tmp_path / "invalid.knxproj", comment, scene_description=scene)
+    if scene is None:
+        preview = client.request("/api/project/preview", "POST", upload=source)
+        assert preview.status_code == 400, preview.text
+        assert error in preview.json()["error"]
     before = file_snapshot(root)
     job = client.upload(source, expected_status="failed")
     assert error in str(job)

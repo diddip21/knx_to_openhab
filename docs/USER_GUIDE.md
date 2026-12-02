@@ -211,7 +211,8 @@ Duplicate flags are harmless. For duplicate value tags the last value wins,
 with a warning. Unknown tags/free prose have no effect. Empty known values,
 empty list entries, `debug=false`, double quotes, backslashes and newlines in
 rendered values are rejected. Semicolons always delimit tags. Icons accept
-letters, numbers, `_` and `-`. Scene numbers must be unique integers 1–64;
+letters, numbers, `_`, `-`, `.`, and `:` (including existing openHAB icon sources
+such as `material:favorite` or `if:mdi:lightbulb`). Scene numbers must be unique integers 1–64;
 labels must be nonempty and cannot contain comma, equals, semicolon or internal
 apostrophe delimiters. A scene without a mapping is omitted with a warning.
 

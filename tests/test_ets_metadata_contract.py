@@ -297,6 +297,17 @@ def test_scene_without_mapping_has_a_visible_warning(caplog):
     assert "no mapping for scene" in caplog.text
 
 
+@pytest.mark.parametrize(
+    "icon", ["material:favorite", "oh:classic:switch", "if:mdi:lightbulb", "custom.svg"]
+)
+def test_existing_openhab_icon_sources_are_preserved(icon):
+    project = metadata_project()
+    project["group_addresses"]["1/0/21"]["description"] = "icon=" + icon
+    items, _, model = _generate(project, reader.config["general"])
+    assert model["items"][PUMP]["icon"] == icon
+    assert f"<{icon}>" in items
+
+
 def test_group_range_and_configured_keyword_sources(monkeypatch):
     general = {
         **reader.config["general"],

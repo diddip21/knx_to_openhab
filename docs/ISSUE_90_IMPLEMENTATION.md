@@ -44,9 +44,9 @@ ausdrücklich von einem realen ETS-Roundtrip und einem Hardwaretest unterschiede
 ## Lokale Nachweise
 
 - Vor Korrektur: 37 neue Prüffälle fehlgeschlagen, 12 bestanden.
-- Nach Korrektur und Ergänzungen: 55 gezielte Vertrags-/CLI-/Archivtests bestanden.
+- Nach Korrektur und Ergänzungen: 59 gezielte Vertrags-/CLI-/Archivtests bestanden.
 - Generator/Katalog/YAML/Golden-Auswahl: 227 bestanden, 29 unter Windows
-  übersprungen; die anschließende zusätzliche Keyword-Prüfung ist in den 55 enthalten.
+  übersprungen; die anschließende zusätzliche Keyword-Prüfung ist in den gezielten Tests enthalten.
 - Golden-Dateien für Charne, UploadJson und Mini regeneriert: keine Byteänderung.
 - T03: vier bestehende Sollmodelle unverändert, `unused_addresses` von 1 auf 0
   korrigiert (Ignore vor Paarung); neuer Archivfall verwendet das feste flags-11-Sollmodell.

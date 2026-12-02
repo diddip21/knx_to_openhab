@@ -55,5 +55,12 @@ ausdrücklich von einem realen ETS-Roundtrip und einem Hardwaretest unterschiede
   `fcntl`/`pwd`/`grp` unter Windows verhindert.
 - Acht relevante lokale Playwright-Fälle konnten ohne Chromium nicht starten.
 
-Linux-Core, HTTP-Sequenzen, Browser und echte openHAB-Abnahme werden in der
-bestehenden PR-CI geprüft. Ergebnisse und PR-Verweis folgen nach deren Abschluss.
+## Pull Request
+
+[PR #149 gegen dev](https://github.com/diddip21/knx_to_openhab/pull/149) enthält
+Umsetzung, Regressionen und Dokumentation. Linux-Core, HTTP-Sequenzen, Browser
+und echte openHAB-Abnahme werden durch die vorhandenen Workflows geprüft;
+Ergebnisse werden nach deren Abschluss im PR und Issue #90 ergänzt.
+
+Die verbleibende ETS-Nachweisgrenze steht oben ausdrücklich fest. Review und
+Merge sind gesonderte Schritte; Issue #90 bleibt zunächst offen.

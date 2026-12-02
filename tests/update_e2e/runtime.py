@@ -47,7 +47,7 @@ def install_boundaries(root):
     """Install adapters only inside fixture interpreters, including child venvs."""
     import requests
 
-    root, _settings = read_settings(root)
+    root, settings = read_settings(root)
     mapping = json.loads((root / "network.json").read_text(encoding="utf-8"))
     original_open = urllib.request.OpenerDirector.open
     original_send = requests.sessions.Session.send
@@ -63,7 +63,12 @@ def install_boundaries(root):
         return path
 
     def is_loopback(url):
-        return urlsplit(url).hostname in {"127.0.0.1", "::1", "localhost"}
+        parsed = urlsplit(url)
+        return (
+            parsed.scheme == "http"
+            and parsed.hostname in {"127.0.0.1", "::1", "localhost"}
+            and parsed.port == settings["port"]
+        )
 
     def open_url(opener, request, *args, **kwargs):
         url = request.full_url if hasattr(request, "full_url") else str(request)

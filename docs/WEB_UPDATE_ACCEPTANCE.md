@@ -29,7 +29,8 @@ läuft der separate Linux-CI-Job als root. Keine Host-Units oder sudoers-Dateien
 werden geschrieben, keine echten Dienste gestartet oder gestoppt.
 
 Ein ausschließlich in Fixture-Interpretern geladenes `sitecustomize.py` begrenzt
-`requests`/`urllib` auf genaue lokale GitHub-Antworten und Loopback-HTTP. Der echte
+`requests`/`urllib` auf genaue lokale GitHub-Antworten und Loopback-HTTP am
+konfigurierten Testport. Der echte
 Release-Verifier prüft HTTPS-URLs, Prüfsumme, Git-Blobmanifest, Quellarchiv und
 das mit dem ausgewählten Release-Builder rekonstruierte Artefakt. Anwendungscode
 und Builder stammen aus dem aktuellen Checkout; nur Version/Commit und GitHub-
@@ -59,5 +60,6 @@ sudo -n env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" \
 Ohne explizites Opt-in oder außerhalb von Linux werden die Fälle übersprungen.
 Der CI-Job `Web update / transactional rollback` führt beide Fälle aus und
 veröffentlicht synthetische Server-/Worker-/Update-Logs, Grenzadapter-Protokolle,
-Exitstatus, Screenshots und JUnit-Ergebnisse unter `web-update-acceptance`.
+Exitstatus, Screenshots, JUnit-Ergebnisse und einen maschinenlesbaren Abschlussbericht
+mit aktiver Version und SHA-256-Werten der erhaltenen Dateien unter `web-update-acceptance`.
 Konfigurationsdateien und Backup-Inhalte werden nicht als Artefakte veröffentlicht.

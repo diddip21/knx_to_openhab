@@ -81,6 +81,11 @@ def make_release(root):
         ],
         check=True,
         capture_output=True,
+        env={
+            **os.environ,
+            "GIT_AUTHOR_DATE": "2026-12-02T00:00:00Z",
+            "GIT_COMMITTER_DATE": "2026-12-02T00:00:00Z",
+        },
     )
     commit = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
     tree = subprocess.check_output([*git, "rev-parse", "HEAD^{tree}"], text=True).strip()
@@ -161,6 +166,7 @@ def installation(tmp_path, monkeypatch, request):
     (root / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
     old = root / "install/releases/previous"
     shutil.copytree(source, old, ignore=shutil.ignore_patterns(".git"))
+    (old / "VERSION").write_text(OLD_TAG[1:] + "\n", encoding="utf-8")
     (root / "install/current").symlink_to("releases/previous", target_is_directory=True)
     (old / "version.json").write_text(
         json.dumps(
@@ -202,7 +208,8 @@ def installation(tmp_path, monkeypatch, request):
                     "id": "preserved",
                     "status": "completed",
                     "files": [],
-                    "created_at": "2026-12-02T00:00:00Z",
+                    "name": "Synthetisches Testprojekt",
+                    "created": 1796169600,
                 }
             }
         ),
@@ -339,6 +346,8 @@ def test_browser_update_through_transactional_worker(page, installation):
     assert version["release_tag"] == (OLD_TAG if settings["fail_health"] else TARGET_TAG)
     active = (root / "install/current").resolve()
     assert (active == root / "install/releases/previous") == settings["fail_health"]
+    if settings["fail_health"]:
+        assert not candidate.exists()
     log = log_path.read_text(encoding="utf-8")
     request_id = posted.value.json()["message"].split("request_id=", 1)[1].split(")", 1)[0]
     assert f"Update queued for {TARGET_TAG} (request_id={request_id})." in log
@@ -382,3 +391,25 @@ def test_browser_update_through_transactional_worker(page, installation):
     reports.mkdir(parents=True, exist_ok=True)
     page.screenshot(path=str(reports / "browser.png"), full_page=True)
     shutil.copyfile(log_path, reports / "update.log")
+    (reports / "acceptance.json").write_text(
+        json.dumps(
+            {
+                "result": "passed",
+                "scenario": "health-rollback" if settings["fail_health"] else "success",
+                "request_id": request_id,
+                "worker_exit": result["returncode"],
+                "active_release": version["release_tag"],
+                "selected_commit": settings["commit"],
+                "preserved_files": {
+                    path.relative_to(root).as_posix(): hashlib.sha256(content).hexdigest()
+                    for path, content in preserved.items()
+                },
+                "new_backups": len(backups),
+                "queue_cleared": True,
+                "locks_released": True,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )

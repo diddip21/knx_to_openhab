@@ -8,6 +8,7 @@
     {"id": "t03-metadata", "source": "flags-01.json", "tier": "short"},
     {"id": "t03-metadata", "source": "flags-10.json", "tier": "short"},
     {"id": "t03-metadata", "source": "flags-11.json", "tier": "short"},
+    {"id": "t03-metadata", "source": "flags-11.knxproj", "tier": "short"},
     {"id": "t04-changes", "source": "project-a.knxproj", "tier": "short"},
     {"id": "t04-changes", "source": "project-b.knxproj", "tier": "short"},
     {"id": "t05-special", "source": "project-a.knxproj", "tier": "short"},

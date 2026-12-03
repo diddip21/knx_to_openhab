@@ -163,22 +163,86 @@ Official format reference: [openHAB YAML Configuration](https://www.openhab.org/
 
 The generator relies partly on your ETS project structure and naming conventions. You can also use the **Description** field of Group Addresses (GAs) in ETS to pass special instructions.
 
+### Project options and ETS fields
+
+Project options belong in the project comment: `homekit=true;alexa=false`.
+In ETS6, consult **Project details → Details → Description**; the official
+[project wizard](https://support.knx.org/hc/en-us/articles/360007432720-Project-Wizard)
+uses the term comment. The application retains the standard XML attribute
+`ProjectInformation.Comment`, which xknxproject 3.12 otherwise omits, including
+password-protected archives and RTF text. This path is tested with synthetic
+archives; an interactive roundtrip with an actual ETS-authored export has not
+been performed. UI wording and formatting may vary by ETS version.
+
+Flags are independent, off when absent, and accept `true/false`, `yes/no`, `t/f`
+or `1/0`. Bare `homekit` or `alexa` enables that integration. Keys are insensitive
+to case and surrounding spaces. Conflicting repeats and invalid known values
+stop generation with a clear error; arbitrary phrases such as `kein HomeKit`
+and `alexa_backup` do not enable anything. The existing HomeKit override under
+**Settings → HomeKit** takes precedence over a valid ETS flag. No new setting is
+needed for Alexa: its project flag now also reaches generation from archives.
+
 ### Description Field Tags
 
-You can add multiple tags to a GA's description field, separated by semicolons (`;`).
+Select a Group Address in ETS and open its properties. Put these tags in
+**Description**, separated by semicolons. **Comment** is a distinct field and
+supports only `ignore` here. Floor and room descriptions also support the
+specified display tags. The [complete input/priority matrix](ETS_METADATA.md)
+records parser fields, defaults, source references, examples and tests.
 
-| Tag            | Effect                                                                                                                                                                | Example               |
-| :------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------- |
-| `influx`       | Automatically persist this item to InfluxDB.                                                                                                                          | `influx`              |
-| `debug`        | Adds a visibility tag. Item is hidden unless `extended_view` is enabled.                                                                                              | `debug;influx`        |
-| `semantic=...` | Overrides the default Semantic Model tag. [See options](https://github.com/openhab/openhab-core/blob/main/bundles/org.openhab.core.semantics/model/SemanticTags.csv). | `semantic=Projector`  |
-| `icon=...`     | Sets a specific icon.                                                                                                                                                 | `icon=pump`           |
-| `location`     | Adds location tags to the first two layers of the GA structure.                                                                                                       | `location`            |
-| `ignore`       | Completely skips importing this GA.                                                                                                                                   | `ignore`              |
-| Scene Mapping  | Maps raw scene numbers to text labels.                                                                                                                                | `1='Cooking', 2='TV'` |
+| Tag | Effect | Scope |
+| --- | --- | --- |
+| `name=Wohnzimmer` | Sets the displayed label; generated IDs stay unchanged. | Floor, room, generated main GA item |
+| `icon=pump` | Overrides the icon. | Floor, room, main GA item |
+| `semantic=Control,Water` | Replaces semantic tags; preserve the canonical spelling. | Floor, room, main GA item |
+| `synonyms=Wasser,Pumpe` | Adds synonyms metadata as `Wasser, Pumpe`. | Floor, room, main GA item |
+| `debug` | Sitemap visibility requires `extended_view==ON`. | Room, main GA item |
+| `influx` | Adds one InfluxDB persistence entry for the generated item. | Main GA description |
+| `ignore` | Excludes the GA before channel/status pairing. | GA description or comment |
+| `1='Cooking',64='TV'` | Scene options become `0.0=Cooking,63.0=TV`. | Scene GA description |
 
-**Example Description**:
-`semantic=Pump;icon=pump;debug;influx`
+`location` is not implemented and does not change location groups. Placement
+comes from the building structure, naming conventions and existing settings.
+Tags on consumed status/secondary GAs are not inherited by the main item;
+`ignore` is handled before this pairing.
+
+Keys and flags accept mixed case and outer spaces; values retain case.
+Duplicate flags are harmless. For duplicate value tags the last value wins,
+with a warning. Unknown tags/free prose have no effect. Empty known values,
+empty list entries, `debug=false`, double quotes, backslashes and newlines in
+rendered values are rejected. Semicolons always delimit tags. Icons accept
+letters, numbers, `_`, `-`, `.`, and `:` (including existing openHAB icon sources
+such as `material:favorite` or `if:mdi:lightbulb`). Scene numbers must be unique integers 1–64;
+labels must be nonempty and cannot contain comma, equals, semicolon or internal
+apostrophe delimiters. A scene without a mapping is omitted with a warning.
+
+**Combined GA example:**
+
+```text
+name=Wohnzimmer;icon=pump;semantic=Control,Water;synonyms=Wasser,Pumpe;debug;influx
+```
+
+This produces label `Wohnzimmer`, icon `pump`, tags `Control` and `Water`,
+synonyms `Wasser, Pumpe`, debug visibility and one persistence entry. A scene can
+combine tags in either order:
+
+```text
+icon=movecontrol;1='Cooking',64='TV'
+```
+
+The metadata and Sitemap Selection preserve `Cooking`/`TV` and use zero-based
+scene values. Description overrides follow device/DPT defaults and applicable
+`change_metadata` rules for their supported fields; they do not activate
+integrations or change KNX addresses.
+
+After editing ETS, **save and export again**, upload the new file or rerun the
+CLI, inspect Preview, logs, reports and generated staged files, then deploy.
+Old JSON dumps do not pick up later ETS edits. If an item is missing, check its
+DPT, communication-object link, Ignore tag and room assignment. If persistence
+is missing, check `influx` in Description, not Comment; `kein_influx` has no effect.
+Check the project comment and saved HomeKit override when integration metadata
+is missing. A failed metadata job cannot deploy; successful export/deployment
+alone does not verify physical devices.
 
 ---
 

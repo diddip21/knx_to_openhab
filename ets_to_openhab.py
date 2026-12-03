@@ -8,6 +8,7 @@ from typing import Any
 
 from config import config, datapoint_mappings, normalize_string
 from ets_helpers import flags_match, get_co_flags, get_dpt_from_dco
+from ets_metadata import description_parts, description_values, has_tag, scene_options
 from homekit_config import bridge_count
 from openhab_yaml import (
     add_channel,
@@ -261,23 +262,17 @@ def gen_building(include_yaml_model=False):
         """
         Process description parts and update corresponding variables.
         """
-        for description in descriptions:
-            if description == "debug":
+        for key, value in description_values(descriptions).items():
+            if key == "debug":
                 variable["visibility"] = "visibility=[extended_view==ON]"
-            elif description.startswith("icon="):
-                variable["icon"] = "<" + description.replace("icon=", "") + ">"
-            elif description.startswith("semantic="):
-                variable["semantic"] = (
-                    '["' + description.replace("semantic=", "").replace(",", '","') + '"] '
-                )
-            elif description.startswith("synonyms="):
-                variable["synonyms"] = (
-                    "{ "
-                    + description.replace("synonyms=", 'synonyms="').replace(",", ", ")
-                    + '" } '
-                )
-            elif description.startswith("name="):
-                variable["name"] = description.replace("name=", "")
+            elif key == "icon":
+                variable["icon"] = "<" + value + ">"
+            elif key == "semantic":
+                variable["semantic"] = '["' + value.replace(",", '","') + '"] '
+            elif key == "synonyms":
+                variable["synonyms"] = "{ " + 'synonyms="' + value + '" } '
+            elif key == "name":
+                variable["name"] = value
         return variable
 
     def generate_floor_configuration(floor, floor_nr):
@@ -288,7 +283,7 @@ def gen_building(include_yaml_model=False):
         floor_name = floor["Group name"]
         if config["general"]["FloorNameFromDescription"] and floor["Description"] != "":
             floor_name = floor["Description"]
-        description = floor["Description"].split(";")
+        description = description_parts(floor["Description"])
         floor_variables = {
             "visibility": "",
             "semantic": '["Location"]',
@@ -304,7 +299,7 @@ def gen_building(include_yaml_model=False):
         # floor_configuration += f"Group:Switch:OR(ON, OFF)       map{floor_nr}_Presence       \"{floor_variables['name']} Präsenz [MAP(presence.map):%s]\"      <presence>         (map{floor_nr},Base)                  [\"Presence\"] \n"
         # floor_configuration += f"Group:Contact:OR(OPEN, CLOSED) map{floor_nr}_Contacts       \"{floor_variables['name']} Öffnungsmelder\"                      <contact>          (map{floor_nr})                [\"OpenState\"] \n"
         # floor_configuration += f"Group:Number:Temperature:AVG   map{floor_nr}_Temperature    \"{floor_variables['name']} Ø Temperatur\"                        <temperature>      (map{floor_nr})             [\"Measurement\", \"Temperature\"]        {{stateDescription=\"\"[pattern=\"%.1f %unit%\"]}} \n"
-        return floor_configuration, floor_name, floor_variables
+        return floor_configuration, floor_variables["name"], floor_variables
 
     def generate_room_configuration(room, floor_nr, room_nr):
         """
@@ -315,7 +310,7 @@ def gen_building(include_yaml_model=False):
         if config["general"]["RoomNameFromDescription"] and room["Description"] != "":
             room_name = room["Description"]
         # room_name_original = room_name
-        description = room["Description"].split(";")
+        description = description_parts(room["Description"])
         room_variables = {
             "visibility": "",
             "semantic": f'["Room", "{room_name}"]' if room_name else '["Room"]',
@@ -326,7 +321,7 @@ def gen_building(include_yaml_model=False):
         room_variables = process_description(description, room_variables)
 
         room_configuration += f"Group   map{floor_nr}_{room_nr}   \"{room_variables['name']}\"  {room_variables['icon']}  (map{floor_nr})   {room_variables['semantic']} {room_variables['synonyms']}\n"
-        return room_configuration, room_name, room_variables
+        return room_configuration, room_variables["name"], room_variables
 
     items = ""
     sitemap = ""
@@ -432,7 +427,6 @@ def gen_building(include_yaml_model=False):
                     item_icon = None
                     co = None
                     sitemap_type = "Default"
-                    mappings = ""
                     metadata = ""
                     meta_homekit = ""
                     meta_alexa = ""
@@ -442,7 +436,7 @@ def gen_building(include_yaml_model=False):
                     item_label = lovely_name
                     item_type = ""
                     thing_address_info = ""
-                    description = address["Description"].casefold().split(";")
+                    description = description_parts(address["Description"])
                     equipment = ""
                     equip_homekit = ""
                     equip_alexa = ""
@@ -745,18 +739,8 @@ def gen_building(include_yaml_model=False):
                             if address["DatapointType"] == "DPST-18-1":
                                 ga = "18.001"
 
-                            for idescription in description:
-                                if "=" in idescription:
-                                    mappings = idescription
-                                    break
-
-                            if mappings != "":
-                                data_map = mappings.replace("'", "").split(",")
-                                for index, word in enumerate(data_map):
-                                    number_part, word_part = word.strip().split("=")
-                                    data_map[index] = f"{(int(number_part) - 1)}.0={word_part}"
-
-                                data_str = ",".join(data_map)
+                            data_str = scene_options(description)
+                            if data_str:
                                 metadata = f', stateDescription=""[options="NULL=unbekannt ...,{data_str}"], commandDescription=""[options="{data_str}"]'
                                 item_label = lovely_name
 
@@ -767,7 +751,7 @@ def gen_building(include_yaml_model=False):
                                 item_icon = "movecontrol"
                                 sitemap_type = "Selection"
                             else:
-                                logger.info(
+                                logger.warning(
                                     "no mapping for scene %s %s",
                                     address["Address"],
                                     address["Group name"],
@@ -933,8 +917,9 @@ def gen_building(include_yaml_model=False):
                             yaml_widget["visibility"] = visibility
                         yaml_room_widget.setdefault("widgets", []).append(yaml_widget)
 
-                        if "influx" in address["Description"]:
-                            export_to_influx.append(item_name)
+                        if has_tag(address["Description"], "influx"):
+                            if item_name not in export_to_influx:
+                                export_to_influx.append(item_name)
                     while used_addresses:
                         a = used_addresses.pop()
                         found_item = next(

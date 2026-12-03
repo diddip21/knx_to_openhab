@@ -48,16 +48,22 @@ Names include `=EG +RM1` location prefixes. Device functions use the current
 transmit flags. GA description tags are semicolon-separated. Example:
 `icon=pump;semantic=control;name=pumpe;synonyms=wasser,pumpe;influx;debug`.
 Scenes use `1='kochen',2='fernsehen'` with DPT 17.001. `ignore` is a separate GA.
-The current GA description reader lowercases values; fixtures intentionally use
-lowercase tag values. Changes to case preservation, accepted syntax and the full
-metadata/override inventory belong to [#90](https://github.com/diddip21/knx_to_openhab/issues/90).
+GA keys accept case/outer whitespace; values now preserve their spelling.
+Current fixtures retain their original lowercase values for byte compatibility.
+The input/priority contract and deliberate invalid-input policies are documented
+in [ETS_METADATA.md](../../../docs/ETS_METADATA.md).
 
-Project flags in `flags-00.json` … `flags-11.json` use
-`info.comment="homekit=true;alexa=false"` and the other three combinations.
-The installed xknxproject parser does not export ProjectInformation.Comment;
-therefore the flag cases explicitly use parser dumps. The real-archive cases
-still exercise the production parser, including all GA descriptions. This does
-not prove an ETS UI click path; that gap remains in #90.
+Project flags in `flags-00.json` … `flags-11.json` still cover all four combinations.
+`flags-11.knxproj` additionally carries the documented
+`ProjectInformation.Comment="homekit=true;alexa=true"` attribute and is included in
+the real openHAB runtime catalog. xknxproject 3.12 itself omits this field; the
+application supplements it through the library's existing container reader.
+Separate production-reader tests include password-protected and RTF variants.
+The official KNX schema and ETS help are referenced in the matrix; these synthetic
+archives do not claim an interactive ETS UI export or certified manufacturer data.
+Ignored GAs are now excluded before pairing, so T03 has zero unused addresses
+instead of reporting its ignored GA as unused; entities and existing output
+hashes remain unchanged.
 
 T02/T05 cover supported shutter position and HVAC mode/temperature outputs.
 Lamella-specific characteristics, full thermostat accessory completeness, every

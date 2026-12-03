@@ -87,7 +87,7 @@ def test_tags_contacts_and_unused_addresses_reach_their_consumers(captures):
     assert state["window_contacts"] == [
         {"item_name": "i_EG_RM1_Fenster", "name": "=EG +RM1 Fenster"}
     ]
-    assert state["remaining_addresses"] == ["1/4/4", "1/4/5"]
+    assert state["remaining_addresses"] == ["1/4/5"]
     assert b"i_EG_RM1_Temperatur: strategy = everyUpdate" in files["persistence/influxdb.persist"]
     assert b"i_EG_RM1_Fenster.state == OPEN" in files["rules/fenster.rules"]
     assert items["i_EG_RM1_DimmenDimmWert"]["metadata"]["homekit"]["config"] == {"instance": 1}
@@ -100,7 +100,7 @@ def test_tags_contacts_and_unused_addresses_reach_their_consumers(captures):
         {"item": "extended_view", "operator": "==", "argument": "ON"}
     ]
     assert items["i_EG_RM1_Szene"]["metadata"]["commandDescription"]["config"]["options"] == (
-        "0.0=kochen,1.0=tv"
+        "0.0=Kochen,1.0=TV"
     )
 
 

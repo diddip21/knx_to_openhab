@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "6663866846f9909c7a7b4999a1e44c60ee677666",
+  "baseline_commit": "918d606a7f42ff14cd8316f8e65eb8370559fb0e",
   "cases": {
     "Charne/legacy": {
       "crlf": {
@@ -67,16 +67,16 @@
     },
     "MiniEdges/legacy": {
       "crlf": {
-        "@state.json": "6a0366567cade7f4d07b2a499a87ebfce05295b7417159e1ad58e1e1b9de0f82",
-        "items/knx.items": "768b816be54b4b39897254c761ce45f66dff94871f6ddff04c5b15b7d3b2a00e",
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
+        "items/knx.items": "ac9fe72cdf78bcbe460b6c1b1368925ed43a439877fa204c690d5fe5afd34e42",
         "persistence/influxdb.persist": "8c09c928887f3ad34ebc955b1c092582dac83994b4e23122eeca9e75d8b8bfb3",
         "rules/fenster.rules": "8690f857ab1b7ec29108e13912d4bde35c919a918cf4fec466c2b340b0d99b67",
         "sitemaps/knx.sitemap": "a5d3160feb7f73d72786ff775dc76a41de94870ef47772d55e3606bf5ead3e54",
         "things/knx.things": "5c29c2c78c4368bca65885896d0ddcce04e6fb2f7e72dd9087466f04f03c6c80"
       },
       "lf": {
-        "@state.json": "6a0366567cade7f4d07b2a499a87ebfce05295b7417159e1ad58e1e1b9de0f82",
-        "items/knx.items": "c20dcd28fa39ab05d3f25656c602cb88253a070c0044e39cf2c87dca0f6ae670",
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
+        "items/knx.items": "5778aae5b968ef2b59c40c6977930d7f97a589af4a7d29c4b5010a2adc664981",
         "persistence/influxdb.persist": "648ed1811bf547c79f4e30c10bc221af08009dda035bd28de33a5691b45fb213",
         "rules/fenster.rules": "e9a254dcec7935d416ba1a9f9a6649e61852037ae922010167fac54037924e8a",
         "sitemaps/knx.sitemap": "0fc34aa10edd4145bad9f5040e35b477a348b24821e6f0f1b02b56a9118bb6b0",
@@ -85,16 +85,16 @@
     },
     "MiniEdges/yaml": {
       "crlf": {
-        "@state.json": "6a0366567cade7f4d07b2a499a87ebfce05295b7417159e1ad58e1e1b9de0f82",
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
         "persistence/influxdb.persist": "8c09c928887f3ad34ebc955b1c092582dac83994b4e23122eeca9e75d8b8bfb3",
         "rules/fenster.rules": "8690f857ab1b7ec29108e13912d4bde35c919a918cf4fec466c2b340b0d99b67",
-        "yaml/knx.yaml": "63acc97a8e2ce35329e9dbe6fc9de799d1ea3489781f7256f59aeb46168f793b"
+        "yaml/knx.yaml": "7e2690d95cdfe2d9512980bcc633b7ded7f3464c6729b3e42ca53282f3348586"
       },
       "lf": {
-        "@state.json": "6a0366567cade7f4d07b2a499a87ebfce05295b7417159e1ad58e1e1b9de0f82",
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
         "persistence/influxdb.persist": "648ed1811bf547c79f4e30c10bc221af08009dda035bd28de33a5691b45fb213",
         "rules/fenster.rules": "e9a254dcec7935d416ba1a9f9a6649e61852037ae922010167fac54037924e8a",
-        "yaml/knx.yaml": "a56dcd55a9bb86a2033a19400a4de80cb9c83f08fbf830a31406140ae176491c"
+        "yaml/knx.yaml": "014dddfa1eef7e374cd137d84979b6ea0b2cdeeee82d7b047167cfcf5734d6df"
       }
     },
     "MiniIncomplete/legacy": {

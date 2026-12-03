@@ -23,7 +23,9 @@ from xknxproject.models.knxproject import KNXProject
 from xknxproject.xknxproj import XKNXProj
 
 import ets_to_openhab
-from config import config, normalize_string
+from config import config
+from ets_metadata import has_tag, project_flag
+from ets_project_import import read_project_comment
 
 logger = logging.getLogger(__name__)
 
@@ -241,7 +243,8 @@ def get_addresses(project: KNXProject):
 def should_ignore_address(address):
     """Determine if an address should be ignored based on various criteria."""
     if (
-        "ignore" in address["comment"]
+        has_tag(address.get("comment"), "ignore")
+        or has_tag(address.get("description"), "ignore")
         or not address["communication_object_ids"]
         or not address["dpt"]
     ):
@@ -725,29 +728,12 @@ def get_recursive_spaces(spaces):
 
 def is_homekit_enabled(project: KNXProject):
     """Determine if HomeKit is enabled for the project."""
-    # TODO: Read project info or some other method to get Homekit enabled status
-    comment_value = project["info"].get("comment")
-    if isinstance(comment_value, str) and comment_value:
-        comments = comment_value.casefold().split(";")
-        for comment in comments:
-            if comment.startswith("homekit="):
-                return str2bool(comment.replace("homekit=", ""))
-            elif "homekit" in comment:
-                return True
-    return False
+    return project_flag(project["info"].get("comment"), "homekit")
 
 
 def is_alexa_enabled(project: KNXProject):
     """Determine if Alexa is enabled for the project."""
-    comment_value = project["info"].get("comment")
-    if isinstance(comment_value, str) and comment_value:
-        comments = comment_value.casefold().split(";")
-        for comment in comments:
-            if comment.startswith("alexa="):
-                return str2bool(comment.replace("alexa=", ""))
-            elif "alexa" in comment:
-                return True
-    return False
+    return project_flag(project["info"].get("comment"), "alexa")
 
 
 def str2bool(v):
@@ -755,7 +741,15 @@ def str2bool(v):
 
     Returns True for 'yes', 'true', 't', '1' (case-insensitive), otherwise False.
     """
-    return normalize_string(v) in ("yes", "true", "t", "1")
+    return isinstance(v, str) and v.strip().casefold() in ("yes", "true", "t", "1")
+
+
+def parse_knx_project(path, password=None):
+    """Use the production parser and retain the standard ETS project comment."""
+    project = XKNXProj(path=Path(path), password=password, language="de-DE").parse()
+    if "comment" not in project["info"]:
+        project["info"]["comment"] = read_project_comment(path, password)
+    return project
 
 
 def coerce_bool(value):
@@ -836,8 +830,7 @@ def main():
         with open(args.file_path, encoding="utf-8") as f:
             project = json.load(f)
     else:
-        knxproj = XKNXProj(path=args.file_path, password=args.knxPW, language="de-DE")
-        project = knxproj.parse()
+        project = parse_knx_project(args.file_path, args.knxPW)
         create_json_dump(project, args.file_path)
 
     building = create_building(project)

@@ -4,7 +4,11 @@ Ziel von [Issue #80](https://github.com/diddip21/knx_to_openhab/issues/80) ist,
 Geräteerkennung, Metadatenaufbereitung und Ausgabeaufbau nachvollziehbar zu
 strukturieren. Bestehende Aufrufe, Konfigurationen und generierte Dateien bleiben
 kompatibel. Die Vergleichsbasis wurde mit unverändertem Produktionscode von
-`dev` bei `6663866846f9909c7a7b4999a1e44c60ee677666` aufgezeichnet.
+`dev` vor dem Refactoring aufgezeichnet. `baseline_commit` in
+`tests/fixtures/expected_output/generator_baseline.json` verweist auf den genauen Stand
+des Generators. Die Baseline enthält die bewusst geänderte ETS-Metadatenauswertung aus
+#90: Im MiniEdges-Fall bleibt die Schreibweise von Szenenlabels erhalten, und ignorierte
+Gruppenadressen fehlen bereits in der Restadressliste.
 
 ## Bestehender Datenfluss
 

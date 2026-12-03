@@ -423,8 +423,8 @@ def build(target=HERE, check=False):
             project = normalize_parser(XKNXProj(temp_archive, language="de-DE").parse())
             save(target / name / f"project-{version}.knxproj", archive)
             save(target / name / f"project-{version}.json", json_bytes(project))
-        # Explicit project flags are parser-dump inputs: xknxproject 3.12 does
-        # not export ProjectInformation.Comment (tracked by #90).
+        # Retain dump combinations, and exercise the standard XML attribute
+        # through the application's metadata supplement in the runtime catalog.
         source = json.loads((target / "t03-metadata/project-a.json").read_bytes())
         for homekit in (False, True):
             for alexa in (False, True):
@@ -435,6 +435,12 @@ def build(target=HERE, check=False):
                     target / "t03-metadata" / f"flags-{int(homekit)}{int(alexa)}.json",
                     json_bytes(source),
                 )
+        members = project_members(records(kind="metadata", rooms=1))
+        meta_name = f"{PROJECT}/project.xml"
+        meta = ET.fromstring(members[meta_name])
+        meta.find("{*}Project/{*}ProjectInformation").set("Comment", "homekit=true;alexa=true")
+        members[meta_name] = ET.tostring(meta, encoding="utf-8", xml_declaration=True)
+        save(target / "t03-metadata/flags-11.knxproj", archive_bytes(members))
         invalid = target / "t07-invalid"
         save(invalid / "damaged.knxproj", b"PK\x03\x04broken synthetic archive\n")
         save(invalid / "unsupported.txt", b"Not an ETS project.\n")

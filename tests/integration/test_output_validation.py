@@ -109,20 +109,22 @@ class TestOutputValidation:
     def _compare_files(self, generated_file, golden_file):
         """Compare two files and return diff if they differ"""
         if not golden_file.exists():
-            pytest.skip(f"Golden file not found: {golden_file}")
+            pytest.fail(f"Golden file not found: {golden_file}")
 
         if not generated_file.exists():
             pytest.fail(f"Generated file not found: {generated_file}")
 
-        # Read files
-        with open(generated_file, "r", encoding="utf-8") as f:
-            generated_lines = f.readlines()
-
-        with open(golden_file, "r", encoding="utf-8") as f:
-            golden_lines = f.readlines()
+        # Git may check fixtures out with either EOL style. Adapt only the
+        # reference to the generator's native text-file convention; never
+        # normalize actual output, which would hide byte changes.
+        generated_bytes = generated_file.read_bytes()
+        golden_bytes = golden_file.read_bytes().replace(b"\r\n", b"\n")
+        golden_bytes = golden_bytes.replace(b"\n", os.linesep.encode("ascii"))
 
         # Compare - fail on any diff to catch behavioral changes
-        if generated_lines != golden_lines:
+        if generated_bytes != golden_bytes:
+            generated_lines = generated_bytes.decode("utf-8").splitlines(keepends=True)
+            golden_lines = golden_bytes.decode("utf-8").splitlines(keepends=True)
             diff = list(
                 difflib.unified_diff(
                     golden_lines,
@@ -136,6 +138,21 @@ class TestOutputValidation:
             pytest.fail(
                 f"Generated output differs from golden for {golden_file.name} (showing first 200 lines):\n{diff_text}"
             )
+
+    def test_comparison_rejects_missing_reference(self, tmp_path):
+        generated = tmp_path / "generated"
+        generated.write_bytes(b"output\n")
+        with pytest.raises(pytest.fail.Exception, match="Golden file not found"):
+            self._compare_files(generated, tmp_path / "missing")
+
+    def test_comparison_rejects_changed_line_endings(self, tmp_path):
+        generated = tmp_path / "generated"
+        golden = tmp_path / "golden"
+        golden.write_text("output\n", encoding="utf-8")
+        wrong_newline = b"\n" if os.linesep == "\r\n" else b"\r\n"
+        generated.write_bytes(b"output" + wrong_newline)
+        with pytest.raises(pytest.fail.Exception, match="Generated output differs"):
+            self._compare_files(generated, golden)
 
     @pytest.mark.parametrize("case_name, project_path", GOLDEN_CASES)
     def test_generate_items_file(self, tmp_path, case_name, project_path):

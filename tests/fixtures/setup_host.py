@@ -164,7 +164,12 @@ elif command == "python3" or command.endswith("/venv/bin/python"):
         ["-c", "import sys"],
     ):
         if command != "python3":
-            local(command)
+            # A real venv's python is a symlink to the trusted CI interpreter.
+            # Validate its fixture-owned parent AND that exact target.
+            if not Path(command).parent.resolve().is_relative_to(root) or (
+                Path(command).resolve() != Path(sys.executable).resolve()
+            ):
+                raise RuntimeError(f"Unexpected probe interpreter: {command}")
         execute(args)
     if args[1:3] == ["-m", "venv"]:
         destination = local(args[3])

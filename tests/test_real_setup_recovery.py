@@ -24,8 +24,14 @@ def executable(path, content):
     path.chmod(0o755)
 
 
-@pytest.mark.parametrize("fault", ["helpers", "migration", "restart"])
-def test_real_setup_restores_services_and_repairs_after_failure(tmp_path, monkeypatch, fault):
+@pytest.mark.parametrize(
+    "entry_point,fault",
+    [("setup", fault) for fault in ("helpers", "migration", "restart")]
+    + [("cli", fault) for fault in ("helpers", "migration", "restart", "packages")],
+)
+def test_real_setup_restores_services_and_repairs_after_failure(
+    tmp_path, monkeypatch, entry_point, fault
+):
     source = tmp_path / "source"
     source.mkdir()
     shutil.copytree(ROOT / "installer", source / "installer")
@@ -33,6 +39,9 @@ def test_real_setup_restores_services_and_repairs_after_failure(tmp_path, monkey
     shutil.copy2(ROOT / "config.json", source / "config.json")
     base, config, data, backups = [tmp_path / name for name in ("app", "config", "data", "backups")]
     shutil.copytree(source / "web_ui", base / "web_ui")
+    if entry_point == "cli":
+        shutil.copytree(source / "installer", base / "installer")
+        shutil.copy2(ROOT / "install.sh", base / "install.sh")
     (base / "config.json").write_text('{"rules":"custom"}\n')
     web_config = base / "web_ui/backend/config.json"
     web_config.write_text(
@@ -96,7 +105,20 @@ def test_real_setup_restores_services_and_repairs_after_failure(tmp_path, monkey
         "esac\n",
     )
     executable(fake_bin / "id", "#!/bin/sh\necho 997\n")
+    executable(
+        fake_bin / "dpkg-query",
+        "#!/bin/sh\n"
+        'if [ "$SETUP_FAULT" = packages ] && [ "$4" = python3-venv ]; then exit 1; fi\n'
+        "printf 'installed\\n'\n",
+    )
+    config.mkdir()
+    secrets = config / "secrets.env"
+    secret_bytes = b"SYNTHETIC_KEEP=installer-recovery-only\n"
+    secrets.write_bytes(secret_bytes)
     env = os.environ | {
+        "ALLOW_ROOT": "1",
+        "KNXOH_INSTALL_DIR": str(base),
+        "KNXOH_CONFIG_DIR": str(config),
         "TMPDIR": str(temporary),
         "PATH": f"{fake_bin}:{os.environ['PATH']}",
         "SETUP_SANDBOX": str(tmp_path),
@@ -106,21 +128,34 @@ def test_real_setup_restores_services_and_repairs_after_failure(tmp_path, monkey
 
     def repair(selected_fault):
         return subprocess.run(
-            ["bash", str(source / "installer/setup.sh")],
+            (
+                ["bash", str(base / "install.sh"), "--repair"]
+                if entry_point == "cli"
+                else ["bash", str(source / "installer/setup.sh")]
+            ),
             env=env | {"SETUP_FAULT": selected_fault},
             capture_output=True,
             text=True,
-            timeout=45,
+            timeout=90,
             check=False,
         )
 
     first = repair(fault)
-    assert first.returncode == {"helpers": 71, "migration": 1, "restart": 73}[fault], (
-        first.stdout + first.stderr
-    )
-    assert "restoring services" in first.stderr, first.stdout + first.stderr
+    assert (
+        first.returncode == {"helpers": 71, "migration": 1, "restart": 73, "packages": 1}[fault]
+    ), (first.stdout + first.stderr)
+    if fault == "packages":
+        assert "Failed to install python3-venv" in first.stdout
+        assert "Running setup script" not in first.stdout
+        assert "Setup completed successfully" not in first.stdout
+        assert not (tmp_path / "host/usr/local/libexec").exists()
+    else:
+        assert "restoring services" in first.stderr, first.stdout + first.stderr
+        assert (tmp_path / "host/usr/local/libexec/knx_to_openhab/launch_web.sh").is_file()
+        if entry_point == "cli":
+            assert f"Setup script failed (status {first.returncode})" in first.stdout
+    assert secrets.read_bytes().startswith(secret_bytes)
     assert sorted(json.loads((tmp_path / "active.json").read_text())) == sorted(initial_active)
-    assert (tmp_path / "host/usr/local/libexec/knx_to_openhab/launch_web.sh").is_file()
     for path in (upload, data / "jobs/upload.knxproj"):
         if path.exists():
             assert path.read_bytes() == b"synthetic upload"
@@ -136,6 +171,10 @@ def test_real_setup_restores_services_and_repairs_after_failure(tmp_path, monkey
     second = repair("")
     assert second.returncode == 0, second.stdout + second.stderr
     assert "Installation complete" in second.stdout
+    if entry_point == "cli":
+        assert "Setup completed successfully" in second.stdout
+        assert "installed successfully" in second.stdout
+    assert secrets.read_bytes().startswith(secret_bytes)
     assert sorted(json.loads((tmp_path / "active.json").read_text())) == sorted(initial_active)
     assert (data / "jobs/upload.knxproj").read_bytes() == b"synthetic upload"
     assert (backups / "job-1.tar.gz").read_bytes() == b"synthetic backup"

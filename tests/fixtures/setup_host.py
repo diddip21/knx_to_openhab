@@ -81,6 +81,10 @@ elif command == "install":
         sys.exit(71)
     sys.exit(subprocess.call(["/usr/bin/install", *rewritten]))
 elif command == "mktemp":
+    if len(args) == 3 and args[1] == "-d" and ".knxoh-preflight." in args[2]:
+        target = local(args[2])
+        print(tempfile.mkdtemp(prefix=".knxoh-preflight.", dir=target.parent))
+        sys.exit(0)
     if len(args) != 2 or "XXXXXX" not in args[1]:
         raise RuntimeError(f"Unexpected mktemp invocation: {args}")
     target = sandbox_host_path(args[1])
@@ -99,6 +103,12 @@ elif command == "mv":
         raise RuntimeError(f"Unexpected mv invocation: {args}")
     os.replace(local(paths[0]), local(paths[1]))
 elif command == "rm":
+    if len(args) == 4 and args[1:3] == ["-rf", "--"]:
+        target = local(args[3])
+        if not target.name.startswith(".knxoh-preflight."):
+            raise RuntimeError(f"Unexpected recursive removal: {args}")
+        shutil.rmtree(target)
+        sys.exit(0)
     paths = [value for value in args[1:] if value not in {"-f", "--"}]
     if not paths:
         raise RuntimeError(f"Unexpected rm invocation: {args}")
@@ -142,11 +152,26 @@ elif command == "rsync":
         else:
             shutil.copy2(child, target)
 elif command == "python3" or command.endswith("/venv/bin/python"):
+    if args[1:] in (
+        ["-c", 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")'],
+        ["-c", "import sys"],
+    ):
+        if command != "python3":
+            local(command)
+        execute(args)
     if args[1:3] == ["-m", "venv"]:
-        local(args[3])  # The fixture already supplies the interpreter and pip stub.
+        destination = local(args[3])
+        if destination.parent.name.startswith(".knxoh-preflight."):
+            execute(args)
+        # The setup fixture already supplies the interpreter and pip stub.
     else:
         script = local(args[1])
-        if script.name in {"migrate_runtime_data.py", "configure_auth.py", "configure_bind.py"}:
+        if script.name in {
+            "migrate_runtime_data.py",
+            "configure_auth.py",
+            "configure_bind.py",
+            "web_ui_endpoint.py",
+        }:
             registry = root / "registry" / "paths.env"
             if fault == "migration" and script.name == "migrate_runtime_data.py":
                 previous = registry.read_bytes()
@@ -169,5 +194,11 @@ elif command == "python3" or command.endswith("/venv/bin/python"):
             raise RuntimeError(f"Unexpected Python script: {script}")
 elif command.endswith("/venv/bin/pip"):
     local(command)
+elif command == "apt-get":
+    if args == ["apt-get", "update", "-qq"]:
+        sys.exit(0)
+    if args == ["apt-get", "install", "-y", "-qq", "python3-venv"]:
+        sys.exit(79 if fault == "packages" else 0)
+    raise RuntimeError(f"Unexpected package operation: {args}")
 else:
     raise RuntimeError(f"Unexpected privileged command: {args}")

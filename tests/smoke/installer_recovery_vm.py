@@ -111,7 +111,20 @@ def main():
     legacy.mkdir(parents=True)
     upload = legacy / "synthetic.knxproj"
     upload.write_bytes(b"synthetic upload\x00\xff\n")
-    (legacy / "jobs.json").write_text(json.dumps({"preserved": {"input": str(upload)}}))
+    (legacy / "jobs.json").write_text(
+        json.dumps(
+            {
+                "preserved": {
+                    "id": "preserved",
+                    "input": str(upload),
+                    "status": "completed",
+                    "files": [],
+                    "name": "Synthetic recovery project",
+                    "created": time.time(),
+                }
+            }
+        )
+    )
     legacy_backup = BASE / "var/backups/knx_to_openhab/preserved.bin"
     legacy_backup.parent.mkdir(parents=True)
     legacy_backup.write_bytes(b"synthetic backup\x00\xff\n")

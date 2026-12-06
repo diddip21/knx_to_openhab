@@ -1,0 +1,64 @@
+name: Installer recovery / real systemd
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-recovery-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  recovery:
+    name: Debian 13 / CLI repair / systemd
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run isolated installer acceptance on real systemd
+        uses: vmactions/debian-vm@626b64f9a6be64bbeaf3850f8bac2532d4e77db4
+        with:
+          release: "13"
+          arch: x86_64
+          mem: 3072
+          sync: rsync
+          copyback: true
+          prepare: |
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y --no-install-recommends bash ca-certificates curl git \
+              python3 python3-venv python3-pip rsync sudo systemd systemd-sysv \
+              iproute2 util-linux
+          run: |
+            mkdir -p test-results/installer-recovery
+            set +e
+            CI=true GITHUB_ACTIONS=true KNXOH_RUN_INSTALLER_VM=1 \
+              python3 tests/smoke/installer_recovery_vm.py \
+              > test-results/installer-recovery/acceptance.log 2>&1
+            result=$?
+            printf '%s\n' "$result" > test-results/installer-recovery/exit-status.txt
+            systemctl --no-pager --full status knxohui > test-results/installer-recovery/service.txt 2>&1
+            journalctl --no-pager -u knxohui -n 100 > test-results/installer-recovery/journal.txt 2>&1
+            exit 0
+      - name: Upload synthetic installer diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-recovery
+          path: test-results/installer-recovery/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Enforce VM exit and completed report
+        if: always()
+        run: |
+          test "$(cat test-results/installer-recovery/exit-status.txt)" = 0
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          assert json.loads(Path('test-results/installer-recovery/result.json').read_text())['status'] == 'passed'
+          PY

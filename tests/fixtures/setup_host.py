@@ -85,7 +85,7 @@ elif command == "mktemp":
         # /tmp has a sticky writable ancestor, so the real preflight can choose
         # / as its trusted same-filesystem anchor. Map only that exact template
         # into the fixture; never create a probe on the actual host root.
-        if args[2] == "/.knxoh-preflight.XXXXXX":
+        if args[2] in {"/.knxoh-preflight.XXXXXX", "//.knxoh-preflight.XXXXXX"}:
             target = root / "probes/.knxoh-preflight.XXXXXX"
             target.parent.mkdir(exist_ok=True)
         else:

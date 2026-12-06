@@ -145,6 +145,10 @@ elif command == "kill":
     execute(args)
 elif command == "rsync":
     source, destination = local(args[-2]), local(args[-1])
+    if source == destination:
+        # CLI repair runs setup from the installed checkout. Real rsync treats
+        # this as a no-op; copytree/copy2 would fail on the same files.
+        sys.exit(0)
     for child in source.iterdir():
         if child.name in {"config.json", "venv", ".git"}:
             continue

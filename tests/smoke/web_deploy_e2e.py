@@ -434,7 +434,10 @@ def run(tier, reports):
             assert sentinel.read_bytes() == sentinel_bytes
             verify_live(
                 expectation(case_a),
-                "negative-" + source.stem + "-" + negative.get("format", "legacy"),
+                "negative-"
+                + source.name.replace(".", "-")
+                + "-"
+                + negative.get("format", "legacy"),
                 reports,
                 baseline,
                 owned_items,

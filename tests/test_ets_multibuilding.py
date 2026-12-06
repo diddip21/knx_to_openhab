@@ -31,6 +31,16 @@ def test_committed_synthetic_archive_and_parser_reference_match():
     assert len(parsed["group_addresses"]) == 4
 
 
+@pytest.mark.parametrize("variant", ["added", "removed", "moved"])
+def test_committed_address_changes_are_reproducible_and_rejected(tmp_path, variant):
+    path = FIXTURE.with_name(f"project-{variant}.knxproj")
+    assert path.read_bytes() == project_archive(variant=variant)
+    project = XKNXProj(str(path)).parse()
+    assert len(project["group_addresses"]) == {"added": 5, "removed": 3, "moved": 4}[variant]
+    with pytest.raises(ValueError, match=ERROR):
+        reader.create_building(project)
+
+
 @pytest.mark.parametrize("empty_second", [False, True])
 def test_real_parser_two_buildings_are_rejected_before_address_assignment(tmp_path, empty_second):
     source = tmp_path / "two-buildings.knxproj"

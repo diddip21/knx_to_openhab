@@ -36,6 +36,19 @@ def project_archive(*, empty_second=False, invalid_reference=False, variant="a")
             )
     if variant == "b":
         entries[-1]["name"] = "=EG +RM1 TemperaturNeu:(Ist Temperatur)"
+    elif variant == "added":
+        entries.append(
+            {
+                **entries[-1],
+                "id": 5,
+                "address": 2053,
+                "name": "=EG +RM1 TemperaturZusatz:(Ist Temperatur)",
+            }
+        )
+    elif variant == "removed":
+        entries.pop()
+    elif variant == "moved":
+        entries[-1]["room"] = 1
     members = project_members(entries, per_room_devices=True)
     path = f"{PROJECT}/0.xml"
     root = ET.fromstring(members[path])

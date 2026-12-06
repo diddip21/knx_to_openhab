@@ -254,7 +254,19 @@ def test_multibuilding_preview_and_jobs_fail_without_touching_live_files(
     client, root = catalog_server
     client.format(output_format)
     before = file_snapshot(root)
-    for index, options in enumerate(({}, {}, {"variant": "b"}, {"empty_second": True}, {})):
+    for index, options in enumerate(
+        (
+            {},
+            {},
+            {"variant": "b"},
+            {"variant": "added"},
+            {"variant": "removed"},
+            {"variant": "moved"},
+            {"empty_second": True},
+            {"invalid_reference": True},
+            {},
+        )
+    ):
         source = tmp_path / f"multiple-{index}.knxproj"
         source.write_bytes(project_archive(**options))
         preview = client.request("/api/project/preview", "POST", upload=source)

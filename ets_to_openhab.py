@@ -68,260 +68,266 @@ def general_bool(value, default):
     return default
 
 
-def gen_building(include_yaml_model=False):
-    """Generates a Building from an ETS Project"""
+def get_co_by_functiontext(cos, config_functiontexts, checkwriteflag=True):
+    """
+    Diese Funktion sucht in einer Liste von Kommunikationsobjekten (cos) nach einem bestimmten Funktions-Text.
 
-    def get_co_by_functiontext(cos, config_functiontexts, checkwriteflag=True):
-        """
-        Diese Funktion sucht in einer Liste von Kommunikationsobjekten (cos) nach einem bestimmten Funktions-Text.
+    Args:
+        cos (list): Eine Liste von Kommunikationsobjekten.
+        config_functiontexts (list): Eine Liste von Funktions-Texten, die gesucht werden sollen.
+        checkwriteflag (bool): Ein optionaler Parameter, der angibt, ob das 'write'-Flag überprüft werden soll. Standardmäßig True.
 
-        Args:
-            cos (list): Eine Liste von Kommunikationsobjekten.
-            config_functiontexts (list): Eine Liste von Funktions-Texten, die gesucht werden sollen.
-            checkwriteflag (bool): Ein optionaler Parameter, der angibt, ob das 'write'-Flag überprüft werden soll. Standardmäßig True.
+    Returns:
+        dict or None: Das gefundene Kommunikationsobjekt oder None, wenn keines gefunden wurde.
+    """
+    # Überprüfen, ob Kommunikationsobjekte vorhanden sind
+    if "communication_object" in cos:
+        for co in cos["communication_object"]:
+            # Überprüfen, ob das 'write'-Flag überprüft werden soll und ob es aktiviert ist
+            if checkwriteflag:
+                if "flags" in co:
+                    if "write" in co["flags"]:
+                        if not co["flags"]["write"]:
+                            continue
+            # Überprüfen, ob der Funktions-Text in der Konfiguration vorhanden ist
+            if normalize_string(co["function_text"]) in config_functiontexts:
+                return co
+    return None
 
-        Returns:
-            dict or None: Das gefundene Kommunikationsobjekt oder None, wenn keines gefunden wurde.
-        """
-        # Überprüfen, ob Kommunikationsobjekte vorhanden sind
-        if "communication_object" in cos:
-            for co in cos["communication_object"]:
-                # Überprüfen, ob das 'write'-Flag überprüft werden soll und ob es aktiviert ist
-                if checkwriteflag:
-                    if "flags" in co:
-                        if "write" in co["flags"]:
-                            if not co["flags"]["write"]:
-                                continue
-                # Überprüfen, ob der Funktions-Text in der Konfiguration vorhanden ist
-                if normalize_string(co["function_text"]) in config_functiontexts:
-                    return co
+
+def get_address_from_dco_enhanced(co, config_key, define):
+    """
+    Enhanced search for group addresses with flag and DPT filtering.
+
+    Args:
+        co: Base communication object
+        config_key: Key in the define config (e.g. 'status_suffix')
+        define: Definition from config.json (e.g. config['defines']['dimmer'])
+
+    Returns:
+        dict or None: Found group address or None
+
+    Example:
+        dimmwert_status = get_address_from_dco_enhanced(
+            co,
+            'status_suffix',
+            config['defines']['dimmer']
+        )
+    """
+    # Extract configuration
+    function_texts_key = config_key
+    dpts_key = config_key.replace("_suffix", "_dpts")
+    flags_key = config_key.replace("_suffix", "_flags")
+
+    # Get config values (with fallback to old method)
+    function_texts = define.get(function_texts_key, [])
+    expected_dpts = define.get(dpts_key, None)
+    expected_flags = define.get(flags_key, None)
+
+    # Channel/Text grouping
+    group_channel = co.get("channel")
+    group_text = co.get("text")
+
+    if "device_communication_objects" not in co:
         return None
 
-    def get_address_from_dco_enhanced(co, config_key, define):
-        """
-        Enhanced search for group addresses with flag and DPT filtering.
+    # Collect candidates
+    candidates = []
 
-        Args:
-            co: Base communication object
-            config_key: Key in the define config (e.g. 'status_suffix')
-            define: Definition from config.json (e.g. config['defines']['dimmer'])
+    # Sort candidates by number (ascending) to behave deterministically
+    sorted_dcos = sorted(
+        co["device_communication_objects"],
+        key=lambda x: int(x.get("number", 999999)),
+    )
 
-        Returns:
-            dict or None: Found group address or None
+    for dco in sorted_dcos:
+        # Filter 1: Channel/Text match
+        if group_channel:
+            if group_channel != dco.get("channel"):
+                continue
+        elif group_text:
+            if group_text != dco.get("text"):
+                continue
 
-        Example:
-            dimmwert_status = get_address_from_dco_enhanced(
-                co,
-                'status_suffix',
-                config['defines']['dimmer']
+        # Filter 2: DPT filtering (if defined in config)
+        if expected_dpts:
+            dco_dpst = get_dpt_from_dco(dco)
+            if dco_dpst:
+                if dco_dpst not in expected_dpts:
+                    continue
+            else:
+                continue
+
+        # Filter 3: Flag filtering (if defined in config)
+        if expected_flags:
+            dco_flags = get_co_flags(dco)
+            if not flags_match(dco_flags, expected_flags):
+                continue
+
+        # Filter 4: Function text (only as fallback if neither DPT nor flags are defined)
+        # If DPT or flags are defined, we rely on those instead of function_text
+        if not expected_dpts and not expected_flags:
+            # No DPT/flag filtering - use function_text as primary filter
+            if function_texts:
+                if normalize_string(dco.get("function_text", "")) not in function_texts:
+                    continue
+
+        # Search for group address
+        search_address = [
+            x for x in all_addresses if x["Address"] in dco.get("group_address_links", [])
+        ]
+
+        if search_address:
+            candidates.append(
+                {
+                    "dco": dco,
+                    "addresses": search_address,
+                    "channel_match": (
+                        group_channel == dco.get("channel") if group_channel else False
+                    ),
+                }
             )
-        """
-        # Extract configuration
-        function_texts_key = config_key
-        dpts_key = config_key.replace("_suffix", "_dpts")
-        flags_key = config_key.replace("_suffix", "_flags")
 
-        # Get config values (with fallback to old method)
-        function_texts = define.get(function_texts_key, [])
-        expected_dpts = define.get(dpts_key, None)
-        expected_flags = define.get(flags_key, None)
+    if not candidates:
+        return None
 
-        # Channel/Text grouping
-        group_channel = co.get("channel")
-        group_text = co.get("text")
+    # Prioritization:
+    # 1. Channel match
+    # 2. Fewest linked addresses
+    candidates.sort(key=lambda x: (not x["channel_match"], len(x["addresses"])))
 
-        if "device_communication_objects" not in co:
-            return None
-
-        # Collect candidates
-        candidates = []
-
-        # Sort candidates by number (ascending) to behave deterministically
-        sorted_dcos = sorted(
-            co["device_communication_objects"],
-            key=lambda x: int(x.get("number", 999999)),
+    best_candidate = candidates[0]
+    if len(best_candidate["addresses"]) == 1:
+        return best_candidate["addresses"][0]
+    else:
+        return min(
+            best_candidate["addresses"],
+            key=lambda sa: len(sa.get("communication_object", [])),
         )
 
-        for dco in sorted_dcos:
-            # Filter 1: Channel/Text match
+
+def get_address_from_dco(co, config_functiontexts):
+    """
+    Diese Funktion sucht in einem Kommunikationsobjekt (co) nach einem Funktions-Text und filtert nach Gruppenzugehörigkeit entweder über die Channels oder über den 'text'.
+
+    Args:
+        co (dict): Ein einzelnes Kommunikationsobjekt.
+        config_functiontexts (list): Eine Liste von Funktions-Texten, die gesucht werden sollen.
+
+    Returns:
+        dict or None: Das gefundene Kommunikationsobjekt oder None, wenn keines gefunden wurde.
+    """
+    group_channel = None
+    group_text = None
+    # Verwende "channel" für die Gruppierung oder alternativ "text"
+    if "channel" in co:
+        group_channel = co["channel"]
+    if "text" in co:
+        group_text = co["text"]
+    # Überprüfen, ob "device_communication_objects" im Kommunikationsobjekt vorhanden ist
+    if "device_communication_objects" in co:
+        for y in co["device_communication_objects"]:
+            # Überprüfen, ob der Kanal übereinstimmt (falls vorhanden)
             if group_channel:
-                if group_channel != dco.get("channel"):
+                if group_channel != y["channel"]:
                     continue
-            elif group_text:
-                if group_text != dco.get("text"):
-                    continue
-
-            # Filter 2: DPT filtering (if defined in config)
-            if expected_dpts:
-                dco_dpst = get_dpt_from_dco(dco)
-                if dco_dpst:
-                    if dco_dpst not in expected_dpts:
+            else:
+                # Überprüfen, ob der Text übereinstimmt (falls vorhanden)
+                if group_text:
+                    if group_text != y["text"]:
                         continue
-                else:
-                    continue
+            # Überprüfen, ob der Funktions-Text in der Konfiguration vorhanden ist
+            if normalize_string(y["function_text"]) in config_functiontexts:
+                # Suche nach der Adresse, die mit den Gruppenadressen verknüpft ist
+                search_address = [
+                    x for x in all_addresses if x["Address"] in y["group_address_links"]
+                ]
+                # Wenn genau eine Adresse gefunden wurde, gib sie zurück
+                if len(search_address) == 1:
+                    return search_address[0]
+                # Wenn mehrere Adressen gefunden wurden, wähle die mit den wenigsten Kommunikationsobjekten
+                elif len(search_address) > 1:
+                    lowlenco = 99
+                    lowco = None
+                    for sa in search_address:
+                        if "communication_object" in sa:
+                            if len(sa["communication_object"]) < lowlenco:
+                                lowlenco = len(sa["communication_object"])
+                                lowco = sa
+                    return lowco
+    return None
 
-            # Filter 3: Flag filtering (if defined in config)
-            if expected_flags:
-                dco_flags = get_co_flags(dco)
-                if not flags_match(dco_flags, expected_flags):
-                    continue
 
-            # Filter 4: Function text (only as fallback if neither DPT nor flags are defined)
-            # If DPT or flags are defined, we rely on those instead of function_text
-            if not expected_dpts and not expected_flags:
-                # No DPT/flag filtering - use function_text as primary filter
-                if function_texts:
-                    if normalize_string(dco.get("function_text", "")) not in function_texts:
-                        continue
+def process_description(descriptions, variable):
+    """
+    Process description parts and update corresponding variables.
+    """
+    for key, value in description_values(descriptions).items():
+        if key == "debug":
+            variable["visibility"] = "visibility=[extended_view==ON]"
+        elif key == "icon":
+            variable["icon"] = "<" + value + ">"
+        elif key == "semantic":
+            variable["semantic"] = '["' + value.replace(",", '","') + '"] '
+        elif key == "synonyms":
+            variable["synonyms"] = "{ " + 'synonyms="' + value + '" } '
+        elif key == "name":
+            variable["name"] = value
+    return variable
 
-            # Search for group address
-            search_address = [
-                x for x in all_addresses if x["Address"] in dco.get("group_address_links", [])
-            ]
 
-            if search_address:
-                candidates.append(
-                    {
-                        "dco": dco,
-                        "addresses": search_address,
-                        "channel_match": (
-                            group_channel == dco.get("channel") if group_channel else False
-                        ),
-                    }
-                )
+def generate_floor_configuration(floor, floor_nr):
+    """
+    Generate configuration entries for a floor.
+    """
+    floor_configuration = ""
+    floor_name = floor["Group name"]
+    if config["general"]["FloorNameFromDescription"] and floor["Description"] != "":
+        floor_name = floor["Description"]
+    description = description_parts(floor["Description"])
+    floor_variables = {
+        "visibility": "",
+        "semantic": '["Location"]',
+        "synonyms": "",
+        "icon": "",
+        "name": floor_name,
+    }
+    floor_variables = process_description(description, floor_variables)
 
-        if not candidates:
-            return None
+    floor_configuration += f"Group   map{floor_nr}   \"{floor_variables['name']}\" {floor_variables['icon']} (Base) {floor_variables['semantic']} {floor_variables['synonyms']}\n"
+    # floor_configuration += f"Group:Rollershutter:AVG        map{floor_nr}_Blinds         \"{floor_variables['name']} Jalousie/Rollo\"                      <rollershutter>    (map{floor_nr})                  [\"Blinds\"]         {{stateDescription=\"\"[pattern=\"%.1f %unit%\"]}} \n"
+    # floor_configuration += f"Group:Switch:OR(ON, OFF)       map{floor_nr}_Lights         \"{floor_variables['name']} Beleuchtung\"                         <light>            (map{floor_nr})                  [\"Light\"] \n"
+    # floor_configuration += f"Group:Switch:OR(ON, OFF)       map{floor_nr}_Presence       \"{floor_variables['name']} Präsenz [MAP(presence.map):%s]\"      <presence>         (map{floor_nr},Base)                  [\"Presence\"] \n"
+    # floor_configuration += f"Group:Contact:OR(OPEN, CLOSED) map{floor_nr}_Contacts       \"{floor_variables['name']} Öffnungsmelder\"                      <contact>          (map{floor_nr})                [\"OpenState\"] \n"
+    # floor_configuration += f"Group:Number:Temperature:AVG   map{floor_nr}_Temperature    \"{floor_variables['name']} Ø Temperatur\"                        <temperature>      (map{floor_nr})             [\"Measurement\", \"Temperature\"]        {{stateDescription=\"\"[pattern=\"%.1f %unit%\"]}} \n"
+    return floor_configuration, floor_variables["name"], floor_variables
 
-        # Prioritization:
-        # 1. Channel match
-        # 2. Fewest linked addresses
-        candidates.sort(key=lambda x: (not x["channel_match"], len(x["addresses"])))
 
-        best_candidate = candidates[0]
-        if len(best_candidate["addresses"]) == 1:
-            return best_candidate["addresses"][0]
-        else:
-            return min(
-                best_candidate["addresses"],
-                key=lambda sa: len(sa.get("communication_object", [])),
-            )
+def generate_room_configuration(room, floor_nr, room_nr):
+    """
+    Generate configuration entries for a room.
+    """
+    room_configuration = ""
+    room_name = room["Group name"]
+    if config["general"]["RoomNameFromDescription"] and room["Description"] != "":
+        room_name = room["Description"]
+    # room_name_original = room_name
+    description = description_parts(room["Description"])
+    room_variables = {
+        "visibility": "",
+        "semantic": f'["Room", "{room_name}"]' if room_name else '["Room"]',
+        "icon": "",
+        "synonyms": "",
+        "name": room_name,
+    }
+    room_variables = process_description(description, room_variables)
 
-    def get_address_from_dco(co, config_functiontexts):
-        """
-        Diese Funktion sucht in einem Kommunikationsobjekt (co) nach einem Funktions-Text und filtert nach Gruppenzugehörigkeit entweder über die Channels oder über den 'text'.
+    room_configuration += f"Group   map{floor_nr}_{room_nr}   \"{room_variables['name']}\"  {room_variables['icon']}  (map{floor_nr})   {room_variables['semantic']} {room_variables['synonyms']}\n"
+    return room_configuration, room_variables["name"], room_variables
 
-        Args:
-            co (dict): Ein einzelnes Kommunikationsobjekt.
-            config_functiontexts (list): Eine Liste von Funktions-Texten, die gesucht werden sollen.
 
-        Returns:
-            dict or None: Das gefundene Kommunikationsobjekt oder None, wenn keines gefunden wurde.
-        """
-        group_channel = None
-        group_text = None
-        # Verwende "channel" für die Gruppierung oder alternativ "text"
-        if "channel" in co:
-            group_channel = co["channel"]
-        if "text" in co:
-            group_text = co["text"]
-        # Überprüfen, ob "device_communication_objects" im Kommunikationsobjekt vorhanden ist
-        if "device_communication_objects" in co:
-            for y in co["device_communication_objects"]:
-                # Überprüfen, ob der Kanal übereinstimmt (falls vorhanden)
-                if group_channel:
-                    if group_channel != y["channel"]:
-                        continue
-                else:
-                    # Überprüfen, ob der Text übereinstimmt (falls vorhanden)
-                    if group_text:
-                        if group_text != y["text"]:
-                            continue
-                # Überprüfen, ob der Funktions-Text in der Konfiguration vorhanden ist
-                if normalize_string(y["function_text"]) in config_functiontexts:
-                    # Suche nach der Adresse, die mit den Gruppenadressen verknüpft ist
-                    search_address = [
-                        x for x in all_addresses if x["Address"] in y["group_address_links"]
-                    ]
-                    # Wenn genau eine Adresse gefunden wurde, gib sie zurück
-                    if len(search_address) == 1:
-                        return search_address[0]
-                    # Wenn mehrere Adressen gefunden wurden, wähle die mit den wenigsten Kommunikationsobjekten
-                    elif len(search_address) > 1:
-                        lowlenco = 99
-                        lowco = None
-                        for sa in search_address:
-                            if "communication_object" in sa:
-                                if len(sa["communication_object"]) < lowlenco:
-                                    lowlenco = len(sa["communication_object"])
-                                    lowco = sa
-                        return lowco
-        return None
-
-    def process_description(descriptions, variable):
-        """
-        Process description parts and update corresponding variables.
-        """
-        for key, value in description_values(descriptions).items():
-            if key == "debug":
-                variable["visibility"] = "visibility=[extended_view==ON]"
-            elif key == "icon":
-                variable["icon"] = "<" + value + ">"
-            elif key == "semantic":
-                variable["semantic"] = '["' + value.replace(",", '","') + '"] '
-            elif key == "synonyms":
-                variable["synonyms"] = "{ " + 'synonyms="' + value + '" } '
-            elif key == "name":
-                variable["name"] = value
-        return variable
-
-    def generate_floor_configuration(floor, floor_nr):
-        """
-        Generate configuration entries for a floor.
-        """
-        floor_configuration = ""
-        floor_name = floor["Group name"]
-        if config["general"]["FloorNameFromDescription"] and floor["Description"] != "":
-            floor_name = floor["Description"]
-        description = description_parts(floor["Description"])
-        floor_variables = {
-            "visibility": "",
-            "semantic": '["Location"]',
-            "synonyms": "",
-            "icon": "",
-            "name": floor_name,
-        }
-        floor_variables = process_description(description, floor_variables)
-
-        floor_configuration += f"Group   map{floor_nr}   \"{floor_variables['name']}\" {floor_variables['icon']} (Base) {floor_variables['semantic']} {floor_variables['synonyms']}\n"
-        # floor_configuration += f"Group:Rollershutter:AVG        map{floor_nr}_Blinds         \"{floor_variables['name']} Jalousie/Rollo\"                      <rollershutter>    (map{floor_nr})                  [\"Blinds\"]         {{stateDescription=\"\"[pattern=\"%.1f %unit%\"]}} \n"
-        # floor_configuration += f"Group:Switch:OR(ON, OFF)       map{floor_nr}_Lights         \"{floor_variables['name']} Beleuchtung\"                         <light>            (map{floor_nr})                  [\"Light\"] \n"
-        # floor_configuration += f"Group:Switch:OR(ON, OFF)       map{floor_nr}_Presence       \"{floor_variables['name']} Präsenz [MAP(presence.map):%s]\"      <presence>         (map{floor_nr},Base)                  [\"Presence\"] \n"
-        # floor_configuration += f"Group:Contact:OR(OPEN, CLOSED) map{floor_nr}_Contacts       \"{floor_variables['name']} Öffnungsmelder\"                      <contact>          (map{floor_nr})                [\"OpenState\"] \n"
-        # floor_configuration += f"Group:Number:Temperature:AVG   map{floor_nr}_Temperature    \"{floor_variables['name']} Ø Temperatur\"                        <temperature>      (map{floor_nr})             [\"Measurement\", \"Temperature\"]        {{stateDescription=\"\"[pattern=\"%.1f %unit%\"]}} \n"
-        return floor_configuration, floor_variables["name"], floor_variables
-
-    def generate_room_configuration(room, floor_nr, room_nr):
-        """
-        Generate configuration entries for a room.
-        """
-        room_configuration = ""
-        room_name = room["Group name"]
-        if config["general"]["RoomNameFromDescription"] and room["Description"] != "":
-            room_name = room["Description"]
-        # room_name_original = room_name
-        description = description_parts(room["Description"])
-        room_variables = {
-            "visibility": "",
-            "semantic": f'["Room", "{room_name}"]' if room_name else '["Room"]',
-            "icon": "",
-            "synonyms": "",
-            "name": room_name,
-        }
-        room_variables = process_description(description, room_variables)
-
-        room_configuration += f"Group   map{floor_nr}_{room_nr}   \"{room_variables['name']}\"  {room_variables['icon']}  (map{floor_nr})   {room_variables['semantic']} {room_variables['synonyms']}\n"
-        return room_configuration, room_variables["name"], room_variables
+def gen_building(include_yaml_model=False):
+    """Generates a Building from an ETS Project"""
 
     items = ""
     sitemap = ""

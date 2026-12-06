@@ -82,7 +82,14 @@ elif command == "install":
     sys.exit(subprocess.call(["/usr/bin/install", *rewritten]))
 elif command == "mktemp":
     if len(args) == 3 and args[1] == "-d" and ".knxoh-preflight." in args[2]:
-        target = local(args[2])
+        # /tmp has a sticky writable ancestor, so the real preflight can choose
+        # / as its trusted same-filesystem anchor. Map only that exact template
+        # into the fixture; never create a probe on the actual host root.
+        if args[2] == "/.knxoh-preflight.XXXXXX":
+            target = root / "probes/.knxoh-preflight.XXXXXX"
+            target.parent.mkdir(exist_ok=True)
+        else:
+            target = local(args[2])
         print(tempfile.mkdtemp(prefix=".knxoh-preflight.", dir=target.parent))
         sys.exit(0)
     if len(args) != 2 or "XXXXXX" not in args[1]:

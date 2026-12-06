@@ -154,10 +154,23 @@ def main():
     # modified or replaced. Remove only our injected conflict before retry.
     conflict = DATA / "jobs/synthetic.knxproj"
     conflict.parent.mkdir(parents=True)
+    subprocess.run(["groupadd", "-r", "knxohui"], check=True)
+    subprocess.run(
+        ["useradd", "-r", "-g", "knxohui", "-s", "/usr/sbin/nologin", "knxohui"], check=True
+    )
+    for path in (DATA, conflict.parent):
+        shutil.chown(path, user="knxohui", group="knxohui")
+    managed = Path("/etc/systemd/system") / UNIT
+    managed.write_text(
+        "# Managed by knx_to_openhab installer\n[Service]\nExecStart=/bin/sleep infinity\n"
+    )
+    subprocess.run(["systemctl", "daemon-reload"], check=True)
+    subprocess.run(["systemctl", "start", UNIT], check=True)
     conflict.symlink_to("/dev/null")
     log, failed_status = repair("migration-failure", False)
     assert "Migrating configuration, jobs, staging data and backups" in log
     assert "Setup script failed" in log and "restoring services" in log
+    assert "ActiveState=active" in state()[UNIT]
     assert upload.read_bytes() == b"synthetic upload\x00\xff\n"
     assert legacy_backup.read_bytes() == b"synthetic backup\x00\xff\n"
     with (DATA / "updater.lock").open("a") as lock:

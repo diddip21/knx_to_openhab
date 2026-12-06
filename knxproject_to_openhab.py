@@ -79,6 +79,18 @@ def create_building(project: KNXProject) -> list[dict[str, Any]]:
         logger.error("'locations' is empty.")
         raise ValueError("'locations' is empty.")
 
+    # CLI, Web jobs and both previews share this boundary. Downstream item IDs
+    # and room matching have no building scope, and callers consume house[0].
+    # Reject even an empty second building before address assignment or export.
+    building_count = sum(
+        location["type"] in ("Building", "BuildingPart") for location in locations.values()
+    )
+    if building_count > 1:
+        raise ValueError(
+            f"Multiple buildings are not supported (found {building_count}). "
+            "Export a separate single-building project. No openHAB output was generated."
+        )
+
     buildings: list[dict[str, Any]] = []
     for loc in locations.values():
         building: dict[str, Any] = {"floors": []}

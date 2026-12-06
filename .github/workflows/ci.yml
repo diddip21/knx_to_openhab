@@ -93,6 +93,48 @@ jobs:
         run: |
           mypy .
 
+  web-update-acceptance:
+    name: Web update / transactional rollback
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /tmp/knxoh-update-browsers
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies and Chromium
+        run: |
+          python -m pip install -r requirements-dev.txt
+          playwright install --with-deps chromium
+
+      - name: Exercise browser, worker and transactional updater
+        run: |
+          # Root-owned temporary ancestors exercise the unchanged maintenance-lock
+          # policy. All service actions go through the fixture's strict adapter.
+          sudo -n env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" \
+            KNXOH_RUN_UPDATE_E2E=1 "$(command -v pytest)" \
+            tests/update_e2e/ -v -m ui --browser=chromium --tb=short \
+            --screenshot=only-on-failure --tracing=retain-on-failure \
+            --junitxml=test-results/web-update.xml
+
+      - name: Upload synthetic updater diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-update-acceptance
+          path: test-results/
+          if-no-files-found: warn
+
   ui-tests:
     name: UI Tests (Playwright)
     runs-on: ubuntu-latest

@@ -1,0 +1,196 @@
+{
+  "info": {
+    "project_id": "P-0001",
+    "name": "Synthetic Catalog",
+    "last_modified": null,
+    "group_address_style": "ThreeLevel",
+    "guid": "00000000-0000-0000-0000-000000000001",
+    "created_by": "Synthetic test builder",
+    "schema_version": "20",
+    "tool_version": "1.0",
+    "language_code": null
+  },
+  "communication_objects": {
+    "1.1.1/O-1_R-1": {"name": "Licht", "number": 1, "text": "Licht", "function_text": "Schalten", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Licht", "dpts": [{"main": 1, "sub": 1}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/1"], "dpas": null, "text_parameter": null},
+    "1.1.1/O-2_R-1": {"name": "Temperatur", "number": 2, "text": "Temperatur", "function_text": "Ist Temperatur", "description": "", "device_address": "1.1.1", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-1-Temperatur", "dpts": [{"main": 9, "sub": 1}], "object_size": "2 Bytes", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/2"], "dpas": null, "text_parameter": null},
+    "1.1.2/O-3_R-1": {"name": "Licht", "number": 3, "text": "Licht", "function_text": "Schalten", "description": "", "device_address": "1.1.2", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Licht", "dpts": [{"main": 1, "sub": 1}], "object_size": "1 Bit", "flags": {"read": false, "write": true, "communication": true, "update": false, "read_on_init": false, "transmit": false}, "group_address_links": ["1/0/3"], "dpas": null, "text_parameter": null},
+    "1.1.2/O-4_R-1": {"name": "Temperatur", "number": 4, "text": "Temperatur", "function_text": "Ist Temperatur", "description": "", "device_address": "1.1.2", "device_application": "M-FFFF_A-0001-01-0000", "module_def": null, "channel": "CH-2-Temperatur", "dpts": [{"main": 9, "sub": 1}], "object_size": "2 Bytes", "flags": {"read": true, "write": false, "communication": true, "update": false, "read_on_init": false, "transmit": true}, "group_address_links": ["1/0/4"], "dpas": null, "text_parameter": null}
+  },
+  "topology": {
+    "1": {
+      "name": "Test area",
+      "description": null,
+      "lines": {
+        "1": {
+          "name": "Test line",
+          "description": null,
+          "devices": ["1.1.1", "1.1.2"],
+          "medium_type": "Twisted Pair (TP)"
+        }
+      }
+    }
+  },
+  "devices": {
+    "1.1.1": {
+      "name": "Test device 1",
+      "hardware_name": "KNX IP Interface",
+      "order_number": "SYNTHETIC",
+      "description": "192.0.2.1",
+      "manufacturer_name": "Synthetic",
+      "individual_address": "1.1.1",
+      "application": "M-FFFF_A-0001-01-0000",
+      "project_uid": null,
+      "product_id": "M-FFFF_P-1",
+      "hardware_id": "M-FFFF_H-1",
+      "hardware_program_id": "M-FFFF_H-1_HP-1",
+      "space_id": "R-1",
+      "trade_id": null,
+      "communication_object_ids": ["1.1.1/O-1_R-1", "1.1.1/O-2_R-1"],
+      "channels": {},
+      "group_object_tree": [],
+      "serial_number": "",
+      "last_download": null,
+      "individual_address_loaded": false,
+      "application_program_loaded": false,
+      "communication_part_loaded": false,
+      "medium_config_loaded": false,
+      "parameters_loaded": false
+    },
+    "1.1.2": {
+      "name": "Test device 2",
+      "hardware_name": "Synthetic temperature inputs",
+      "order_number": "SYNTHETIC-INPUT",
+      "description": "Synthetic temperature inputs",
+      "manufacturer_name": "Synthetic",
+      "individual_address": "1.1.2",
+      "application": "M-FFFF_A-0001-01-0000",
+      "project_uid": null,
+      "product_id": "M-FFFF_P-2",
+      "hardware_id": "M-FFFF_H-1",
+      "hardware_program_id": "M-FFFF_H-1_HP-1",
+      "space_id": "R-2",
+      "trade_id": null,
+      "communication_object_ids": ["1.1.2/O-3_R-1", "1.1.2/O-4_R-1"],
+      "channels": {},
+      "group_object_tree": [],
+      "serial_number": "",
+      "last_download": null,
+      "individual_address_loaded": false,
+      "application_program_loaded": false,
+      "communication_part_loaded": false,
+      "medium_config_loaded": false,
+      "parameters_loaded": false
+    }
+  },
+  "group_addresses": {
+    "1/0/1": {"name": "=EG +RM1 Licht:(Schalten)", "identifier": "GA-1", "raw_address": 2049, "address": "1/0/1", "project_uid": null, "dpt": {"main": 1, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-1_R-1"], "description": "", "comment": ""},
+    "1/0/2": {"name": "=EG +RM1 Temperatur:(Ist Temperatur)", "identifier": "GA-2", "raw_address": 2050, "address": "1/0/2", "project_uid": null, "dpt": {"main": 9, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.1/O-2_R-1"], "description": "", "comment": ""},
+    "1/0/3": {"name": "=EG +RM1 Licht:(Schalten)", "identifier": "GA-3", "raw_address": 2051, "address": "1/0/3", "project_uid": null, "dpt": {"main": 1, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.2/O-3_R-1"], "description": "", "comment": ""},
+    "1/0/4": {"name": "=EG +RM1 Temperatur:(Ist Temperatur)", "identifier": "GA-4", "raw_address": 2052, "address": "1/0/4", "project_uid": null, "dpt": {"main": 9, "sub": 1}, "data_secure": false, "communication_object_ids": ["1.1.2/O-4_R-1"], "description": "", "comment": ""}
+  },
+  "group_ranges": {
+    "1": {
+      "name": "=EG",
+      "address_start": 2048,
+      "address_end": 4095,
+      "group_addresses": [],
+      "comment": "",
+      "group_ranges": {
+        "1/0": {
+          "name": "+RM1",
+          "address_start": 2048,
+          "address_end": 2303,
+          "group_addresses": ["1/0/1", "1/0/2", "1/0/3", "1/0/4"],
+          "comment": "",
+          "group_ranges": {}
+        }
+      }
+    }
+  },
+  "locations": {
+    "Haus A": {
+      "type": "Building",
+      "identifier": "B-1",
+      "name": "Haus A",
+      "usage_id": null,
+      "usage_text": "",
+      "number": "",
+      "description": "Entirely invented test building",
+      "project_uid": null,
+      "devices": [],
+      "spaces": {
+        "=EG": {
+          "type": "Floor",
+          "identifier": "F-0",
+          "name": "=EG",
+          "usage_id": null,
+          "usage_text": "",
+          "number": "",
+          "description": "EG",
+          "project_uid": null,
+          "devices": [],
+          "spaces": {
+            "+RM1": {
+              "type": "Room",
+              "identifier": "R-1",
+              "name": "+RM1",
+              "usage_id": null,
+              "usage_text": "",
+              "number": "",
+              "description": "Test room 1",
+              "project_uid": null,
+              "devices": ["1.1.1"],
+              "spaces": {},
+              "functions": []
+            }
+          },
+          "functions": []
+        }
+      },
+      "functions": []
+    },
+    "Haus B": {
+      "type": "Building",
+      "identifier": "B-2",
+      "name": "Haus B",
+      "usage_id": null,
+      "usage_text": "",
+      "number": "",
+      "description": "Entirely invented second building",
+      "project_uid": null,
+      "devices": [],
+      "spaces": {
+        "=EG": {
+          "type": "Floor",
+          "identifier": "F-2",
+          "name": "=EG",
+          "usage_id": null,
+          "usage_text": "",
+          "number": "",
+          "description": "EG",
+          "project_uid": null,
+          "devices": [],
+          "spaces": {
+            "+RM1": {
+              "type": "Room",
+              "identifier": "R-2",
+              "name": "+RM1",
+              "usage_id": null,
+              "usage_text": "",
+              "number": "",
+              "description": "Test room 1",
+              "project_uid": null,
+              "devices": ["1.1.2"],
+              "spaces": {},
+              "functions": []
+            }
+          },
+          "functions": []
+        }
+      },
+      "functions": []
+    }
+  },
+  "trades": [],
+  "functions": {}
+}

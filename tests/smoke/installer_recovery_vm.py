@@ -206,6 +206,27 @@ def main():
         with (DATA / "updater.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         repeats.append({"before": before, "after": after, "preserved": True})
+    # Preserve the administrator's mask, matching the established #87 contract.
+    # Full repair may repair other units, but must never unmask/start this timer.
+    timer = "knxohui-backup-cleanup.timer"
+    timer_path = Path("/etc/systemd/system") / timer
+    timer_contents = timer_path.read_bytes()
+    subprocess.run(["systemctl", "stop", timer], check=True)
+    timer_path.unlink()
+    subprocess.run(["systemctl", "mask", timer], check=True)
+    subprocess.run(["systemctl", "daemon-reload"], check=True)
+    assert timer_path.is_symlink() and os.readlink(timer_path) == "/dev/null"
+    log, mask_status = repair("administrator-masked-timer", True)
+    assert "Preserving the administrator-masked unit" in log
+    assert timer_path.is_symlink() and os.readlink(timer_path) == "/dev/null"
+    assert "LoadState=masked" in state()[timer]
+    assert "ActiveState=inactive" in state()[timer]
+    assert snapshot(paths) == baseline
+    healthy()
+    subprocess.run(["systemctl", "unmask", timer], check=True)
+    timer_path.write_bytes(timer_contents)
+    subprocess.run(["systemctl", "daemon-reload"], check=True)
+    subprocess.run(["systemctl", "start", timer], check=True)
     (REPORT / "result.json").write_text(
         json.dumps(
             {
@@ -215,6 +236,7 @@ def main():
                 "collisions": collisions,
                 "migration_failure_exit": failed_status,
                 "repeated_repairs": repeats,
+                "administrator_mask": {"exit": mask_status, "preserved": True, "started": False},
                 "preserved_sha256": baseline,
             },
             indent=2,

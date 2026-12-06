@@ -4,6 +4,7 @@ import logging
 import os
 import re
 import shutil
+from dataclasses import dataclass, field
 from typing import Any
 
 from config import config, datapoint_mappings, normalize_string
@@ -326,623 +327,684 @@ def generate_room_configuration(room, floor_nr, room_nr):
     return room_configuration, room_variables["name"], room_variables
 
 
-def gen_building(include_yaml_model=False):
-    """Generates a Building from an ETS Project"""
+@dataclass
+class _GenerationOutput:
+    """Per-call output and accessory counter; legacy address/export globals remain shared."""
 
-    items = ""
-    sitemap = ""
-    things = ""
-    yaml_model = new_model(PRJ_NAME, GWIP, config.get("sitemap_label", "MiCasa"))
-    yaml_sitemap_widgets = yaml_model["sitemaps"]["knx"]["widgets"]
-    floor_nr = 0
-    homekit_bridges = bridge_count(config.get("general", {}))
-    homekit_accessories = 0
+    items: str = ""
+    sitemap: str = ""
+    things: str = ""
+    yaml_model: dict[str, Any] = field(
+        default_factory=lambda: new_model(PRJ_NAME, GWIP, config.get("sitemap_label", "MiCasa"))
+    )
+    homekit_bridges: int = field(default_factory=lambda: bridge_count(config.get("general", {})))
+    homekit_accessories: int = 0
 
-    def next_homekit_instance():
+    def next_homekit_instance(self):
         """Allocate once per accessory root, never per group characteristic."""
-        nonlocal homekit_accessories
-        homekit_accessories += 1
-        if homekit_bridges == 1:
-            if homekit_accessories == HOMEKIT_MAX_ACCESSORIES_PER_INSTANCE + 1:
+        self.homekit_accessories += 1
+        if self.homekit_bridges == 1:
+            if self.homekit_accessories == HOMEKIT_MAX_ACCESSORIES_PER_INSTANCE + 1:
                 logger.warning(
                     "HomeKit: more than %s accessories remain on bridge 1; check bridge capacity "
                     "and configure homekit_bridge_count only for existing bridges",
                     HOMEKIT_MAX_ACCESSORIES_PER_INSTANCE,
                 )
             return 1
-        instance = (homekit_accessories - 1) // HOMEKIT_MAX_ACCESSORIES_PER_INSTANCE + 1
-        if instance > homekit_bridges:
+        instance = (self.homekit_accessories - 1) // HOMEKIT_MAX_ACCESSORIES_PER_INSTANCE + 1
+        if instance > self.homekit_bridges:
             raise ValueError(
-                f"HomeKit bridge capacity exceeded ({homekit_bridges} bridges × "
+                f"HomeKit bridge capacity exceeded ({self.homekit_bridges} bridges × "
                 f"{HOMEKIT_MAX_ACCESSORIES_PER_INSTANCE} accessories); configure additional "
                 "existing bridges or reduce HomeKit accessories"
             )
         return instance
 
-    for floor in floors:
-        floor_nr += 1
-        floor_configuration, floor_name, floor_variables = generate_floor_configuration(
-            floor, floor_nr
-        )
-        items += floor_configuration
-        sitemap += f'Frame label="{floor_name}" {{\n'
-        floor_item: dict[str, Any] = {
-            "type": "Group",
-            "label": floor_variables["name"],
-            "icon": normalize_icon(floor_variables["icon"]),
-            "groups": ["Base"],
-            "tags": parse_tags(floor_variables["semantic"]),
-            "metadata": parse_metadata(floor_variables["synonyms"]),
-        }
-        add_item(yaml_model, f"map{floor_nr}", floor_item)
-        yaml_floor_widget: dict[str, Any] = {
-            "type": "Frame",
-            "label": floor_name,
-            "widgets": [],
-        }
-        yaml_sitemap_widgets.append(yaml_floor_widget)
 
-        room_nr = 0
-        for room in floor["rooms"]:
-            room_nr += 1
-            room_configuration, room_name, room_variables = generate_room_configuration(
-                room, floor_nr, room_nr
-            )
-            items += room_configuration
-            sitemap += f"     Group item=map{floor_nr}_{room_nr} {room_variables['visibility']} label=\"{room_name}\" "
-            group = ""
-            room_item: dict[str, Any] = {
-                "type": "Group",
-                "label": room_variables["name"],
-                "icon": normalize_icon(room_variables["icon"]),
-                "groups": [f"map{floor_nr}"],
-                "tags": parse_tags(room_variables["semantic"]),
-                "metadata": parse_metadata(room_variables["synonyms"]),
-            }
-            room_item_name = f"map{floor_nr}_{room_nr}"
-            add_item(yaml_model, room_item_name, room_item)
-            yaml_room_widget: dict[str, Any] = {
-                "type": "Group",
-                "item": room_item_name,
-                "label": room_name,
-            }
-            if visibility := parse_visibility(room_variables["visibility"]):
-                yaml_room_widget["visibility"] = visibility
-            yaml_floor_widget["widgets"].append(yaml_room_widget)
+@dataclass
+class _RoomOutput:
+    name: str
+    widget: dict[str, Any]
+    group: str = ""
 
-            addresses = room["Addresses"]
-            logger.debug("Room: %s and %s Adresses", room_name, len(addresses))
-            # the loop has to be executed twice.
-            # - during the first run, all GAs are processed which can have a reference to another GA (e.g. a switch with status feedback)
-            #   and also all GAs which can not have a reference to another GA. (e.g. temperatures)
-            # - during the second run, all not marked componentes are processed directly with no reference check
-            for run in range(3):
-                for i in range(len(addresses)):
 
-                    address = room["Addresses"][i]
-                    # in the second run: only process not already used addresses
-                    # if run > 0:
-                    if not any(item["Address"] == address["Address"] for item in all_addresses):
-                        # if address['Address'] not in all_addresses:
-                        continue
-                    if address["Address"] == "3/1/11":
-                        logger.debug("Adress found - Breakpoint?")
+@dataclass
+class _AddressGeneration:
+    """Values passed from recognition through metadata preparation to emission."""
 
-                    used = False
-                    auto_add = False
-                    item_icon = None
-                    co = None
-                    sitemap_type = "Default"
-                    metadata = ""
-                    meta_homekit = ""
-                    meta_alexa = ""
-                    semantic_info = ""
-                    # lovely_name = ' '.join(address['Group name'].replace(house[floor_nr]['rooms'][room_nr]['Group name'],'').replace(house[floor_nr]['Group name'],'').split())
-                    lovely_name = address["Group name"]
-                    item_label = lovely_name
-                    item_type = ""
-                    thing_address_info = ""
-                    description = description_parts(address["Description"])
-                    equipment = ""
-                    equip_homekit = ""
-                    equip_alexa = ""
-                    homekit_equipment_options = []
-                    grp_metadata = ""
-                    floor_grp = None
-                    define = None
+    output: _GenerationOutput
+    room_output: _RoomOutput
+    address: dict[str, Any]
+    floor: dict[str, Any]
+    room: dict[str, Any]
+    floor_nr: int
+    room_nr: int
+    used: bool = False
+    auto_add: bool = False
+    item_icon: Any = None
+    co: Any = None
+    sitemap_type: str = "Default"
+    metadata: str = ""
+    meta_homekit: str = ""
+    meta_alexa: str = ""
+    semantic_info: str = ""
+    lovely_name: str = ""
+    item_label: str = ""
+    item_type: str = ""
+    thing_address_info: str = ""
+    description: Any = None
+    equipment: str = ""
+    equip_homekit: str = ""
+    equip_alexa: str = ""
+    homekit_equipment_options: list[str] = field(default_factory=list)
+    grp_metadata: str = ""
+    floor_grp: Any = None
+    define: Any = None
+    item_name: str = ""
+    item_variables: dict[str, Any] = field(default_factory=dict)
+    synonyms: str = ""
+    channel_uid: str = ""
 
-                    # print(f"--- processing: {lovely_name}")
-                    # print(address)
 
-                    if "ignore" in description:
-                        continue
-
-                    shortened_name = " ".join(
-                        address["Group name"]
-                        .replace(room["Group name"], "")
-                        .replace(room["name_short"], "")
-                        .replace(floor["Group name"], "")
-                        .replace(floor["name_short"], "")
-                        .split()
-                    )
-                    item_name = f"i_{floor['name_short']}_{room['name_short']}_{shortened_name}"
-                    item_name = item_name.translate(config["special_char_map"])
-                    item_name = re.sub(pattern_items_Name, "", item_name)
-                    if run == 0:
-                        # dimmer
-                        if address["DatapointType"] == get_datapoint_type("dimmer"):
-                            define = config["defines"]["dimmer"]
-                            # bol = [x for x in define['absolut_suffix'] if x in address['Group name']]
-                            co = get_co_by_functiontext(address, define["absolut_suffix"])
-                            if not co:
-                                continue
-
-                            basename = address["Group name"]
-                            dimmwert_status = get_address_from_dco_enhanced(
-                                co, "status_suffix", define
-                            )
-                            for drop_name in define["drop"]:
-                                drop_addr = data_of_name(
-                                    all_addresses,
-                                    basename,
-                                    drop_name,
-                                    define["absolut_suffix"],
-                                )
-                                if drop_addr:
-                                    used_addresses.append(drop_addr["Address"])
-                            relative_option = ""
-                            switch_option = ""
-                            switch_option_status = ""
-                            if dimmwert_status:
-                                used = True
-                                used_addresses.append(dimmwert_status["Address"])
-                                relative_command = get_address_from_dco_enhanced(
-                                    co, "relativ_suffix", define
-                                )
-                                if relative_command:
-                                    used_addresses.append(relative_command["Address"])
-                                    relative_option = (
-                                        f", increaseDecrease=\"{relative_command['Address']}\""
-                                    )
-                                switch_command = get_address_from_dco_enhanced(
-                                    co, "switch_suffix", define
-                                )
-                                if switch_command:
-                                    used_addresses.append(switch_command["Address"])
-                                    switch_status_command = get_address_from_dco_enhanced(
-                                        co, "switch_status_suffix", define
-                                    )
-                                    if switch_status_command:
-                                        used_addresses.append(switch_status_command["Address"])
-                                        switch_option_status = (
-                                            f"+<{switch_status_command['Address']}"
-                                        )
-                                    switch_option = f", switch=\"{switch_command['Address']}{switch_option_status}\""
-
-                                auto_add = True
-                                item_type = "Dimmer"
-                                thing_address_info = f"position=\"{address['Address']}+<{dimmwert_status['Address']}\"{switch_option}{relative_option}"
-                                equipment = "Lightbulb"
-                                semantic_info = '["Light"]'
-                                item_icon = "light"
-                                if B_HOMEKIT:
-                                    meta_homekit = ', homekit="Lighting, Lighting.Brightness"'
-                                if B_ALEXA:
-                                    meta_alexa = ', alexa = "Light"'
-                            else:
-                                logger.warning(
-                                    "incomplete dimmer: %s / %s",
-                                    basename,
-                                    address["Address"],
-                                )
-                                partial_dimmers.append(
-                                    {
-                                        "name": basename,
-                                        "address": address["Address"],
-                                        "dpt": address.get("DatapointType"),
-                                    }
-                                )
-
-                        # rollos / jalousien
-                        elif address["DatapointType"] == get_datapoint_type("rollershutter"):
-                            define = config["defines"]["rollershutter"]
-                            co = get_co_by_functiontext(address, define["up_down_suffix"])
-                            if not co:
-                                continue
-
-                            basename = address["Group name"]
-                            fahren_auf_ab = address
-                            for drop_name in define["drop"]:
-                                drop_addr = data_of_name(
-                                    all_addresses,
-                                    basename,
-                                    drop_name,
-                                    define["up_down_suffix"],
-                                )
-                                if drop_addr:
-                                    used_addresses.append(drop_addr["Address"])
-                            option_stop = ""
-                            option_position = ""
-                            option_position_absolute = ""
-                            option_position_status = ""
-                            if fahren_auf_ab:
-                                used_addresses.append(fahren_auf_ab["Address"])
-                                fahren_stop = get_address_from_dco_enhanced(
-                                    co, "stop_suffix", define
-                                )
-                                if fahren_stop:
-                                    used_addresses.append(fahren_stop["Address"])
-                                    option_stop = f", stopMove=\"{fahren_stop['Address']}\""
-                                absolute_position = get_address_from_dco_enhanced(
-                                    co, "absolute_position_suffix", define
-                                )
-                                absolute_position_status = get_address_from_dco_enhanced(
-                                    co, "status_suffix", define
-                                )
-                                if absolute_position or absolute_position_status:
-                                    if absolute_position:
-                                        used_addresses.append(absolute_position["Address"])
-                                        option_position_absolute = f"{absolute_position['Address']}"
-                                    if absolute_position_status:
-                                        used_addresses.append(absolute_position_status["Address"])
-                                        if absolute_position:
-                                            option_position_status = (
-                                                f"+<{absolute_position_status['Address']}"
-                                            )
-                                        else:
-                                            option_position_status = (
-                                                f"<{absolute_position_status['Address']}"
-                                            )
-                                    option_position = f', position="{option_position_absolute}{option_position_status}"'
-
-                                auto_add = True
-                                item_type = "Rollershutter"
-                                thing_address_info = f"upDown=\"{fahren_auf_ab['Address']}\"{option_stop}{option_position}"
-                                equipment = "Blinds"
-                                semantic_info = '["Blinds"]'
-                                item_icon = "rollershutter"
-                                if B_HOMEKIT:
-                                    equip_homekit = 'homekit = "WindowCovering"'
-                                    meta_homekit = ', homekit = "CurrentPosition, TargetPosition, PositionState"'
-                                    homekit_general = config.get("general", {})
-                                    homekit_equipment_options = []
-                                    if general_bool(homekit_general.get(HOMEKIT_KEY_EXTENTS), True):
-                                        homekit_equipment_options.append(
-                                            "sendUpDownForExtents=true"
-                                        )
-                                    if general_bool(homekit_general.get(HOMEKIT_KEY_STOP), False):
-                                        homekit_equipment_options.append("stop=true")
-                                    if general_bool(
-                                        homekit_general.get(HOMEKIT_KEY_STOP_SAME_DIRECTION),
-                                        False,
-                                    ):
-                                        homekit_equipment_options.append("stopSameDirection=true")
-                                if B_ALEXA:
-                                    equip_alexa = 'alexa = "Blind"'
-                                    meta_alexa = ', alexa = "PositionState"'
-                            else:
-                                logger.error("incomplete rollershutter: %s", basename)
-
-                        # Heizung
-                        elif address["DatapointType"] in (
-                            get_datapoint_type("heating"),
-                            get_datapoint_type("heating_mode"),
-                        ):
-                            define = config["defines"]["heating"]
-                            co = get_co_by_functiontext(address, define["level_suffix"])
-                            if not co:
-                                continue
-                            basename = address["Group name"]
-                            betriebsmodus = address
-                            option_status_betriebsmodus = ""
-                            if betriebsmodus:
-                                used_addresses.append(betriebsmodus["Address"])
-                                betriebsmodus_status = get_address_from_dco_enhanced(
-                                    co, "status_level_suffix", define
-                                )
-                                if betriebsmodus_status:
-                                    used_addresses.append(betriebsmodus_status["Address"])
-                                    option_status_betriebsmodus = (
-                                        f"+<{betriebsmodus_status['Address']}"
-                                    )
-                                auto_add = True
-                                item_type = "Number:Dimensionless"
-                                ga = "5.010"
-                                if address["DatapointType"] == "DPST-20-102":
-                                    item_type = "Number"
-                                    ga = "20.102"
-                                thing_address_info = (
-                                    f"ga=\"{ga}:{address['Address']}{option_status_betriebsmodus}\""
-                                )
-                                item_label = f"{lovely_name}"
-                                equipment = "HVAC"
-                                if B_HOMEKIT:
-                                    equip_homekit = 'homekit = "Thermostat"'
-                                    meta_homekit = ', homekit = "CurrentHeatingCoolingMode, TargetHeatingCoolingMode" [OFF="4", HEAT="1", COOL="2"]'
-                                if B_ALEXA:
-                                    equip_alexa = 'alexa = "Thermostat"'
-                                    meta_alexa = ', alexa = "HeatingCoolingMode" [OFF="4", HEAT="1", COOL="2"]'
-                                semantic_info = '["HVAC"]'
-                                item_icon = "heating_mode"
-                                metadata = ', stateDescription=""[options="NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"], commandDescription=""[options="1=Komfort,2=Standby,3=Nacht,4=Frostschutz"], listWidget=""[iconUseState="true"]'
-
-                            else:
-                                logger.error("incomplete heating: %s", basename)
-
-                    #  erst im zweiten durchlauf prüfen damit integrierte Schaltobjekte (z.B. dimmen) vorher schon erkannt werden.
-                    if run > 0:
-                        # Schalten or bool
-                        if address["DatapointType"] == get_datapoint_type("switch"):
-                            define = config["defines"]["switch"]
-                            item_type = "Switch"
-                            item_label = lovely_name
-                            co = get_co_by_functiontext(address, define["switch_suffix"])
-                            if not co:
-                                continue
-
-                            basename = address["Group name"]
-                            status = get_address_from_dco_enhanced(co, "status_suffix", define)
-                            if status:
-                                auto_add = True
-                                used_addresses.append(status["Address"])
-                                thing_address_info = (
-                                    f"ga=\"{address['Address']}+<{status['Address']}\""
-                                )
-                            else:
-                                auto_add = True
-                                thing_address_info = f"ga=\"{address['Address']}\""
-                            semantic_info = '["Switch"]'
-                            item_icon = "switch"
-                            if B_HOMEKIT:
-                                meta_homekit = ', homekit="Switchable"'
-                            if B_ALEXA:
-                                meta_alexa = ', alexa = "Switch"'
-
-                    # determined only by datapoint
-                    # do this only after items with multiple addresses are processed:
-                    # e.g. the state datapoint could be an own thing or the feedback from a switch or so
-                    if run > 1:
-                        # Iterate über die Mappings
-                        for datapoint_type, mapping_info in datapoint_mappings.items():
-                            if address["DatapointType"] == datapoint_type:
-                                auto_add = True
-                                item_type = mapping_info["item_type"]
-                                if item_type.casefold() in config["defines"]:
-                                    define = config["defines"][item_type.casefold()]
-                                thing_address_info = (
-                                    f"ga=\"{mapping_info['ga_prefix']}:{address['Address']}\""
-                                )
-                                if "=" in mapping_info["ga_prefix"]:
-                                    split_info = mapping_info["ga_prefix"].split("=")
-                                    thing_address_info = (
-                                        f"{split_info[0]}=\"{split_info[1]}:{address['Address']}\""
-                                    )
-                                item_label = f"{lovely_name}"
-                                metadata = f"{mapping_info['metadata']}"
-                                if B_HOMEKIT:
-                                    meta_homekit = f"{mapping_info['homekit']}"
-                                if B_ALEXA:
-                                    meta_alexa = f"{mapping_info['alexa']}"
-                                semantic_info = f"{mapping_info['semantic_info']}"
-                                item_icon = mapping_info["item_icon"]
-                                if "Soll" in lovely_name:
-                                    semantic_info = semantic_info.replace("Measurement", "Setpoint")
-                                    meta_homekit = meta_homekit.replace(
-                                        "CurrentTemperature", "TargetTemperature"
-                                    )
-                                break
-                        # window/door
-                        if address["DatapointType"] == get_datapoint_type("window_contact"):
-                            equipment = "Window"
-                            FENSTERKONTAKTE.append(
-                                {"item_name": item_name, "name": address["Group name"]}
-                            )
-
-                        # Szene
-                        if address["DatapointType"] == get_datapoint_type("scene"):
-                            used = True
-                            ga = "17.001"
-                            if address["DatapointType"] == "DPST-18-1":
-                                ga = "18.001"
-
-                            data_str = scene_options(description)
-                            if data_str:
-                                metadata = f', stateDescription=""[options="NULL=unbekannt ...,{data_str}"], commandDescription=""[options="{data_str}"]'
-                                item_label = lovely_name
-
-                                auto_add = True
-                                item_type = "Number"
-                                thing_address_info = f"ga=\"{ga}:{address['Address']}\""
-                                semantic_info = '["Equipment"]'
-                                item_icon = "movecontrol"
-                                sitemap_type = "Selection"
-                            else:
-                                logger.warning(
-                                    "no mapping for scene %s %s",
-                                    address["Address"],
-                                    address["Group name"],
-                                )
-
-                    if define and "change_metadata" in define:
-                        for item in define["change_metadata"]:
-                            if item in address["Group name"]:
-                                for var in define["change_metadata"][item]:
-                                    match var:
-                                        case "semantic_info":
-                                            semantic_info = define["change_metadata"][item][var]
-                                        case "item_icon":
-                                            item_icon = define["change_metadata"][item][var]
-                                        case "equipment":
-                                            equipment = define["change_metadata"][item][var]
-                                        case "homekit":
-                                            if B_HOMEKIT:
-                                                meta_homekit = define["change_metadata"][item][var]
-                                        case "alexa":
-                                            if B_ALEXA:
-                                                meta_alexa = define["change_metadata"][item][var]
-
-                    if used:
-                        used_addresses.append(address["Address"])
-
-                    if auto_add:
-                        used_addresses.append(address["Address"])
-                        item_variables = {
-                            "visibility": "",
-                            "semantic": semantic_info,
-                            "synonyms": "",
-                            "icon": item_icon,
-                            "name": item_label,
-                        }
-                        item_variables = process_description(description, item_variables)
-                        semantic_info = item_variables["semantic"]
-                        item_icon = item_variables["icon"]
-                        synonyms = item_variables["synonyms"]
-                        item_label = item_variables["name"]
-                        # remove generic description if unneccessary
-                        item_label_short = item_label
-                        for drop in config["defines"]["drop_words"]:
-                            item_label_short = item_label_short.replace(drop, "")
-                        # remvoe floor and room from label
-                        if floor["name_short"]:
-                            item_label_short = item_label_short.replace(floor["name_short"], "")
-                        # remove text by item_label pattern
-                        item_label_short = re.sub(pattern_items_Label, "", item_label_short)
-                        item_label_short = item_label_short.replace("|", " ")
-                        item_label_short = item_label_short.replace("  ", " ")
-                        if item_label_short != "":
-                            item_label = item_label_short
-
-                        if not item_icon:
-                            item_icon = ""
-                        elif not item_icon.startswith("<"):
-                            item_icon = f"<{item_icon}>"
-
-                        item_label = item_label.replace(room["Group name"], room_name)
-                        item_label = re.sub(r"\[.*\]", "", item_label)
-                        item_label = re.sub(r"\|.*\:", "", item_label)
-                        item_label = re.sub(
-                            r"^\W+|\W+$", "", item_label
-                        )  # removes special cahrs on start/end
-                        item_label = item_label.strip()
-
-                        thing_type = item_type.lower().split(":")[0]
-                        things += f"Type {thing_type}    :   {item_name}   \"{address['Group name']}\"   [ {thing_address_info} ]\n"
-                        channel_uid = add_channel(
-                            yaml_model,
-                            item_name,
-                            thing_type,
-                            address["Group name"],
-                            parse_assignments(thing_address_info),
-                        )
-
-                        root = f"map{floor_nr}_{room_nr}"
-
-                        # Central function override for OpenHAB group
-                        # keyword = config.get("general", {}).get("central_function_keyword", "zentral")
-                        # if address["Group name"].casefold().startswith(keyword.casefold()):
-                        #    root = config.get("general", {}).get("central_function_group", "Base")
-
-                        if equipment != "":
-                            if item_label not in equipments:
-                                equipments[item_label] = item_name
-                                if equip_homekit:
-                                    group_options = [f"instance={next_homekit_instance()}"]
-                                    group_options.extend(homekit_equipment_options)
-                                    equip_homekit += f" [{', '.join(group_options)}]"
-                                    grp_metadata += equip_homekit
-                                if equip_alexa:
-                                    if grp_metadata:
-                                        grp_metadata += ", "
-                                    grp_metadata += equip_alexa
-                                if grp_metadata:
-                                    grp_metadata = f"{{ {grp_metadata} }}"
-                                items += f'Group   equipment_{item_name}   "{item_label}"  {item_icon}  ({root})   ["{equipment}"] {grp_metadata}\n'
-                                add_item(
-                                    yaml_model,
-                                    f"equipment_{item_name}",
-                                    {
-                                        "type": "Group",
-                                        "label": item_label,
-                                        "icon": normalize_icon(item_icon),
-                                        "groups": [root],
-                                        "tags": [equipment],
-                                        "metadata": parse_metadata(grp_metadata),
-                                    },
-                                )
-                                root = f"equipment_{item_name}"
-                            else:
-                                root = f"equipment_{equipments[item_label]}"
-                        if item_label in equipments:
-                            root = f"equipment_{equipments[item_label]}"
-                        if B_HOMEKIT and meta_homekit:
-                            # The add-on selects the bridge on the root group only.
-                            root_homekit = (
-                                yaml_model["items"][root].get("metadata", {}).get("homekit")
-                            )
-                            if not root_homekit:
-                                instance = next_homekit_instance()
-                                if "]" in meta_homekit:
-                                    meta_homekit = meta_homekit.replace(
-                                        "]", f" ,instance={instance}]"
-                                    )
-                                else:
-                                    meta_homekit += f" [instance={instance}]"
-                            metadata += meta_homekit
-                        if B_ALEXA and meta_alexa:
-                            metadata += meta_alexa
-                        if floor_grp:
-                            root = f"{root},{floor_grp}"
-
-                        # Floor/room synonyms are a complete metadata block;
-                        # an Item already has its channel/metadata block open.
-                        item_synonyms = (
-                            ", " + synonyms.strip().removeprefix("{").removesuffix("}").strip()
-                            if synonyms
-                            else ""
-                        )
-                        items += f'{item_type}   {item_name}   "{item_label}"   {item_icon}   ({root})   {semantic_info}    {{ channel="knx:device:bridge:generic:{item_name}" {metadata}{item_synonyms} }}\n'
-                        group += f"        {sitemap_type} item={item_name} label=\"{item_label}\" {item_variables['visibility']}\n"
-                        yaml_item = parse_item_type(item_type)
-                        yaml_item.update(
-                            {
-                                "label": item_label,
-                                "icon": normalize_icon(item_icon),
-                                "groups": [entry.strip() for entry in root.split(",")],
-                                "tags": parse_tags(semantic_info),
-                                "channel": channel_uid,
-                                "metadata": parse_metadata(metadata, synonyms),
-                            }
-                        )
-                        add_item(yaml_model, item_name, yaml_item)
-                        yaml_widget: dict[str, Any] = {
-                            "type": sitemap_type,
-                            "item": item_name,
-                            "label": item_label,
-                        }
-                        if visibility := parse_visibility(item_variables["visibility"]):
-                            yaml_widget["visibility"] = visibility
-                        yaml_room_widget.setdefault("widgets", []).append(yaml_widget)
-
-                        if has_tag(address["Description"], "influx"):
-                            if item_name not in export_to_influx:
-                                export_to_influx.append(item_name)
-                    while used_addresses:
-                        a = used_addresses.pop()
-                        found_item = next(
-                            (item for item in all_addresses if item["Address"] == a),
-                            None,
-                        )
-                        if found_item:
-                            all_addresses.remove(found_item)
-
-            if group != "":
-                sitemap += f" {{\n{group}\n    }}\n"
-            else:
-                sitemap += "\n"
-        sitemap += "}\n"
+def gen_building(include_yaml_model=False):
+    """Generate floors/rooms in order, preserving the three passes and legacy globals."""
+    state = _GenerationOutput()
+    for floor_nr, floor in enumerate(floors, 1):
+        _generate_floor(state, floor, floor_nr)
     if include_yaml_model:
-        return items, sitemap, things, yaml_model
-    return items, sitemap, things
+        return state.items, state.sitemap, state.things, state.yaml_model
+    return state.items, state.sitemap, state.things
+
+
+def _generate_floor(state, floor, floor_nr):
+    """Emit one floor and its rooms without changing traversal order."""
+    floor_configuration, floor_name, floor_variables = generate_floor_configuration(floor, floor_nr)
+    state.items += floor_configuration
+    state.sitemap += f'Frame label="{floor_name}" {{\n'
+    floor_item: dict[str, Any] = {
+        "type": "Group",
+        "label": floor_variables["name"],
+        "icon": normalize_icon(floor_variables["icon"]),
+        "groups": ["Base"],
+        "tags": parse_tags(floor_variables["semantic"]),
+        "metadata": parse_metadata(floor_variables["synonyms"]),
+    }
+    add_item(state.yaml_model, f"map{floor_nr}", floor_item)
+    yaml_floor_widget: dict[str, Any] = {
+        "type": "Frame",
+        "label": floor_name,
+        "widgets": [],
+    }
+    state.yaml_model["sitemaps"]["knx"]["widgets"].append(yaml_floor_widget)
+    for room_nr, room in enumerate(floor["rooms"], 1):
+        _generate_room(state, floor, floor_nr, room, room_nr, yaml_floor_widget)
+    state.sitemap += "}\n"
+
+
+def _generate_room(state, floor, floor_nr, room, room_nr, yaml_floor_widget):
+    """Build one room; finish each address before advancing the shared consumption queue."""
+    room_configuration, room_name, room_variables = generate_room_configuration(
+        room, floor_nr, room_nr
+    )
+    state.items += room_configuration
+    state.sitemap += f"     Group item=map{floor_nr}_{room_nr} {room_variables['visibility']} label=\"{room_name}\" "
+    room_item: dict[str, Any] = {
+        "type": "Group",
+        "label": room_variables["name"],
+        "icon": normalize_icon(room_variables["icon"]),
+        "groups": [f"map{floor_nr}"],
+        "tags": parse_tags(room_variables["semantic"]),
+        "metadata": parse_metadata(room_variables["synonyms"]),
+    }
+    room_item_name = f"map{floor_nr}_{room_nr}"
+    add_item(state.yaml_model, room_item_name, room_item)
+    yaml_room_widget: dict[str, Any] = {
+        "type": "Group",
+        "item": room_item_name,
+        "label": room_name,
+    }
+    if visibility := parse_visibility(room_variables["visibility"]):
+        yaml_room_widget["visibility"] = visibility
+    yaml_floor_widget["widgets"].append(yaml_room_widget)
+
+    addresses = room["Addresses"]
+    logger.debug("Room: %s and %s Adresses", room_name, len(addresses))
+    room_output = _RoomOutput(room_name, yaml_room_widget)
+    # Pass 0: composites; pass 1: remaining switches; pass 2: switches then DPTs.
+    for run in range(3):
+        for i in range(len(addresses)):
+            _generate_address(
+                state, room_output, floor, room, floor_nr, room_nr, room["Addresses"][i], run
+            )
+    if room_output.group != "":
+        state.sitemap += f" {{\n{room_output.group}\n    }}\n"
+    else:
+        state.sitemap += "\n"
+
+
+def _generate_address(state, room_output, floor, room, floor_nr, room_nr, address, run):
+    """Recognize, decorate, emit, then consume one address in its original pass."""
+    if not any(item["Address"] == address["Address"] for item in all_addresses):
+        return
+    if address["Address"] == "3/1/11":
+        logger.debug("Adress found - Breakpoint?")
+    entry = _AddressGeneration(state, room_output, address, floor, room, floor_nr, room_nr)
+    # lovely_name = ' '.join(address['Group name'].replace(house[floor_nr]['rooms'][room_nr]['Group name'],'').replace(house[floor_nr]['Group name'],'').split())
+    entry.lovely_name = entry.address["Group name"]
+    entry.item_label = entry.lovely_name
+    entry.description = description_parts(entry.address["Description"])
+
+    # print(f"--- processing: {lovely_name}")
+    # print(address)
+
+    if "ignore" in entry.description:
+        return
+
+    shortened_name = " ".join(
+        entry.address["Group name"]
+        .replace(entry.room["Group name"], "")
+        .replace(entry.room["name_short"], "")
+        .replace(entry.floor["Group name"], "")
+        .replace(entry.floor["name_short"], "")
+        .split()
+    )
+    entry.item_name = f"i_{entry.floor['name_short']}_{entry.room['name_short']}_{shortened_name}"
+    entry.item_name = entry.item_name.translate(config["special_char_map"])
+    entry.item_name = re.sub(pattern_items_Name, "", entry.item_name)
+    if run == 0 and not _recognize_composite(entry):
+        return
+    if run > 0 and not _recognize_switch(entry):
+        return
+    if run > 1:
+        _map_single_datapoint(entry)
+    _apply_device_metadata(entry)
+    if entry.used:
+        used_addresses.append(address["Address"])
+    if entry.auto_add:
+        _emit_address(entry)
+    _consume_used_addresses()
+
+
+def _recognize_dimmer(entry):
+    """Recognize this composite and preserve its consumption/report side effects."""
+    entry.define = config["defines"]["dimmer"]
+    # bol = [x for x in define['absolut_suffix'] if x in address['Group name']]
+    entry.co = get_co_by_functiontext(entry.address, entry.define["absolut_suffix"])
+    if not entry.co:
+        return False
+
+    basename = entry.address["Group name"]
+    dimmwert_status = get_address_from_dco_enhanced(entry.co, "status_suffix", entry.define)
+    for drop_name in entry.define["drop"]:
+        drop_addr = data_of_name(
+            all_addresses,
+            basename,
+            drop_name,
+            entry.define["absolut_suffix"],
+        )
+        if drop_addr:
+            used_addresses.append(drop_addr["Address"])
+    relative_option = ""
+    switch_option = ""
+    switch_option_status = ""
+    if dimmwert_status:
+        entry.used = True
+        used_addresses.append(dimmwert_status["Address"])
+        relative_command = get_address_from_dco_enhanced(entry.co, "relativ_suffix", entry.define)
+        if relative_command:
+            used_addresses.append(relative_command["Address"])
+            relative_option = f", increaseDecrease=\"{relative_command['Address']}\""
+        switch_command = get_address_from_dco_enhanced(entry.co, "switch_suffix", entry.define)
+        if switch_command:
+            used_addresses.append(switch_command["Address"])
+            switch_status_command = get_address_from_dco_enhanced(
+                entry.co, "switch_status_suffix", entry.define
+            )
+            if switch_status_command:
+                used_addresses.append(switch_status_command["Address"])
+                switch_option_status = f"+<{switch_status_command['Address']}"
+            switch_option = f", switch=\"{switch_command['Address']}{switch_option_status}\""
+
+        entry.auto_add = True
+        entry.item_type = "Dimmer"
+        entry.thing_address_info = f"position=\"{entry.address['Address']}+<{dimmwert_status['Address']}\"{switch_option}{relative_option}"
+        entry.equipment = "Lightbulb"
+        entry.semantic_info = '["Light"]'
+        entry.item_icon = "light"
+        if B_HOMEKIT:
+            entry.meta_homekit = ', homekit="Lighting, Lighting.Brightness"'
+        if B_ALEXA:
+            entry.meta_alexa = ', alexa = "Light"'
+    else:
+        logger.warning(
+            "incomplete dimmer: %s / %s",
+            basename,
+            entry.address["Address"],
+        )
+        partial_dimmers.append(
+            {
+                "name": basename,
+                "address": entry.address["Address"],
+                "dpt": entry.address.get("DatapointType"),
+            }
+        )
+    return True
+
+
+def _recognize_shutter(entry):
+    """Recognize this composite and preserve its consumption/report side effects."""
+    entry.define = config["defines"]["rollershutter"]
+    entry.co = get_co_by_functiontext(entry.address, entry.define["up_down_suffix"])
+    if not entry.co:
+        return False
+
+    basename = entry.address["Group name"]
+    fahren_auf_ab = entry.address
+    for drop_name in entry.define["drop"]:
+        drop_addr = data_of_name(
+            all_addresses,
+            basename,
+            drop_name,
+            entry.define["up_down_suffix"],
+        )
+        if drop_addr:
+            used_addresses.append(drop_addr["Address"])
+    option_stop = ""
+    option_position = ""
+    option_position_absolute = ""
+    option_position_status = ""
+    if fahren_auf_ab:
+        used_addresses.append(fahren_auf_ab["Address"])
+        fahren_stop = get_address_from_dco_enhanced(entry.co, "stop_suffix", entry.define)
+        if fahren_stop:
+            used_addresses.append(fahren_stop["Address"])
+            option_stop = f", stopMove=\"{fahren_stop['Address']}\""
+        absolute_position = get_address_from_dco_enhanced(
+            entry.co, "absolute_position_suffix", entry.define
+        )
+        absolute_position_status = get_address_from_dco_enhanced(
+            entry.co, "status_suffix", entry.define
+        )
+        if absolute_position or absolute_position_status:
+            if absolute_position:
+                used_addresses.append(absolute_position["Address"])
+                option_position_absolute = f"{absolute_position['Address']}"
+            if absolute_position_status:
+                used_addresses.append(absolute_position_status["Address"])
+                if absolute_position:
+                    option_position_status = f"+<{absolute_position_status['Address']}"
+                else:
+                    option_position_status = f"<{absolute_position_status['Address']}"
+            option_position = f', position="{option_position_absolute}{option_position_status}"'
+
+        entry.auto_add = True
+        entry.item_type = "Rollershutter"
+        entry.thing_address_info = (
+            f"upDown=\"{fahren_auf_ab['Address']}\"{option_stop}{option_position}"
+        )
+        entry.equipment = "Blinds"
+        entry.semantic_info = '["Blinds"]'
+        entry.item_icon = "rollershutter"
+        if B_HOMEKIT:
+            entry.equip_homekit = 'homekit = "WindowCovering"'
+            entry.meta_homekit = ', homekit = "CurrentPosition, TargetPosition, PositionState"'
+            homekit_general = config.get("general", {})
+            entry.homekit_equipment_options = []
+            if general_bool(homekit_general.get(HOMEKIT_KEY_EXTENTS), True):
+                entry.homekit_equipment_options.append("sendUpDownForExtents=true")
+            if general_bool(homekit_general.get(HOMEKIT_KEY_STOP), False):
+                entry.homekit_equipment_options.append("stop=true")
+            if general_bool(
+                homekit_general.get(HOMEKIT_KEY_STOP_SAME_DIRECTION),
+                False,
+            ):
+                entry.homekit_equipment_options.append("stopSameDirection=true")
+        if B_ALEXA:
+            entry.equip_alexa = 'alexa = "Blind"'
+            entry.meta_alexa = ', alexa = "PositionState"'
+    else:
+        logger.error("incomplete rollershutter: %s", basename)
+    return True
+
+
+def _recognize_heating(entry):
+    """Recognize this composite and preserve its consumption/report side effects."""
+    entry.define = config["defines"]["heating"]
+    entry.co = get_co_by_functiontext(entry.address, entry.define["level_suffix"])
+    if not entry.co:
+        return False
+    basename = entry.address["Group name"]
+    betriebsmodus = entry.address
+    option_status_betriebsmodus = ""
+    if betriebsmodus:
+        used_addresses.append(betriebsmodus["Address"])
+        betriebsmodus_status = get_address_from_dco_enhanced(
+            entry.co, "status_level_suffix", entry.define
+        )
+        if betriebsmodus_status:
+            used_addresses.append(betriebsmodus_status["Address"])
+            option_status_betriebsmodus = f"+<{betriebsmodus_status['Address']}"
+        entry.auto_add = True
+        entry.item_type = "Number:Dimensionless"
+        ga = "5.010"
+        if entry.address["DatapointType"] == "DPST-20-102":
+            entry.item_type = "Number"
+            ga = "20.102"
+        entry.thing_address_info = (
+            f"ga=\"{ga}:{entry.address['Address']}{option_status_betriebsmodus}\""
+        )
+        entry.item_label = f"{entry.lovely_name}"
+        entry.equipment = "HVAC"
+        if B_HOMEKIT:
+            entry.equip_homekit = 'homekit = "Thermostat"'
+            entry.meta_homekit = ', homekit = "CurrentHeatingCoolingMode, TargetHeatingCoolingMode" [OFF="4", HEAT="1", COOL="2"]'
+        if B_ALEXA:
+            entry.equip_alexa = 'alexa = "Thermostat"'
+            entry.meta_alexa = ', alexa = "HeatingCoolingMode" [OFF="4", HEAT="1", COOL="2"]'
+        entry.semantic_info = '["HVAC"]'
+        entry.item_icon = "heating_mode"
+        entry.metadata = ', stateDescription=""[options="NULL=unbekannt ...,1=Komfort,2=Standby,3=Nacht,4=Frostschutz"], commandDescription=""[options="1=Komfort,2=Standby,3=Nacht,4=Frostschutz"], listWidget=""[iconUseState="true"]'
+
+    else:
+        logger.error("incomplete heating: %s", basename)
+    return True
+
+
+def _recognize_composite(entry):
+    """Pass 0 only: preserve dimmer/shutter/heating precedence."""
+    if entry.address["DatapointType"] == get_datapoint_type("dimmer"):
+        return _recognize_dimmer(entry)
+    elif entry.address["DatapointType"] == get_datapoint_type("rollershutter"):
+        return _recognize_shutter(entry)
+    elif entry.address["DatapointType"] in (
+        get_datapoint_type("heating"),
+        get_datapoint_type("heating_mode"),
+    ):
+        return _recognize_heating(entry)
+    return True
+
+
+def _recognize_switch(entry):
+    """Passes 1 and 2: recognize a remaining switch and its feedback."""
+    if entry.address["DatapointType"] == get_datapoint_type("switch"):
+        entry.define = config["defines"]["switch"]
+        entry.item_type = "Switch"
+        entry.item_label = entry.lovely_name
+        entry.co = get_co_by_functiontext(entry.address, entry.define["switch_suffix"])
+        if not entry.co:
+            return False
+
+        status = get_address_from_dco_enhanced(entry.co, "status_suffix", entry.define)
+        if status:
+            entry.auto_add = True
+            used_addresses.append(status["Address"])
+            entry.thing_address_info = f"ga=\"{entry.address['Address']}+<{status['Address']}\""
+        else:
+            entry.auto_add = True
+            entry.thing_address_info = f"ga=\"{entry.address['Address']}\""
+        entry.semantic_info = '["Switch"]'
+        entry.item_icon = "switch"
+        if B_HOMEKIT:
+            entry.meta_homekit = ', homekit="Switchable"'
+        if B_ALEXA:
+            entry.meta_alexa = ', alexa = "Switch"'
+    return True
+
+
+def _map_single_datapoint(entry):
+    """Pass 2 only: map DPTs, window contacts and scenes after pairing."""
+    for datapoint_type, mapping_info in datapoint_mappings.items():
+        if entry.address["DatapointType"] == datapoint_type:
+            entry.auto_add = True
+            entry.item_type = mapping_info["item_type"]
+            if entry.item_type.casefold() in config["defines"]:
+                entry.define = config["defines"][entry.item_type.casefold()]
+            entry.thing_address_info = (
+                f"ga=\"{mapping_info['ga_prefix']}:{entry.address['Address']}\""
+            )
+            if "=" in mapping_info["ga_prefix"]:
+                split_info = mapping_info["ga_prefix"].split("=")
+                entry.thing_address_info = (
+                    f"{split_info[0]}=\"{split_info[1]}:{entry.address['Address']}\""
+                )
+            entry.item_label = f"{entry.lovely_name}"
+            entry.metadata = f"{mapping_info['metadata']}"
+            if B_HOMEKIT:
+                entry.meta_homekit = f"{mapping_info['homekit']}"
+            if B_ALEXA:
+                entry.meta_alexa = f"{mapping_info['alexa']}"
+            entry.semantic_info = f"{mapping_info['semantic_info']}"
+            entry.item_icon = mapping_info["item_icon"]
+            if "Soll" in entry.lovely_name:
+                entry.semantic_info = entry.semantic_info.replace("Measurement", "Setpoint")
+                entry.meta_homekit = entry.meta_homekit.replace(
+                    "CurrentTemperature", "TargetTemperature"
+                )
+            break
+    # window/door
+    if entry.address["DatapointType"] == get_datapoint_type("window_contact"):
+        entry.equipment = "Window"
+        FENSTERKONTAKTE.append({"item_name": entry.item_name, "name": entry.address["Group name"]})
+
+    # Szene
+    if entry.address["DatapointType"] == get_datapoint_type("scene"):
+        entry.used = True
+        ga = "17.001"
+        if entry.address["DatapointType"] == "DPST-18-1":
+            ga = "18.001"
+
+        data_str = scene_options(entry.description)
+        if data_str:
+            entry.metadata = f', stateDescription=""[options="NULL=unbekannt ...,{data_str}"], commandDescription=""[options="{data_str}"]'
+            entry.item_label = entry.lovely_name
+
+            entry.auto_add = True
+            entry.item_type = "Number"
+            entry.thing_address_info = f"ga=\"{ga}:{entry.address['Address']}\""
+            entry.semantic_info = '["Equipment"]'
+            entry.item_icon = "movecontrol"
+            entry.sitemap_type = "Selection"
+        else:
+            logger.warning(
+                "no mapping for scene %s %s",
+                entry.address["Address"],
+                entry.address["Group name"],
+            )
+
+
+def _apply_device_metadata(entry):
+    """Apply configured device overrides before description tags."""
+    if entry.define and "change_metadata" in entry.define:
+        for item in entry.define["change_metadata"]:
+            if item in entry.address["Group name"]:
+                for var in entry.define["change_metadata"][item]:
+                    match var:
+                        case "semantic_info":
+                            entry.semantic_info = entry.define["change_metadata"][item][var]
+                        case "item_icon":
+                            entry.item_icon = entry.define["change_metadata"][item][var]
+                        case "equipment":
+                            entry.equipment = entry.define["change_metadata"][item][var]
+                        case "homekit":
+                            if B_HOMEKIT:
+                                entry.meta_homekit = entry.define["change_metadata"][item][var]
+                        case "alexa":
+                            if B_ALEXA:
+                                entry.meta_alexa = entry.define["change_metadata"][item][var]
+
+
+def _prepare_item_presentation(entry):
+    """Apply description tags and the existing label/icon normalization in order."""
+    used_addresses.append(entry.address["Address"])
+    entry.item_variables = {
+        "visibility": "",
+        "semantic": entry.semantic_info,
+        "synonyms": "",
+        "icon": entry.item_icon,
+        "name": entry.item_label,
+    }
+    entry.item_variables = process_description(entry.description, entry.item_variables)
+    entry.semantic_info = entry.item_variables["semantic"]
+    entry.item_icon = entry.item_variables["icon"]
+    entry.synonyms = entry.item_variables["synonyms"]
+    entry.item_label = entry.item_variables["name"]
+    # remove generic description if unneccessary
+    item_label_short = entry.item_label
+    for drop in config["defines"]["drop_words"]:
+        item_label_short = item_label_short.replace(drop, "")
+    # remvoe floor and room from label
+    if entry.floor["name_short"]:
+        item_label_short = item_label_short.replace(entry.floor["name_short"], "")
+    # remove text by item_label pattern
+    item_label_short = re.sub(pattern_items_Label, "", item_label_short)
+    item_label_short = item_label_short.replace("|", " ")
+    item_label_short = item_label_short.replace("  ", " ")
+    if item_label_short != "":
+        entry.item_label = item_label_short
+
+    if not entry.item_icon:
+        entry.item_icon = ""
+    elif not entry.item_icon.startswith("<"):
+        entry.item_icon = f"<{entry.item_icon}>"
+
+    entry.item_label = entry.item_label.replace(entry.room["Group name"], entry.room_output.name)
+    entry.item_label = re.sub(r"\[.*\]", "", entry.item_label)
+    entry.item_label = re.sub(r"\|.*\:", "", entry.item_label)
+    entry.item_label = re.sub(
+        r"^\W+|\W+$", "", entry.item_label
+    )  # removes special cahrs on start/end
+    entry.item_label = entry.item_label.strip()
+
+
+def _emit_channel(entry):
+    """Append the legacy channel and structured channel together."""
+    thing_type = entry.item_type.lower().split(":")[0]
+    entry.output.things += f"Type {thing_type}    :   {entry.item_name}   \"{entry.address['Group name']}\"   [ {entry.thing_address_info} ]\n"
+    entry.channel_uid = add_channel(
+        entry.output.yaml_model,
+        entry.item_name,
+        thing_type,
+        entry.address["Group name"],
+        parse_assignments(entry.thing_address_info),
+    )
+
+
+def _emit_equipment(entry):
+    """Create or reuse equipment using the existing label-based grouping."""
+    root = f"map{entry.floor_nr}_{entry.room_nr}"
+
+    # Central function override for OpenHAB group
+    # keyword = config.get("general", {}).get("central_function_keyword", "zentral")
+    # if address["Group name"].casefold().startswith(keyword.casefold()):
+    #    root = config.get("general", {}).get("central_function_group", "Base")
+
+    if entry.equipment != "":
+        if entry.item_label not in equipments:
+            equipments[entry.item_label] = entry.item_name
+            if entry.equip_homekit:
+                group_options = [f"instance={entry.output.next_homekit_instance()}"]
+                group_options.extend(entry.homekit_equipment_options)
+                entry.equip_homekit += f" [{', '.join(group_options)}]"
+                entry.grp_metadata += entry.equip_homekit
+            if entry.equip_alexa:
+                if entry.grp_metadata:
+                    entry.grp_metadata += ", "
+                entry.grp_metadata += entry.equip_alexa
+            if entry.grp_metadata:
+                entry.grp_metadata = f"{{ {entry.grp_metadata} }}"
+            entry.output.items += f'Group   equipment_{entry.item_name}   "{entry.item_label}"  {entry.item_icon}  ({root})   ["{entry.equipment}"] {entry.grp_metadata}\n'
+            add_item(
+                entry.output.yaml_model,
+                f"equipment_{entry.item_name}",
+                {
+                    "type": "Group",
+                    "label": entry.item_label,
+                    "icon": normalize_icon(entry.item_icon),
+                    "groups": [root],
+                    "tags": [entry.equipment],
+                    "metadata": parse_metadata(entry.grp_metadata),
+                },
+            )
+            root = f"equipment_{entry.item_name}"
+        else:
+            root = f"equipment_{equipments[entry.item_label]}"
+    if entry.item_label in equipments:
+        root = f"equipment_{equipments[entry.item_label]}"
+    return root
+
+
+def _apply_integrations(entry, root):
+    """Allocate HomeKit roots and append enabled integration metadata."""
+    if B_HOMEKIT and entry.meta_homekit:
+        # The add-on selects the bridge on the root group only.
+        root_homekit = entry.output.yaml_model["items"][root].get("metadata", {}).get("homekit")
+        if not root_homekit:
+            instance = entry.output.next_homekit_instance()
+            if "]" in entry.meta_homekit:
+                entry.meta_homekit = entry.meta_homekit.replace("]", f" ,instance={instance}]")
+            else:
+                entry.meta_homekit += f" [instance={instance}]"
+        entry.metadata += entry.meta_homekit
+    if B_ALEXA and entry.meta_alexa:
+        entry.metadata += entry.meta_alexa
+    if entry.floor_grp:
+        root = f"{root},{entry.floor_grp}"
+    return root
+
+
+def _emit_item_and_widget(entry, root):
+    """Append equivalent legacy/model items and their room widgets."""
+    item_synonyms = (
+        ", " + entry.synonyms.strip().removeprefix("{").removesuffix("}").strip()
+        if entry.synonyms
+        else ""
+    )
+    entry.output.items += f'{entry.item_type}   {entry.item_name}   "{entry.item_label}"   {entry.item_icon}   ({root})   {entry.semantic_info}    {{ channel="knx:device:bridge:generic:{entry.item_name}" {entry.metadata}{item_synonyms} }}\n'
+    entry.room_output.group += f"        {entry.sitemap_type} item={entry.item_name} label=\"{entry.item_label}\" {entry.item_variables['visibility']}\n"
+    yaml_item = parse_item_type(entry.item_type)
+    yaml_item.update(
+        {
+            "label": entry.item_label,
+            "icon": normalize_icon(entry.item_icon),
+            "groups": [entry.strip() for entry in root.split(",")],
+            "tags": parse_tags(entry.semantic_info),
+            "channel": entry.channel_uid,
+            "metadata": parse_metadata(entry.metadata, entry.synonyms),
+        }
+    )
+    add_item(entry.output.yaml_model, entry.item_name, yaml_item)
+    yaml_widget: dict[str, Any] = {
+        "type": entry.sitemap_type,
+        "item": entry.item_name,
+        "label": entry.item_label,
+    }
+    if visibility := parse_visibility(entry.item_variables["visibility"]):
+        yaml_widget["visibility"] = visibility
+    entry.room_output.widget.setdefault("widgets", []).append(yaml_widget)
+
+
+def _emit_address(entry):
+    """Emit an accepted address, then record its persistence selection."""
+    _prepare_item_presentation(entry)
+    _emit_channel(entry)
+    root = _emit_equipment(entry)
+    root = _apply_integrations(entry, root)
+    _emit_item_and_widget(entry, root)
+    if has_tag(entry.address["Description"], "influx"):
+        if entry.item_name not in export_to_influx:
+            export_to_influx.append(entry.item_name)
+
+
+def _consume_used_addresses():
+    """Drain the legacy LIFO consumption queue before the next address."""
+    while used_addresses:
+        a = used_addresses.pop()
+        found_item = next(
+            (item for item in all_addresses if item["Address"] == a),
+            None,
+        )
+        if found_item:
+            all_addresses.remove(found_item)
 
 
 def data_of_name(data, name, suffix, replace=""):

@@ -101,15 +101,41 @@ separat geprüft werden. `scripts/regenerate_golden.py` aktualisiert diese neue
 Referenz absichtlich nicht. Vollständige lokale Ausgaben können Projektdaten
 enthalten und gehören nicht in öffentliche PR-Anhänge.
 
-## Nächster PR: fachliche Grenzen erproben und übertragen
+## Benannte Generierungsschritte
 
-1. Am Dimmer erproben, wie Erkennung/Adresszuordnung, Metadaten und Ausgabe
-   getrennt werden können. Ein kleiner interner Zustandscontainer ist erlaubt,
-   wenn er versteckte Abhängigkeiten oder lange Parameterlisten reduziert.
-2. Den Ansatz erst nach unverändertem Datei-/Verhaltensvergleich auf weitere
-   Geräte übertragen. Drei Durchläufe und Adressverbrauch zunächst beibehalten.
-3. `gen_building()` soll den Gesamtablauf verständlich zeigen. Anzahl und Namen
-   von Funktionen und Dateien werden nicht vorab als Erfolgskriterium festgelegt.
+Das Refactoring wird in getrennten Commits geprüft: zuerst die unveränderten
+Adress-/Kommunikationsobjekt-Helfer und die Etagen-/Raumpräsentation, danach der
+Generierungsablauf. `gen_building()` erzeugt den Ausgabezustand, durchläuft die
+Etagen in ihrer bisherigen Reihenfolge und liefert dasselbe Drei-/Vierertupel.
+
+| Schritt | Verantwortung und Zustandsübergabe |
+| --- | --- |
+| `_generate_floor`, `_generate_room` | Legacy-Gruppen und strukturierte Raum-/Etagenobjekte; die drei Phasen bleiben innerhalb jedes Raums |
+| `_generate_address` | Prüft Verfügbarkeit/Ignore, bereitet Namen vor und steuert Erkennung → Metadaten → Ausgabe → Verbrauch |
+| `_recognize_composite` | Nur Phase 0: Dimmer, Rollläden/Jalousien und Heizung in derselben Priorität |
+| `_recognize_dimmer`, `_recognize_shutter`, `_recognize_heating` | Bestehende CO-/GA-Zuordnung, Kanalfragmente, Geräte-Metadaten und Partial-Berichte |
+| `_recognize_switch` | Schalterprüfung in Phase 1 **und** Phase 2, einschließlich Statuskopplung |
+| `_map_single_datapoint` | Nur Phase 2: allgemeine DPT-Mappings, Fensterkontakt-Liste und Szenenoptionen |
+| `_apply_device_metadata`, `_prepare_item_presentation` | Geräte-Overrides vor Beschreibungstags; unveränderte Label-/Icon-Aufbereitung |
+| `_emit_channel`, `_emit_equipment`, `_apply_integrations`, `_emit_item_and_widget` | Legacy und strukturiertes Modell gemeinsam fortschreiben; Equipment-Wiederverwendung und HomeKit-Zuteilung erhalten |
+| `_consume_used_addresses` | Die gemeinsame Warteschlange unverändert als LIFO leeren und dieselben Adressobjekte aus `all_addresses` entfernen |
+
+`_GenerationOutput` enthält ausschließlich den bisherigen lokalen Ausgabezustand
+und den HomeKit-Zähler eines Aufrufs. `_RoomOutput` reicht Raumname, Widget und
+Sitemap-Text weiter. `_AddressGeneration` macht die zuvor zahlreichen lokalen
+Werte zwischen Geräteerkennung, Metadaten und Emission explizit. Die drei kleinen
+internen Dataclasses verwenden nur die Standardbibliothek.
+
+Adress-, Raum- und Etagenobjekte werden als dieselben Referenzen weitergereicht;
+es gibt keine Kopien des Gebäude-/Adressgraphen. Die bestehenden globalen Listen
+und `equipments` bleiben absichtlich unverändert. Damit bleibt die API weiterhin
+nicht reentrant; dieses Refactoring führt keine Nebenläufigkeit ein.
+
+Ein fehlendes erforderliches CO liefert aus der Erkennung `False`; der Aufrufer
+kehrt für diese Adresse sofort zurück. Das entspricht dem bisherigen `continue`
+und überspringt wie bisher auch die spätere Verbrauchsbereinigung. Andere Pfade
+führen die Bereinigung unverändert nach Metadaten/Ausgabe aus. HomeKit zählt
+weiterhin Zubehörwurzeln, nicht einzelne Gruppencharakteristiken.
 
 Für abgeschlossene Refactoring-Schritte laufen fokussierte Tests, vollständiger
 Ausgabevergleich und Core-Suite. Vor Abnahme zusätzlich Black, isort, flake8,

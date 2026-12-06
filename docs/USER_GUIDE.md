@@ -2,6 +2,13 @@
 
 This guide explains how to prepare your ETS project, configure the generator, and understand how KNX data types are mapped to OpenHAB items.
 
+Projects currently support one top-level building. A project with multiple buildings
+(including an empty second building) is rejected before generation or deployment with
+“Multiple buildings are not supported”. Export a separate single-building project;
+existing single-building IDs and output remain unchanged. The generator does not select,
+merge or rename buildings automatically. See the [supported contract and synthetic case](
+../tests/fixtures/openhab_e2e/t11-multiple-buildings/README.md).
+
 ## Quick Start
 
 1. **Upload** your `.knxproj` (or JSON dump) via the Web UI or CLI

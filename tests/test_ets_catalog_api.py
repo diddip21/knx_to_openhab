@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 import requests
 
+from tests.fixtures.multibuilding import project_archive
 from tests.smoke.catalog import (
     CATALOG,
     MANAGED_FILES,
@@ -244,6 +245,38 @@ def test_invalid_metadata_job_cannot_deploy(catalog_server, tmp_path, comment, s
     assert error in str(job)
     assert client.request(f"/api/job/{job['id']}/deploy", "POST", {}).status_code == 400
     assert file_snapshot(root) == before
+
+
+@pytest.mark.parametrize("output_format", ["legacy", "yaml"])
+def test_multibuilding_preview_and_jobs_fail_without_touching_live_files(
+    catalog_server, tmp_path, output_format
+):
+    client, root = catalog_server
+    client.format(output_format)
+    before = file_snapshot(root)
+    for index, options in enumerate(
+        (
+            {},
+            {},
+            {"variant": "b"},
+            {"variant": "added"},
+            {"variant": "removed"},
+            {"variant": "moved"},
+            {"empty_second": True},
+            {"invalid_reference": True},
+            {},
+        )
+    ):
+        source = tmp_path / f"multiple-{index}.knxproj"
+        source.write_bytes(project_archive(**options))
+        preview = client.request("/api/project/preview", "POST", upload=source)
+        assert preview.status_code == 400, preview.text
+        assert "Multiple buildings are not supported" in preview.json()["error"]
+        job = client.upload(source, expected_status="failed")
+        assert "Multiple buildings are not supported" in str(job)
+        assert not job.get("stage_mapping")
+        assert client.request(f"/api/job/{job['id']}/deploy", "POST", {}).status_code == 400
+        assert file_snapshot(root) == before
 
 
 @pytest.mark.parametrize("negative", load_catalog()["invalid"], ids=lambda case: case["source"])

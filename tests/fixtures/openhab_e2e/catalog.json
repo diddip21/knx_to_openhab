@@ -18,6 +18,14 @@
     {"id": "t09-load", "source": "project-a.knxproj", "tier": "load"}
   ],
   "invalid": [
+    {"source": "t11-multiple-buildings/project.knxproj", "error": "Multiple buildings are not supported", "format": "legacy"},
+    {"source": "t11-multiple-buildings/project.knxproj", "error": "Multiple buildings are not supported", "format": "yaml"},
+    {"source": "t11-multiple-buildings/project.json", "error": "Multiple buildings are not supported", "format": "yaml"},
+    {"source": "t11-multiple-buildings/project-empty.knxproj", "error": "Multiple buildings are not supported", "format": "legacy"},
+    {"source": "t11-multiple-buildings/project-added.knxproj", "error": "Multiple buildings are not supported", "format": "yaml"},
+    {"source": "t11-multiple-buildings/project-removed.knxproj", "error": "Multiple buildings are not supported", "format": "legacy"},
+    {"source": "t11-multiple-buildings/project-moved.knxproj", "error": "Multiple buildings are not supported", "format": "yaml"},
+    {"source": "t11-multiple-buildings/project-invalid-reference.knxproj", "error": "Multiple buildings are not supported", "format": "legacy"},
     {"source": "t07-invalid/damaged.knxproj", "http_status": 400},
     {"source": "t07-invalid/unsupported.txt", "http_status": 400},
     {"source": "t07-invalid/malformed.json", "error": "JSON"},

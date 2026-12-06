@@ -14,7 +14,6 @@ sys.path.insert(0, str(ROOT))
 
 def generate(source: Path, target: Path, output_format: str, measure_memory=False):
     # Import only after the caller has selected isolated KNXOH_* paths.
-    from xknxproject import XKNXProj
 
     import ets_to_openhab as generator
     import knxproject_to_openhab as reader
@@ -29,7 +28,7 @@ def generate(source: Path, target: Path, output_format: str, measure_memory=Fals
     project = (
         json.loads(source.read_text(encoding="utf-8"))
         if source.suffix == ".json"
-        else XKNXProj(source, language="de-DE").parse()
+        else reader.parse_knx_project(source)
     )
     building = reader.create_building(project)
     addresses = reader.get_addresses(project)

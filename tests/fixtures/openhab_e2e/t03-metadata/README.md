@@ -1,6 +1,8 @@
 # t03-metadata
 
 Four HomeKit/Alexa flag combinations in parser dumps plus GA tags, scenes and contacts.
+`flags-11.knxproj` verifies both flags from the standard XML project comment
+through the production application reader and real openHAB runtime catalog.
 
 Fully synthetic data, created by [`../build_catalog.py`](../build_catalog.py);
 repository license, ETS XML schema 20 (ETS 5.7 style), not an actual ETS-authored

@@ -415,6 +415,7 @@ def run(tier, reports):
         phase(case_b, "legacy", "changes-final-b")
         phase(case_a, "legacy", "changes-final-a")
         for negative in catalog["invalid"]:
+            client.format(negative.get("format", "legacy"))
             before = file_snapshot(root)
             baseline = snapshot()
             source = CATALOG / negative["source"]
@@ -433,7 +434,7 @@ def run(tier, reports):
             assert sentinel.read_bytes() == sentinel_bytes
             verify_live(
                 expectation(case_a),
-                "negative-" + source.stem,
+                "negative-" + source.stem + "-" + negative.get("format", "legacy"),
                 reports,
                 baseline,
                 owned_items,

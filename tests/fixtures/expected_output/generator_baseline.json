@@ -1,0 +1,173 @@
+{
+  "baseline_commit": "918d606a7f42ff14cd8316f8e65eb8370559fb0e",
+  "cases": {
+    "Charne/legacy": {
+      "crlf": {
+        "@state.json": "6ee445e35b56849e2424faf3ce4ddbaa7340a412ae2d82864879f535f947da87",
+        "items/knx.items": "259e2db4a294f964bb58d1d0502f8c4f1584a1b21fbc66403c30def3ab1c117b",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "sitemaps/knx.sitemap": "9510893081061227ccacd8b446cdfc029bfaea0a8c1a21d3e3f008c34d0fac6b",
+        "things/knx.things": "6a94ed4097e4607ca73d3393ab11ae7d64b7568652415a3b6350a25fefc451a4"
+      },
+      "lf": {
+        "@state.json": "6ee445e35b56849e2424faf3ce4ddbaa7340a412ae2d82864879f535f947da87",
+        "items/knx.items": "ade5b7fc65b00bace4e4bcb1c2965b6ae4d2628d926e7709bfb0e6691b584791",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "sitemaps/knx.sitemap": "d20e75614b4b14d1738c60ed6b335af2134377f7e935a12360dfe6b3014f6f2d",
+        "things/knx.things": "a09dd928680873c665a181af5b5d2b532abe92539512d910fddcf49c296086a6"
+      }
+    },
+    "Charne/yaml": {
+      "crlf": {
+        "@state.json": "6ee445e35b56849e2424faf3ce4ddbaa7340a412ae2d82864879f535f947da87",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "yaml/knx.yaml": "007704580d5fa969fd64c218a76ff953051466cc57018c489b89b3d2c28c5592"
+      },
+      "lf": {
+        "@state.json": "6ee445e35b56849e2424faf3ce4ddbaa7340a412ae2d82864879f535f947da87",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "yaml/knx.yaml": "c2d32bd74f525bd522b4f75f1f401ed23a02c939f71d00f18cf00c598b549413"
+      }
+    },
+    "Mini/legacy": {
+      "crlf": {
+        "@state.json": "4ae7c400dbb266369932a0b3e3350874001d5bca680fb6a42a04ecf8f727cb92",
+        "items/knx.items": "3bb35572c4195250b7442010d36974571b543992d4957faab718e5bb6419ff63",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "sitemaps/knx.sitemap": "0b6f83e623d35e9077de5ea84d7cf318090c3798a989a05c9a3a1b351e0d33e8",
+        "things/knx.things": "45a7f175e8ec7f7b3f199456b88eaefabee40e044d54cd8ffa695fa2ee6bc034"
+      },
+      "lf": {
+        "@state.json": "4ae7c400dbb266369932a0b3e3350874001d5bca680fb6a42a04ecf8f727cb92",
+        "items/knx.items": "b3ef27eb6328a53ae50e46378b2fe7f1f6c12155d9cbfead21dd893a56f6035d",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "sitemaps/knx.sitemap": "dd3dbd391f7d65900827ae1c63f4703655cbccb9fa743bc999be743d38cdf8c2",
+        "things/knx.things": "69e8fd831c70ecd4ea9882dc790a30af4d67dbab2815e9d1f11c74907e8aed7b"
+      }
+    },
+    "Mini/yaml": {
+      "crlf": {
+        "@state.json": "4ae7c400dbb266369932a0b3e3350874001d5bca680fb6a42a04ecf8f727cb92",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "yaml/knx.yaml": "c4f57c38d0efb9fc88a3e6b6eca1bd4f3c9a7434fe802de52caa7b31b15ede6c"
+      },
+      "lf": {
+        "@state.json": "4ae7c400dbb266369932a0b3e3350874001d5bca680fb6a42a04ecf8f727cb92",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "yaml/knx.yaml": "879eeae758b122f412508a8d8efb88c54bf1ebc02936a99dbecb755e2ab29d01"
+      }
+    },
+    "MiniEdges/legacy": {
+      "crlf": {
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
+        "items/knx.items": "ac9fe72cdf78bcbe460b6c1b1368925ed43a439877fa204c690d5fe5afd34e42",
+        "persistence/influxdb.persist": "8c09c928887f3ad34ebc955b1c092582dac83994b4e23122eeca9e75d8b8bfb3",
+        "rules/fenster.rules": "8690f857ab1b7ec29108e13912d4bde35c919a918cf4fec466c2b340b0d99b67",
+        "sitemaps/knx.sitemap": "a5d3160feb7f73d72786ff775dc76a41de94870ef47772d55e3606bf5ead3e54",
+        "things/knx.things": "5c29c2c78c4368bca65885896d0ddcce04e6fb2f7e72dd9087466f04f03c6c80"
+      },
+      "lf": {
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
+        "items/knx.items": "5778aae5b968ef2b59c40c6977930d7f97a589af4a7d29c4b5010a2adc664981",
+        "persistence/influxdb.persist": "648ed1811bf547c79f4e30c10bc221af08009dda035bd28de33a5691b45fb213",
+        "rules/fenster.rules": "e9a254dcec7935d416ba1a9f9a6649e61852037ae922010167fac54037924e8a",
+        "sitemaps/knx.sitemap": "0fc34aa10edd4145bad9f5040e35b477a348b24821e6f0f1b02b56a9118bb6b0",
+        "things/knx.things": "d9fffb48a21111442a62af7e467a9131b9a4db83c1f06c7cf1ccd98891a47729"
+      }
+    },
+    "MiniEdges/yaml": {
+      "crlf": {
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
+        "persistence/influxdb.persist": "8c09c928887f3ad34ebc955b1c092582dac83994b4e23122eeca9e75d8b8bfb3",
+        "rules/fenster.rules": "8690f857ab1b7ec29108e13912d4bde35c919a918cf4fec466c2b340b0d99b67",
+        "yaml/knx.yaml": "7e2690d95cdfe2d9512980bcc633b7ded7f3464c6729b3e42ca53282f3348586"
+      },
+      "lf": {
+        "@state.json": "5b6acd1e3d98262f6f57f6634870937d674a730120be09f49e83450c1e95a77e",
+        "persistence/influxdb.persist": "648ed1811bf547c79f4e30c10bc221af08009dda035bd28de33a5691b45fb213",
+        "rules/fenster.rules": "e9a254dcec7935d416ba1a9f9a6649e61852037ae922010167fac54037924e8a",
+        "yaml/knx.yaml": "014dddfa1eef7e374cd137d84979b6ea0b2cdeeee82d7b047167cfcf5734d6df"
+      }
+    },
+    "MiniIncomplete/legacy": {
+      "crlf": {
+        "@state.json": "6174d7beca5471f34bf4b9cd3fd1f8ba0c6c1a90bd7af160f263596b8d4ba0d6",
+        "items/knx.items": "c730d45aed0fa733b0d90ba2b4888560e8ceb12163293ad1071b0b5bba671fb2",
+        "partial_report.json": "57d48d37c7c1756404eead3c7448f814c6f71bb4bd4b938cada9fd5aadca5d4a",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "sitemaps/knx.sitemap": "efc16373975f9ff81d86afc304d408037b5f85323c16b89af7bc8104990ae4c0",
+        "things/knx.things": "aeb5bb2ffb0e25915ac9b0302f6b1525249d8a9b67c48cfb77a8a66c331ee589"
+      },
+      "lf": {
+        "@state.json": "6174d7beca5471f34bf4b9cd3fd1f8ba0c6c1a90bd7af160f263596b8d4ba0d6",
+        "items/knx.items": "7798f8a2d50d07562b3edfb655cd6d8b078f5187ceee3b81b974d84fc21985c6",
+        "partial_report.json": "bdf3a1a665a0c1e6b22c145e34e214c28b95c647b184151e51cc91df5600535f",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "sitemaps/knx.sitemap": "f1521ce8086d64de5ba065cb6be3788e50db993abe9d9179331385fb8ea860d4",
+        "things/knx.things": "bf102402ab9f230d30f63f73da75a2a9b145d5bd66d2f4cdbed93da363d78b71"
+      }
+    },
+    "MiniIncomplete/yaml": {
+      "crlf": {
+        "@state.json": "6174d7beca5471f34bf4b9cd3fd1f8ba0c6c1a90bd7af160f263596b8d4ba0d6",
+        "partial_report.json": "57d48d37c7c1756404eead3c7448f814c6f71bb4bd4b938cada9fd5aadca5d4a",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "yaml/knx.yaml": "efc7f73931fd6c4fd5f3aeedd9fc6b4f5ce2313f1586db0fbcbe7779e30d5503"
+      },
+      "lf": {
+        "@state.json": "6174d7beca5471f34bf4b9cd3fd1f8ba0c6c1a90bd7af160f263596b8d4ba0d6",
+        "partial_report.json": "bdf3a1a665a0c1e6b22c145e34e214c28b95c647b184151e51cc91df5600535f",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "yaml/knx.yaml": "36c9dbe325ad88fc5f62615636cf8b317b7e3f1c7e00981d8d8517b2f4382b68"
+      }
+    },
+    "UploadJson/legacy": {
+      "crlf": {
+        "@state.json": "f9f0c7d834ca079a09b510ba1606cf332f455d29e82e8661f6386689d1bcdf00",
+        "items/knx.items": "37107051148e8108ebf40e26b60459d0d52d873958a63ff22478c6b86fbe1109",
+        "partial_report.json": "3476305e144cc6ed4a7c18390826a111dcd19d0961fce29098737c1cc89aa935",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "sitemaps/knx.sitemap": "0793406265b93f1785dc58f98b581c0eafa827dea92ad5b24b02b01f79e1d8cc",
+        "things/knx.things": "af7fb07fb658e39df57472afbc83ae401603ac93508ef9cb25ae059a8fd07bbf"
+      },
+      "lf": {
+        "@state.json": "f9f0c7d834ca079a09b510ba1606cf332f455d29e82e8661f6386689d1bcdf00",
+        "items/knx.items": "b8e23f1e24f1efe5d5a273b8fb6248d3f6647461a1995d8815a0485b99efb429",
+        "partial_report.json": "bee86cfe4b6bb96d196599b0f43e6b3bede2bf3e96707a90d98f75e2295670b3",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "sitemaps/knx.sitemap": "1096c136f14da743da5768a8a428241f4c3c3ffc44f862f9069af01f8a00279a",
+        "things/knx.things": "a09ae41c7574a2e2ce99f81d7d1019650202ba5a3dc3946aefa28fba7ce74259"
+      }
+    },
+    "UploadJson/yaml": {
+      "crlf": {
+        "@state.json": "f9f0c7d834ca079a09b510ba1606cf332f455d29e82e8661f6386689d1bcdf00",
+        "partial_report.json": "3476305e144cc6ed4a7c18390826a111dcd19d0961fce29098737c1cc89aa935",
+        "persistence/influxdb.persist": "fb543c2bfe0819f60bdbef6dcd45b91e52447196ed5cabedba0582689a9301ec",
+        "rules/fenster.rules": "f77aaac18b4c8293d2d7e9c16ebcaaec5018d374c6816398615e279d34430d3e",
+        "yaml/knx.yaml": "1da12f6baaed27e78650654fb86a757dc1560aef9775e239d25c495c866ebe5a"
+      },
+      "lf": {
+        "@state.json": "f9f0c7d834ca079a09b510ba1606cf332f455d29e82e8661f6386689d1bcdf00",
+        "partial_report.json": "bee86cfe4b6bb96d196599b0f43e6b3bede2bf3e96707a90d98f75e2295670b3",
+        "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
+        "rules/fenster.rules": "a6162ef6ab629404b6fe1ff9d1897e666e556c6b904969e71df5755330e38265",
+        "yaml/knx.yaml": "bc597c836f0d47272b72416595984b68ba29368188e45e0c4523d0548a83a6c4"
+      }
+    }
+  }
+}

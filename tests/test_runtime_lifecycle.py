@@ -169,13 +169,14 @@ def test_startup_observes_normal_empty_slots_and_rejects_real_failures(tmp_path,
     monkeypatch.setenv("OPENHAB_SMOKE_PASSWORD", "synthetic-password")
 
     def fetch(endpoint):
-        if endpoint == "/thing-types/knx:ip":
-            return {"UID": "knx:ip"}
+        if endpoint.startswith("/thing-types/"):
+            return {"UID": endpoint.rsplit("/", 1)[-1]}
         return {"installed": True}
 
     monkeypatch.setattr(runtime, "fetch", fetch)
 
     def public(endpoint):
+        assert endpoint.startswith("/thing-types/"), "Admin-only addon API before signup"
         if mode == "public-denied":
             from urllib.error import URLError
 

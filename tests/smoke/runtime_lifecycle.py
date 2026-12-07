@@ -248,12 +248,9 @@ def start(reports, timeout=600):
                     # binding readiness first; authentication remains mandatory
                     # for the subsequent readiness and all catalog operations.
                     types = public_fetch("/thing-types/knx:ip")
-                    addons = {
-                        name: public_fetch("/addons/binding-" + name)
-                        for name in ("knx", "telegram")
-                    }
+                    telegram = public_fetch("/thing-types/telegram:telegramBot")
                     assert types["UID"] == "knx:ip"
-                    assert all(addon["installed"] is True for addon in addons.values())
+                    assert telegram["UID"] == "telegram:telegramBot"
                     if pre_auth_stable is None:
                         pre_auth_stable = time.monotonic()
                     diagnostic["pre_auth_stable_seconds"] = time.monotonic() - pre_auth_stable

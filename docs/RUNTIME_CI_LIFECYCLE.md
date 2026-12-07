@@ -79,8 +79,10 @@ stop, systemd shutdown and restart without any reset or allowlist exception.
 package versions, launcher/KAR/cache SHA-256 identities, cache bundle headers,
 systemd invocation/PID/state and timeouts. `cold-cache.json`, `readiness.json`,
 `startup-logs.json` and `*-runtime-stop.json` record the actual lifecycle witnesses.
-Full application logs and unit journals are preserved at exit rather than the
-previous 300/160-line tails. No authentication databases or user projects are copied.
+Full application logs, rotated log files and unit journals are preserved at exit
+rather than the previous 300/160-line tails. The host workflow requires all three
+inventories, successful startup/readiness and stop witnesses; failed diagnostic
+collection cannot yield a green job merely because the application phases passed. No authentication databases or user projects are copied.
 
 Repeated independent VM runs on the same head must complete all 92 catalog phases,
 both cross-format rollback directions and negative inputs. Existing strict log

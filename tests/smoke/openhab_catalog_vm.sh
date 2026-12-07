@@ -19,6 +19,10 @@ on_exit() {
     for file in openhab.log events.log; do
         [[ ! -f "/var/log/openhab/$file" ]] || cat "/var/log/openhab/$file" > "$REPORT/$file"
     done
+    mkdir -p "$REPORT/runtime-logs"
+    for file in /var/log/openhab/openhab.log* /var/log/openhab/events.log*; do
+        [[ ! -f "$file" ]] || cp -p "$file" "$REPORT/runtime-logs/"
+    done
     PYTHONPATH="$REPO" python3 -m tests.smoke.runtime_lifecycle collect "$REPORT" > "$REPORT/inventory-collection.log" 2>&1 || true
     printf '%s\n' "$result" > "$REPORT/exit-status.txt"
 }

@@ -83,4 +83,14 @@ jobs:
           from pathlib import Path
           report = Path('test-results/openhab-catalog') / sys.argv[1] / 'result.json'
           assert json.loads(report.read_text())['status'] == 'passed'
+          root = report.parent
+          for name in ('runtime-before-start', 'runtime-ready', 'runtime-exit'):
+              data = json.loads((root / (name + '.json')).read_text())
+              assert data['packages'] and data['files'] and data['service']
+          for name in ('startup-logs', 'readiness'):
+              assert json.loads((root / (name + '.json')).read_text())['status'] == 'passed'
+          assert json.loads((root / 'cold-cache.json').read_text())['initially_empty'] is True
+          stops = list(root.glob('*-runtime-stop.json'))
+          assert stops, 'Missing cross-format lifecycle witnesses'
+          assert all(json.loads(path.read_text())['status'] == 'passed' for path in stops)
           PY

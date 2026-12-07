@@ -202,6 +202,11 @@ def observe_jvms():
     return sorted(pids)
 
 
+def public_fetch(endpoint):
+    with urlopen("http://127.0.0.1:8080/rest" + endpoint, timeout=5) as response:
+        return json.load(response)
+
+
 def start(reports, timeout=600):
     """Observe the whole first startup, including errors before REST readiness."""
     for path in LOG_FILES:
@@ -214,6 +219,7 @@ def start(reports, timeout=600):
         subprocess.run(["systemctl", "enable", "--now", "openhab"], check=True, timeout=60)
         deadline = time.monotonic() + timeout
         authenticated = False
+        pre_auth_stable = None
         stable = None
         previous_activity = None
         while time.monotonic() < deadline:
@@ -227,10 +233,34 @@ def start(reports, timeout=600):
             diagnostic["jvm_observations"].append({"pids": pids})
             assert len(pids) <= 1, "Concurrent openHAB JVMs share the Equinox cache"
             try:
+                activity = [
+                    line
+                    for line in LOG_FILES[0].read_text().splitlines()
+                    if "FeatureInstaller" in line or "Starting openHAB" in line
+                ][-20:]
+                if activity != previous_activity:
+                    stable = pre_auth_stable = None
+                    previous_activity = activity
+                diagnostic["startup_activity"] = activity
                 if not authenticated:
-                    # Run the existing supported signup once REST is reachable.
-                    with urlopen("http://127.0.0.1:8080/rest/items", timeout=3):
-                        pass
+                    # Do not initialize the auth servlet while addon installation
+                    # can still refresh REST/DS services. Observe public read-only
+                    # binding readiness first; authentication remains mandatory
+                    # for the subsequent readiness and all catalog operations.
+                    types = public_fetch("/thing-types/knx:ip")
+                    addons = {
+                        name: public_fetch("/addons/binding-" + name)
+                        for name in ("knx", "telegram")
+                    }
+                    assert types["UID"] == "knx:ip"
+                    assert all(addon["installed"] is True for addon in addons.values())
+                    if pre_auth_stable is None:
+                        pre_auth_stable = time.monotonic()
+                    diagnostic["pre_auth_stable_seconds"] = time.monotonic() - pre_auth_stable
+                    if diagnostic["pre_auth_stable_seconds"] < 30:
+                        write_report(reports / "readiness.json", diagnostic)
+                        time.sleep(1)
+                        continue
                     result = subprocess.run(
                         [
                             sys.executable,
@@ -245,15 +275,6 @@ def start(reports, timeout=600):
                     (reports / "admin-signup.log").write_text(result.stdout + result.stderr)
                     assert result.returncode == 0, "Admin bootstrap failed"
                     authenticated = True
-                activity = [
-                    line
-                    for line in LOG_FILES[0].read_text().splitlines()
-                    if "FeatureInstaller" in line or "Starting openHAB" in line
-                ][-20:]
-                if activity != previous_activity:
-                    stable = None
-                    previous_activity = activity
-                diagnostic["startup_activity"] = activity
                 diagnostic["addon_configuration"] = fetch("/services/org.openhab.addons/config")
                 types = fetch("/thing-types/knx:ip")
                 addons = {name: fetch("/addons/binding-" + name) for name in ("knx", "telegram")}
@@ -276,7 +297,7 @@ def start(reports, timeout=600):
                 KeyError,
             ) as error:
                 diagnostic["last_error"] = repr(error)
-                stable = None
+                stable = pre_auth_stable = None
             write_report(reports / "readiness.json", diagnostic)
             time.sleep(1)
         else:

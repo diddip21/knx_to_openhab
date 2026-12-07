@@ -48,8 +48,13 @@ not advice to clear or modify a user's installation.
 Only openHAB's FeatureInstaller provisions addons.cfg. The concurrent manual
 `feature:install` has been removed. The startup observer establishes a log baseline
 **before** starting openHAB, checks both complete incremental logs while waiting,
-uses the supported admin signup, and requires authenticated binding readiness to
-remain stable for 30 seconds. Observed Java Main PIDs are retained; multiple
+first requires public read-only binding readiness to remain stable for 30 seconds,
+then uses the supported admin signup and requires authenticated binding readiness
+to remain stable for another 30 seconds. This avoids starting auth servlet/DS
+initialization while the add-on installer still refreshes REST services. Runs on
+66dd6e7 exposed a Felix SCR/Pax Web `ungetService` lock failure at that early
+startup boundary (artifact 16108652631); it remains a failed run, not an allowed
+startup error. Public readiness is never accepted as authentication evidence. Observed Java Main PIDs are retained; multiple
 concurrent Main JVMs fail immediately.
 
 ## Controlled VM shutdown

@@ -121,7 +121,9 @@ def test_startup_error_is_checked_before_rest_or_signup(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "readiness.json").read_text())["status"] == "failed"
 
 
-@pytest.mark.parametrize("mode", ["empty-yaml", "invalid-yaml", "overlapping-jvms"])
+@pytest.mark.parametrize(
+    "mode", ["empty-yaml", "invalid-yaml", "overlapping-jvms", "public-denied"]
+)
 def test_startup_observes_normal_empty_slots_and_rejects_real_failures(tmp_path, monkeypatch, mode):
     from contextlib import nullcontext
 
@@ -151,7 +153,10 @@ def test_startup_observes_normal_empty_slots_and_rejects_real_failures(tmp_path,
         runtime.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds)
     )
 
+    commands = []
+
     def command(args, **kwargs):
+        commands.append((clock[0], args[0]))
         if args[0] == "systemctl":
             paths[0].write_text(
                 "[WARN ] - YAML model yaml/knx.yaml: version is missing or not a number. Ignoring model.\n"
@@ -169,13 +174,28 @@ def test_startup_observes_normal_empty_slots_and_rejects_real_failures(tmp_path,
         return {"installed": True}
 
     monkeypatch.setattr(runtime, "fetch", fetch)
+
+    def public(endpoint):
+        if mode == "public-denied":
+            from urllib.error import URLError
+
+            raise URLError("Public binding inventory unavailable")
+        return fetch(endpoint)
+
+    monkeypatch.setattr(runtime, "public_fetch", public, raising=False)
     if mode == "empty-yaml":
-        runtime.start(tmp_path, timeout=35)
-        assert clock[0] == 30
+        runtime.start(tmp_path, timeout=65)
+        signup = [when for when, command in commands if command != "systemctl"]
+        assert len(signup) == 1 and signup[0] >= 30
+        assert clock[0] == 60
         assert json.loads((tmp_path / "startup-logs.json").read_text())["expected_empty_models"]
     else:
-        with pytest.raises(AssertionError, match="New openHAB errors|Concurrent openHAB JVMs"):
-            runtime.start(tmp_path, timeout=35)
+        with pytest.raises(
+            AssertionError, match="New openHAB errors|Concurrent openHAB JVMs|never became ready"
+        ):
+            runtime.start(tmp_path, timeout=65)
+    if mode == "public-denied":
+        assert all(command == "systemctl" for _, command in commands)
     assert json.loads((tmp_path / "readiness.json").read_text())["status"] == (
         "passed" if mode == "empty-yaml" else "failed"
     )

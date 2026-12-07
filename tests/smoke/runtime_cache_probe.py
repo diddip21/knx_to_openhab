@@ -14,6 +14,7 @@ running=True
 tracer=None
 observations=[]
 seen={}
+threads={}
 def stop(*_):
     global running
     running=False
@@ -26,6 +27,9 @@ try:
             try:
                 args=Path('/proc',pid,'cmdline').read_bytes().split(b'\0')
                 identity='Main' if b'org.apache.karaf.main.Main' in args else 'Stop' if b'org.apache.karaf.main.Stop' in args else 'launcher'
+                if identity == 'Main':
+                    for task in Path('/proc',pid,'task').iterdir():
+                        threads.setdefault(task.name, {'tgid':int(pid),'first_seen':time.time()})
                 key=(pid,identity)
                 if key not in seen:
                     seen[key]=True
@@ -33,11 +37,12 @@ try:
             except FileNotFoundError:
                 pass
         if pids and tracer is None:
-            command=['strace','-f','-ttt','-s','256','-e','trace=unlink,unlinkat,rename,renameat,renameat2,rmdir','-o',str(report/'cache-unlinks.trace')]
+            command=['strace','-f','-ttt','-s','256','-e','trace=process,unlink,unlinkat,rename,renameat,renameat2,rmdir','-o',str(report/'cache-unlinks.trace')]
             for pid in pids:
                 command+=['-p',pid]
             stderr=(report/'strace-attach.log').open('w')
             tracer=subprocess.Popen(command,stdout=subprocess.DEVNULL,stderr=stderr)
+        (report/'thread-owners.json').write_text(json.dumps(threads,indent=2))
         (report/'process-observations.json').write_text(json.dumps(observations,indent=2))
         time.sleep(0.02)
 finally:

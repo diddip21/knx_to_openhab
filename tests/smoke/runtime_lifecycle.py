@@ -118,7 +118,8 @@ def prepare_stop(reports, label):
     require_vm()
     report = {"status": "failed"}
     try:
-        before = bundle_rows(console("bundle:list -s"))
+        report["before_console"] = console("bundle:list -s -t 0 --no-ellipsis")
+        before = bundle_rows(report["before_console"])
         report["before"] = before
         assert before.get(WHITEBOARD, {}).get("state") == "Active", "Whiteboard is not active"
         targets = {
@@ -129,7 +130,8 @@ def prepare_stop(reports, label):
         command = "bundle:stop -t " + " ".join(str(row["id"]) for row in targets.values())
         report["command"] = command
         report["console"] = console(command)
-        after = bundle_rows(console("bundle:list -s"))
+        report["after_console"] = console("bundle:list -s -t 0 --no-ellipsis")
+        after = bundle_rows(report["after_console"])
         report["after"] = after
         for name in targets:
             assert after.get(name, {}).get("state") == "Resolved", f"Extender did not stop: {name}"

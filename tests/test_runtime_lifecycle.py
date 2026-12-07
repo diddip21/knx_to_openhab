@@ -46,7 +46,9 @@ def test_pax_stop_is_transient_and_verified(tmp_path, monkeypatch, after):
     else:
         with pytest.raises(AssertionError, match="did not stop"):
             runtime.prepare_stop(tmp_path, "format")
+    assert client.call_args_list[0].args == ("bundle:list -s -t 0 --no-ellipsis",)
     assert client.call_args_list[1].args == ("bundle:stop -t 7",)
+    assert client.call_args_list[2].args == ("bundle:list -s -t 0 --no-ellipsis",)
     assert json.loads((tmp_path / "format-runtime-stop.json").read_text())["status"] == (
         "passed" if after == "Resolved" else "failed"
     )

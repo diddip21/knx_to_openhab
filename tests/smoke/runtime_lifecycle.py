@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
+from tests.smoke.catalog import MANAGED_FILES
 from tests.smoke.openhab_log_guard import LOG_FILES, check_since, snapshot
 from tests.smoke.verify_openhab_rest import fetch
 
@@ -220,7 +221,7 @@ def start(reports, timeout=600):
                 baseline,
                 "startup",
                 reports / "startup-logs.json",
-                empty_models=[Path("/etc/openhab/rules/fenster.rules")],
+                empty_models=[Path("/etc/openhab") / name for name in MANAGED_FILES],
             )
             pids = observe_jvms()
             diagnostic["jvm_observations"].append({"pids": pids})
@@ -284,7 +285,7 @@ def start(reports, timeout=600):
             baseline,
             "startup",
             reports / "startup-logs.json",
-            empty_models=[Path("/etc/openhab/rules/fenster.rules")],
+            empty_models=[Path("/etc/openhab") / name for name in MANAGED_FILES],
         )
     except BaseException:
         diagnostic["status"] = "failed"

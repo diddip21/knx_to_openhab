@@ -119,3 +119,63 @@ def test_startup_error_is_checked_before_rest_or_signup(tmp_path, monkeypatch):
     probe.assert_not_called()
     assert json.loads((tmp_path / "startup-logs.json").read_text())["status"] == "failed"
     assert json.loads((tmp_path / "readiness.json").read_text())["status"] == "failed"
+
+
+@pytest.mark.parametrize("mode", ["empty-yaml", "invalid-yaml", "overlapping-jvms"])
+def test_startup_observes_normal_empty_slots_and_rejects_real_failures(tmp_path, monkeypatch, mode):
+    from contextlib import nullcontext
+
+    from tests.smoke.openhab_log_guard import check_since, snapshot
+
+    paths = (tmp_path / "openhab.log", tmp_path / "events.log")
+    for path in paths:
+        path.write_text("")
+    yaml = tmp_path / "knx.yaml"
+    yaml.write_text("invalid active model" if mode == "invalid-yaml" else "")
+    monkeypatch.setattr(runtime, "MANAGED_FILES", (yaml,), raising=False)
+    monkeypatch.setattr(runtime, "LOG_FILES", paths)
+    monkeypatch.setattr(runtime, "snapshot", lambda: snapshot(paths))
+    monkeypatch.setattr(
+        runtime,
+        "check_since",
+        lambda baseline, label, output, **kwargs: check_since(
+            baseline, label, output, paths, **kwargs
+        ),
+    )
+    monkeypatch.setattr(
+        runtime, "observe_jvms", lambda: [12, 13] if mode == "overlapping-jvms" else [12]
+    )
+    clock = [0.0]
+    monkeypatch.setattr(runtime.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(
+        runtime.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds)
+    )
+
+    def command(args, **kwargs):
+        if args[0] == "systemctl":
+            paths[0].write_text(
+                "[WARN ] - YAML model yaml/knx.yaml: version is missing or not a number. Ignoring model.\n"
+            )
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(runtime.subprocess, "run", command)
+    monkeypatch.setattr(runtime, "urlopen", lambda *a, **k: nullcontext())
+    monkeypatch.setenv("OPENHAB_SMOKE_USER", "synthetic-user")
+    monkeypatch.setenv("OPENHAB_SMOKE_PASSWORD", "synthetic-password")
+
+    def fetch(endpoint):
+        if endpoint == "/thing-types/knx:ip":
+            return {"UID": "knx:ip"}
+        return {"installed": True}
+
+    monkeypatch.setattr(runtime, "fetch", fetch)
+    if mode == "empty-yaml":
+        runtime.start(tmp_path, timeout=35)
+        assert clock[0] == 30
+        assert json.loads((tmp_path / "startup-logs.json").read_text())["expected_empty_models"]
+    else:
+        with pytest.raises(AssertionError, match="New openHAB errors|Concurrent openHAB JVMs"):
+            runtime.start(tmp_path, timeout=35)
+    assert json.loads((tmp_path / "readiness.json").read_text())["status"] == (
+        "passed" if mode == "empty-yaml" else "failed"
+    )

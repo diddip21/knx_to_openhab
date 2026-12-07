@@ -200,3 +200,15 @@ def test_startup_observes_normal_empty_slots_and_rejects_real_failures(tmp_path,
     assert json.loads((tmp_path / "readiness.json").read_text())["status"] == (
         "passed" if mode == "empty-yaml" else "failed"
     )
+
+
+def test_sudo_client_receives_explicit_fixed_karaf_paths(monkeypatch):
+    command = Mock(return_value=SimpleNamespace(returncode=0, stdout="ok", stderr=""))
+    monkeypatch.setattr(runtime.subprocess, "run", command)
+    runtime.console("bundle:list -s")
+    args = command.call_args.args[0]
+    assert args[:4] == ["sudo", "-u", "openhab", "env"]
+    assert "KARAF_BASE=/var/lib/openhab" in args
+    assert "KARAF_ETC=/var/lib/openhab/etc" in args
+    assert "OPENHAB_USERDATA=/var/lib/openhab" in args
+    assert command.call_args.kwargs["input"] == "bundle:list -s\n"

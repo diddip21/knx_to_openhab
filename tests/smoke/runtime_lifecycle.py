@@ -56,21 +56,22 @@ def seed_cold_cache(userdata=USERDATA):
 
 
 def console(command):
-    environment = {
-        **os.environ,
+    karaf_environment = {
         "OPENHAB_HOME": "/usr/share/openhab",
         "OPENHAB_CONF": "/etc/openhab",
-        "OPENHAB_USERDATA": str(USERDATA),
-        "KARAF_HOME": str(RUNTIME),
-        "KARAF_BASE": str(USERDATA),
-        "KARAF_DATA": str(USERDATA),
-        "KARAF_ETC": str(USERDATA / "etc"),
+        "OPENHAB_USERDATA": USERDATA.as_posix(),
+        "KARAF_HOME": RUNTIME.as_posix(),
+        "KARAF_BASE": USERDATA.as_posix(),
+        "KARAF_DATA": USERDATA.as_posix(),
+        "KARAF_ETC": (USERDATA / "etc").as_posix(),
     }
     result = subprocess.run(
         [
             "sudo",
             "-u",
             "openhab",
+            "env",
+            *(key + "=" + value for key, value in karaf_environment.items()),
             str(RUNTIME / "bin/client"),
             "-u",
             "openhab",
@@ -84,7 +85,7 @@ def console(command):
         text=True,
         capture_output=True,
         timeout=60,
-        env=environment,
+        env=os.environ.copy(),
     )
     output = result.stdout + result.stderr
     if (

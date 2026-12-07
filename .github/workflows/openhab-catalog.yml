@@ -1,4 +1,4 @@
-name: ETS catalog / real openHAB 5.2
+name: Runtime cache baseline trace (diagnostic only)
 
 on:
   pull_request:
@@ -47,14 +47,23 @@ jobs:
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
             apt-get install -y --no-install-recommends bash ca-certificates curl git gnupg \
-              python3 python3-venv python3-pip rsync sudo systemd systemd-sysv \
+              python3 python3-venv python3-pip rsync sudo systemd systemd-sysv strace \
               iproute2 util-linux openjdk-21-jre-headless
           run: |
             mkdir -p test-results/openhab-catalog/${{ matrix.tier }}
+            CI=true GITHUB_ACTIONS=true python3 tests/smoke/runtime_cache_probe.py \
+              test-results/openhab-catalog/${{ matrix.tier }} &
+            probe_pid=$!
             set +e
             CI=true GITHUB_ACTIONS=true CATALOG_TIER=${{ matrix.tier }} \
               bash tests/smoke/openhab_catalog_vm.sh
             result=$?
+            kill -TERM "$probe_pid"
+            wait "$probe_pid"
+            journalctl --no-pager -u openhab > test-results/openhab-catalog/${{ matrix.tier }}/full-journal.txt
+            for file in openhab.log events.log; do
+              test ! -f /var/log/openhab/$file || cp /var/log/openhab/$file test-results/openhab-catalog/${{ matrix.tier }}/full-$file
+            done
             printf '%s\n' "$result" > test-results/openhab-catalog/${{ matrix.tier }}/exit-status.txt
             # Copy diagnostics back even when the actual acceptance run failed.
             exit 0

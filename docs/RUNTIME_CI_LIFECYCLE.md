@@ -30,6 +30,29 @@ baselines:
   `bundleChanged()` callback submits to that pool. The source and stack identify
   this upstream shutdown race. No upstream fix is claimed.
 
+## Confirmed cold-start metadata collision
+
+[Diagnostic run 47932233025](https://github.com/diddip21/knx_to_openhab/actions/runs/47932233025)
+(artifact 16109404653) traced the unchanged pre-fix startup script from dev
+3374e7f. No model or cache damage was injected. The tracer changes scheduling.
+The [committed evidence excerpt](evidence/issue-155-cache-overlap.json) contains
+source hashes, Main-PID observations, thread-to-process mapping and exact syscalls:
+
+| UTC on 2026-12-07 | JVM / thread | Observed operation |
+| --- | --- | --- |
+| 22:18:47.358599 | regular Main 10038 observed | Bootstrap Main 10290 has not finished |
+| 22:18:50.404673 | regular 10038 / 11211 | Persists `framework.info.18` |
+| 22:18:50.900987 | bootstrap 10290 / 10318 | Persists its own `framework.info.19` |
+| 22:18:50.907486 | bootstrap 10290 / 10318 | Deletes the regular JVM's `framework.info.18` |
+
+Both JVMs also replace the shared `.manager/.fileTable` metadata. This directly
+proves the cold-start cache-index collision: a start-level marker of 0 is not a
+process-exit barrier. The bootstrap process is still persisting/cleaning its cache
+when the regular process begins. The sample subsequently loses admin readiness.
+This is more specific than assuming a bad downloaded JAR. The exact missing
+`*/0/bundleFile` path from the older failures cannot be reconstructed retroactively;
+no such individual-file unlink was captured in this sample.
+
 ## Controlled VM startup
 
 [The openHAB 5.2.5 launcher](https://github.com/openhab/openhab-distro/blob/5.2.5/distributions/openhab/src/main/resources/bin/karaf#L383)
@@ -88,5 +111,6 @@ Repeated independent VM runs on the same head must complete all 92 catalog phase
 both cross-format rollback directions and negative inputs. Existing strict log
 mutations, REST/link oracles, managed bytes, full backups and unmanaged-file checks
 remain mandatory. Successful repetitions show the workaround works in those VMs;
-they do not retrospectively prove the missing historical cache-deletion cause or
-an upstream repair. Issue #155 stays open if that acceptance criterion lacks evidence.
+they do not prove an upstream repair or reconstruct every historical missing
+bundleFile. The diagnosed collision and the independent Pax Web shutdown race
+remain explicitly distinguished from those historical per-file limits.

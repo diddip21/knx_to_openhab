@@ -1,0 +1,85 @@
+# Runtime CI lifecycle evidence (#155)
+
+The catalog runs in an isolated Debian 13 VM, with the current matching openHAB
+5.2 runtime/addons packages selected from the stable package repository. These
+controls affect only the acceptance VM. Application generation, HTTP deployment,
+backup/rollback, systemd service management and production defaults are unchanged.
+
+## Observed failures and component ownership
+
+The original failures remain failures, without log suppression or rewritten
+baselines:
+
+- Run [47711554133, attempt 1](https://github.com/diddip21/knx_to_openhab/actions/runs/47711554133/attempts/1),
+  artifact 16012604751: KNX 5.2.5 could not be represented by the Karaf resolver.
+- Run [47716187444, attempt 1](https://github.com/diddip21/knx_to_openhab/actions/runs/47716187444/attempts/1),
+  artifact 16015492763: the same error affected the RFC2217 transport bundle.
+- Both logs also contain missing Equinox `cache/org.eclipse.osgi/*/0/bundleFile`
+  files. Old artifacts retained only log tails, so neither the original cache
+  writer/deleter nor package checksums can be reconstructed conclusively.
+- [Karaf 4.4.11 SubsystemResolver, lines 178-179](https://github.com/apache/karaf/blob/karaf-4.4.11/features/core/src/main/java/org/apache/karaf/features/internal/region/SubsystemResolver.java#L178)
+  builds the resource from **live bundle headers**. The error does not by itself
+  prove that the downloaded JAR has a version-1 manifest. Felix defaults an absent
+  header to 1. The cache loss is a concrete witness; its ultimate cause in those
+  historical runs remains an inference.
+- Run [47711554133, attempt 2](https://github.com/diddip21/knx_to_openhab/actions/runs/47711554133/attempts/2),
+  artifact 16014648060: a STOPPED event reached Pax Web's asynchronous executor
+  after termination during `cross-rollback-to-legacy`.
+  [Pax Web 8.0.35 WebContainerManager](https://github.com/ops4j/org.ops4j.pax.web/blob/web-8.0.35/pax-web-spi/src/main/java/org/ops4j/pax/web/service/spi/util/WebContainerManager.java#L158)
+  unregisters its listener and shuts down the pool; the unsynchronized
+  `bundleChanged()` callback submits to that pool. The source and stack identify
+  this upstream shutdown race. No upstream fix is claimed.
+
+## Controlled VM startup
+
+[The openHAB 5.2.5 launcher](https://github.com/openhab/openhab-distro/blob/5.2.5/distributions/openhab/src/main/resources/bin/karaf#L383)
+starts a temporary JVM for a missing Equinox cache, requests its stop, waits for
+an openHAB start-level marker of 0, and then starts the regular JVM. A start-level
+marker does not prove process exit. Its `run()` calls the helper without forwarding
+arguments, so selecting `server` alone cannot bypass it.
+
+Before the first start in a fresh VM, `runtime_lifecycle prepare` creates an empty,
+openhab-owned Equinox cache directory. This selects the launcher's existing-cache
+path; Equinox populates the empty cache normally in the one systemd-owned JVM.
+An existing cache is rejected, never cleared or repaired. There is no package,
+launcher or JVM bytecode patch. This is a deliberate CI environment workaround,
+not advice to clear or modify a user's installation.
+
+Only openHAB's FeatureInstaller provisions addons.cfg. The concurrent manual
+`feature:install` has been removed. The startup observer establishes a log baseline
+**before** starting openHAB, checks both complete incremental logs while waiting,
+uses the supported admin signup, and requires authenticated binding readiness to
+remain stable for 30 seconds. Observed Java Main PIDs are retained; multiple
+concurrent Main JVMs fail immediately.
+
+## Controlled VM shutdown
+
+Before a real cross-format deploy or rollback, the existing synthetic-gateway
+idle witness is still required. While the framework is otherwise quiet, the VM
+then stops active Pax Web extenders with Karaf's supported `bundle:stop -t`.
+The resulting Resolved state is checked. The transient flag retains automatic
+start on the next real systemd start. Missing bundles, command errors or a failed
+state transition fail the phase. The application still performs its real HTTP
+operation and systemd stop/start; REST objects, links, exact bytes and unmanaged
+files are checked afterwards.
+
+This avoids racing the extender listener teardown with the simultaneous framework
+shutdown. It is an explicit test-environment workaround for the identified Pax
+Web race, not a production lifecycle fix. The phase log baseline covers extender
+stop, systemd shutdown and restart without any reset or allowlist exception.
+
+## Diagnostics and completion limits
+
+`runtime-before-start.json`, `runtime-ready.json` and `runtime-exit.json` record
+package versions, launcher/KAR/cache SHA-256 identities, cache bundle headers,
+systemd invocation/PID/state and timeouts. `cold-cache.json`, `readiness.json`,
+`startup-logs.json` and `*-runtime-stop.json` record the actual lifecycle witnesses.
+Full application logs and unit journals are preserved at exit rather than the
+previous 300/160-line tails. No authentication databases or user projects are copied.
+
+Repeated independent VM runs on the same head must complete all 92 catalog phases,
+both cross-format rollback directions and negative inputs. Existing strict log
+mutations, REST/link oracles, managed bytes, full backups and unmanaged-file checks
+remain mandatory. Successful repetitions show the workaround works in those VMs;
+they do not retrospectively prove the missing historical cache-deletion cause or
+an upstream repair. Issue #155 stays open if that acceptance criterion lacks evidence.

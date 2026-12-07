@@ -1,4 +1,4 @@
-"""Release archives exclude CI/AI tooling without removing runtime helpers."""
+"""Release archives exclude development metadata without removing runtime helpers."""
 
 import hashlib
 import importlib.util
@@ -14,23 +14,15 @@ assert SPEC and SPEC.loader
 release = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(release)
 
-AUTOMATION_FILES = [
+EXCLUDED_FILES = [
     ".github/workflows/ci.yml",
-    ".opencode/agents/ai-task.md",
-    ".opencode/agents/future-agent.md",
-    "opencode.jsonc",
-    "opencode.json",
-    "scripts/ai_merge_readiness.py",
-    "scripts/ci_repair.py",
-    "scripts/issue89_impl.py",
-    "scripts/issue_bot.py",
-    "scripts/issue_impl.py",
-    "scripts/issue_implement.py",
-    "scripts/opencode_model_router.py",
-    "scripts/automation/__init__.py",
-    "scripts/automation/approval.py",
-    "scripts/automation/github.cjs",
-    "scripts/automation/future_controller.py",
+    ".github/dependabot.yml",
+    "AGENTS.md",
+    "pytest.ini",
+    "requirements-dev.txt",
+    "tests/test_example.py",
+    "docs/screenshots/example.png",
+    "docs/superpowers/plans/example.md",
 ]
 APPLICATION_FILES = [
     "VERSION",
@@ -50,8 +42,8 @@ APPLICATION_FILES = [
 ]
 
 
-@pytest.mark.parametrize("path", AUTOMATION_FILES)
-def test_automation_paths_are_excluded(path):
+@pytest.mark.parametrize("path", EXCLUDED_FILES)
+def test_development_metadata_is_excluded(path):
     assert release.is_excluded_release_path(PurePosixPath(path))
 
 
@@ -64,7 +56,7 @@ def test_application_and_development_helpers_are_preserved(path):
 def test_actual_archive_contents_checksum_and_reproducibility(tmp_path, from_git_index):
     repo = tmp_path / "repo"
     repo.mkdir()
-    for name in APPLICATION_FILES + AUTOMATION_FILES:
+    for name in APPLICATION_FILES + EXCLUDED_FILES:
         path = repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("1.2.3\n" if name == "VERSION" else f"Fixture for {name}\n")
@@ -74,7 +66,7 @@ def test_actual_archive_contents_checksum_and_reproducibility(tmp_path, from_git
         subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
     else:
         kwargs["tracked_files"] = [
-            (PurePosixPath(name), 0o100644) for name in APPLICATION_FILES + AUTOMATION_FILES
+            (PurePosixPath(name), 0o100644) for name in APPLICATION_FILES + EXCLUDED_FILES
         ]
     archive, checksum = release.build_release(repo, "1.2.3", tmp_path / "dist", **kwargs)
     first_bytes = archive.read_bytes()

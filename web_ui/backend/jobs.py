@@ -225,29 +225,31 @@ class JobManager:
                     m_status = m_job.get("status")
                     d_status = d_job.get("status")
 
-                    # Merge logic:
-                    # 1. If memory job is 'running', don't overwrite (active worker owns it)
-                    # 2. If memory job is 'completed'/'failed' but disk is still 'running',
-                    #    don't overwrite (worker just finished, disk is stale)
-                    if m_status == "running":
+                    # Never replace the object owned by a queued/running local worker.
+                    # The in-memory password map also contains passwordless active jobs.
+                    if jid in getattr(self, "_passwords", {}) or m_status == "running":
                         continue
-                    if m_status in ["completed", "failed"] and d_status == "running":
+                    # A failed persistence attempt may leave an older queued/running snapshot.
+                    if m_status in ("completed", "failed") and d_status in ("queued", "running"):
                         continue
 
                     self._jobs[jid] = d_job
 
     def list_jobs(self):
         self._reload_jobs()
-        jobs = list(self._jobs.values())
+        with self.lock:
+            jobs = deepcopy(list(self._jobs.values()))
         for j in jobs:
             j["auto_place_unknown"] = self.cfg.get("general", {}).get("auto_place_unknown", False)
         return jobs
 
     def get_job(self, job_id):
-        job = self._jobs.get(job_id)
+        with self.lock:
+            job = deepcopy(self._jobs.get(job_id))
         if not job:
             self._reload_jobs()
-            job = self._jobs.get(job_id)
+            with self.lock:
+                job = deepcopy(self._jobs.get(job_id))
         if job is not None:
             job["auto_place_unknown"] = self.cfg.get("general", {}).get("auto_place_unknown", False)
         return job
@@ -684,30 +686,30 @@ class JobManager:
             "stats": {},
             # SECURITY: Do NOT store password in job JSON - keep only in memory
         }
-        # Store password in memory only (for job processing)
-        self._passwords = getattr(self, "_passwords", {})
-        self._passwords[job_id] = password
-
         q = queue.Queue()
-        try:
-            with self.lock:
+        with self.lock:
+            # Registration, persistence and submission form one transaction.
+            self._passwords = getattr(self, "_passwords", {})
+            self._passwords[job_id] = password
+            persisted = False
+            try:
                 self._jobs[job_id] = job
-                self.queues[job_id] = q  # Register queue before saving jobs
+                self.queues[job_id] = q
                 save_jobs(self.jobs_dir, self._jobs)
-            self.executor.submit(self._run_job, job_id)
-        except Exception:
-            # A worker is not guaranteed to run, so remove the in-memory
-            # secret and roll back the partially created job immediately.
-            with self.lock:
+                persisted = True
+                self.executor.submit(self._run_job, job_id)
+            except Exception:
                 self._passwords.pop(job_id, None)
                 self._jobs.pop(job_id, None)
                 self.queues.pop(job_id, None)
-                try:
-                    save_jobs(self.jobs_dir, self._jobs)
-                except Exception:
-                    logger.exception("Failed to persist job rollback for %s", job_id)
-            raise
-        return job
+                # A failed atomic write already preserved the previous snapshot.
+                if persisted:
+                    try:
+                        save_jobs(self.jobs_dir, self._jobs)
+                    except Exception:
+                        logger.exception("Failed to persist job rollback for %s", job_id)
+                raise
+            return deepcopy(job)
 
     def save_job_preview(self, job_id, preview):
         """Persist a passphrase-free project preview outside the public job data."""
@@ -745,23 +747,24 @@ class JobManager:
 
     def _log_to_queue(self, job_id, q, msg):
         """Helper to both send to queue and persist in job log."""
-        job = self._jobs.get(job_id)
-        if job:
-            # Format msg for log storage consistent with frontend expectations
-            log_entry = {
-                "level": msg.get("level", "info"),
-                "text": msg.get("message", ""),
-            }
-            # Also support legacy string format if needed, but dict is better
-            if msg.get("type") == "stats":
-                log_entry["text"] = f"[STATS] {msg.get('message')}"
-            elif msg.get("type") == "backup":
-                log_entry["text"] = f"[BACKUP] {msg.get('message')}"
-            elif msg.get("type") == "status":
-                log_entry["text"] = f"[STATUS] {msg.get('message')}"
-
-            job["log"].append(log_entry)
-            # Periodic save? For now save at the end or on certain events
+        with self.lock:
+            job = self._jobs.get(job_id)
+            if job:
+                # Do not let a parser exception or captured output expose the passphrase.
+                password = getattr(self, "_passwords", {}).get(job_id)
+                if password and isinstance(msg.get("message"), str):
+                    msg = {**msg, "message": msg["message"].replace(password, "[redacted]")}
+                log_entry = {
+                    "level": msg.get("level", "info"),
+                    "text": msg.get("message", ""),
+                }
+                if msg.get("type") == "stats":
+                    log_entry["text"] = f"[STATS] {msg.get('message')}"
+                elif msg.get("type") == "backup":
+                    log_entry["text"] = f"[BACKUP] {msg.get('message')}"
+                elif msg.get("type") == "status":
+                    log_entry["text"] = f"[STATUS] {msg.get('message')}"
+                job["log"].append(log_entry)
         q.put(msg)
 
     def _run_job(self, job_id):
@@ -769,17 +772,19 @@ class JobManager:
             self._run_job_serialized(job_id)
 
     def _run_job_serialized(self, job_id):
-        job = self._jobs[job_id]
-        q = self.queues[job_id]
-        job["status"] = "running"
-        save_jobs(self.jobs_dir, self._jobs)
-
-        # Retrieve password from in-memory store (not from job JSON)
-        passwords = getattr(self, "_passwords", {})
-        pwd = passwords.get(job_id)
-        # Process logic
+        with self.lock:
+            job = self._jobs[job_id]
+            q = self.queues[job_id]
+            # Retrieve password from in-memory store (not from job JSON).
+            passwords = getattr(self, "_passwords", {})
+            pwd = passwords.get(job_id)
         original_openhab_path = None
+        completed = False
         try:
+            # Include startup persistence in the cleanup/error path as well.
+            with self.lock:
+                job["status"] = "running"
+                save_jobs(self.jobs_dir, self._jobs)
             self._log_to_queue(
                 job_id,
                 q,
@@ -810,8 +815,9 @@ class JobManager:
             openhab_path, managed_paths = configured_managed_paths(
                 global_config_module.config, project_root
             )
-            job["openhab_root"] = openhab_path
-            job["managed_targets"] = sorted(set(managed_paths.values()))
+            with self.lock:
+                job["openhab_root"] = openhab_path
+                job["managed_targets"] = sorted(set(managed_paths.values()))
             output_format = str(
                 global_config_module.config.get("output_format", "legacy")
             ).casefold()
@@ -821,8 +827,9 @@ class JobManager:
             active_output_key = FORMAT_OUTPUT_KEYS[selected_format]
             if active_output_key not in managed_paths:
                 raise ValueError(f"{active_output_key} is required for {output_format} output")
-            job["output_format"] = output_format
-            job["active_things_path"] = managed_paths[active_output_key]
+            with self.lock:
+                job["output_format"] = output_format
+                job["active_things_path"] = managed_paths[active_output_key]
             previous_format = self.get_last_deployed_things_format()
             if selected_format != previous_format:
                 managed_things_relpaths = {
@@ -840,8 +847,11 @@ class JobManager:
                 if os.path.isdir(openhab_path):
                     with tarfile.open(backup_path, "w:gz") as tar:
                         tar.add(openhab_path, arcname=os.path.basename(openhab_path))
-                    job["backups"].append({"name": backup_name, "path": backup_path, "ts": ts})
-                    save_jobs(self.jobs_dir, self._jobs)
+                    with self.lock:
+                        job["backups"].append(
+                            {"name": backup_name, "path": backup_path, "ts": ts}
+                        )
+                        save_jobs(self.jobs_dir, self._jobs)
                     self._log_to_queue(
                         job_id,
                         q,
@@ -1010,8 +1020,9 @@ class JobManager:
                 prj_name = house[0].get("name_long") if house else None
                 ip = knxmod.get_gateway_ip(project)
                 detected_ip = knxmod.detect_gateway_ip(project)
-                job["gateway_ip"] = ip
-                job["detected_gateway_ip"] = detected_ip
+                with self.lock:
+                    job["gateway_ip"] = ip
+                    job["detected_gateway_ip"] = detected_ip
                 resolver = getattr(knxmod, "resolve_homekit_mode", None)
                 if resolver is not None:
                     homekit_enabled = resolver(project, generator_general)
@@ -1118,18 +1129,20 @@ class JobManager:
                             )
 
             # Save staging info to job
-            job["staging_dir"] = staging_dir
-            job["stage_mapping"] = stage_mapping
-            job["retired_paths"] = retired_paths
-            job["staged"] = True
+            with self.lock:
+                job["staging_dir"] = staging_dir
+                job["stage_mapping"] = stage_mapping
+                job["retired_paths"] = retired_paths
+                job["staged"] = True
 
             # Compute statistics by comparing STAGED vs LIVE/BACKUP
             try:
                 detailed_stats = self._compute_staged_stats(stage_mapping, openhab_path)
                 detailed_stats.update(self._compute_retired_stats(retired_paths, openhab_path))
-                job["stats"] = detailed_stats
+                with self.lock:
+                    job["stats"] = detailed_stats
 
-                for fn, stat in sorted(job["stats"].items()):
+                for fn, stat in sorted(detailed_stats.items()):
                     before = int(stat.get("before", 0))
                     after = int(stat.get("after", 0))
                     delta = int(stat.get("delta", after - before))
@@ -1151,31 +1164,24 @@ class JobManager:
                     },
                 )
                 # fallback empty stats
-                job["stats"] = {}
+                with self.lock:
+                    job["stats"] = {}
 
-            job["status"] = "completed"
-            self._log_to_queue(
-                job_id,
-                q,
-                {
-                    "type": "status",
-                    "level": "info",
-                    "message": "completed (staged) - ready to deploy",
-                },
-            )
+            completed = True
         except Exception as e:
-            job["status"] = "failed"
             err_msg = str(e)
+            if pwd:
+                err_msg = err_msg.replace(pwd, "[redacted]")
             friendly_msg = _password_error_message(e)
+            with self.lock:
+                job["status"] = "failed"
+                job["error"] = friendly_msg or err_msg
             if friendly_msg:
-                job["error"] = friendly_msg
                 self._log_to_queue(
                     job_id,
                     q,
                     {"type": "error", "level": "error", "message": friendly_msg},
                 )
-            else:
-                job["error"] = err_msg
             tb = traceback.format_exc()
             self._log_to_queue(job_id, q, {"type": "error", "level": "error", "message": err_msg})
             # TB might be long, but we need it for debugging
@@ -1190,10 +1196,50 @@ class JobManager:
                     knxmod.config["openhab_path"] = original_openhab_path
                 except Exception:
                     pass
-            # SECURITY: Clear password from memory after job completes
-            passwords = getattr(self, "_passwords", {})
-            passwords.pop(job_id, None)
-            save_jobs(self.jobs_dir, self._jobs)
+            self._finish_job(job_id, job, q, completed)
+
+    def _finish_job(self, job_id, job, q, completed):
+        """Publish completion only after a serialized, successful metadata write."""
+        completion = {
+            "type": "status",
+            "level": "info",
+            "message": "completed (staged) - ready to deploy",
+        }
+        try:
+            with self.lock:
+                completion_logged = False
+                try:
+                    if completed:
+                        job["status"] = "completed"
+                        job["log"].append(
+                            {"level": "info", "text": f"[STATUS] {completion['message']}"}
+                        )
+                        completion_logged = True
+                    save_jobs(self.jobs_dir, self._jobs)
+                except Exception as error:
+                    if completion_logged:
+                        job["log"].pop()
+                    job["status"] = "failed"
+                    job["error"] = "Failed to persist job state"
+                    job["log"].append({"level": "error", "text": job["error"]})
+                    q.put({"type": "error", "level": "error", "message": job["error"]})
+                    # Do not include an exception value or locals that may contain a password.
+                    logger.error(
+                        "Failed to persist job %s (%s, errno=%s)\n%s",
+                        job_id,
+                        type(error).__name__,
+                        getattr(error, "errno", None),
+                        "".join(traceback.format_tb(error.__traceback__)),
+                    )
+                    raise
+                else:
+                    if completed:
+                        q.put(completion)
+                finally:
+                    # Clear the secret even if the disk is unavailable.
+                    getattr(self, "_passwords", {}).pop(job_id, None)
+        finally:
+            # Never leave the SSE consumer waiting after a failed save.
             q.put(None)
 
     def _extract_thing_info(self, line):
@@ -1709,18 +1755,28 @@ class JobManager:
                 pass
 
     def status(self):
-        running = [j for j in self._jobs.values() if j["status"] == "running"]
-        return {"jobs_total": len(self._jobs), "jobs_running": len(running)}
+        with self.lock:
+            running = [j for j in self._jobs.values() if j["status"] == "running"]
+            return {"jobs_total": len(self._jobs), "jobs_running": len(running)}
 
     def update_job(self, job_id, updates):
         """Update job fields (used for persisting logs from frontend)."""
-        if job_id not in self._jobs:
-            return False
-        job = self._jobs[job_id]
-        if "log" in updates:
-            job["log"] = updates["log"]
         with self.lock:
-            save_jobs(self.jobs_dir, self._jobs)
+            if job_id not in self._jobs:
+                return False
+            job = self._jobs[job_id]
+            had_log = "log" in job
+            previous_log = job.get("log")
+            if "log" in updates:
+                job["log"] = updates["log"]
+            try:
+                save_jobs(self.jobs_dir, self._jobs)
+            except Exception:
+                if had_log:
+                    job["log"] = previous_log
+                else:
+                    job.pop("log", None)
+                raise
         return True
 
     def delete_job(self, job_id):

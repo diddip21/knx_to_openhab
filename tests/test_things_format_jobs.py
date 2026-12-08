@@ -19,7 +19,9 @@ from web_ui.backend.things_format import (
 )
 
 
-def _run_staged_generation(tmp_path, monkeypatch, current_format, previous_format, manual=None):
+def _run_staged_generation(
+    tmp_path, monkeypatch, current_format, previous_format, manual=None, run_job=None
+):
     openhab_root = tmp_path / "openhab"
     openhab_root.mkdir()
     managed = {
@@ -142,7 +144,10 @@ def _run_staged_generation(tmp_path, monkeypatch, current_format, previous_forma
     }
     manager._jobs[job["id"]] = job
     manager.queues[job["id"]] = queue.Queue()
-    manager._run_job(job["id"])
+    if run_job is None:
+        manager._run_job(job["id"])
+    else:
+        run_job(manager, job)
     return manager, job, openhab_root, managed
 
 
@@ -514,3 +519,164 @@ def test_completeness_report_uses_generated_things_for_yaml_output(tmp_path):
     assert report_path.endswith("completeness_report.json")
     assert report["summary"]["total_things_checked"] == 1
     assert report["summary"]["missing_required"] == 0
+
+
+def test_upload_during_final_job_persistence(tmp_path, monkeypatch):
+    """Force the old worker/upload collision at os.replace, without timing sleeps."""
+    import io
+    import os
+    import threading
+    import zipfile
+    from concurrent.futures import ThreadPoolExecutor
+
+    from web_ui.backend import app as app_module
+    from web_ui.backend import storage
+
+    password = "synthetic-parallel-upload-passphrase"
+    roles = threading.local()
+    worker_at_replace = threading.Event()
+    worker_replaced = threading.Event()
+    upload_attempt = threading.Event()
+    upload_at_replace = threading.Event()
+    release_worker = threading.Event()
+    release_upload = threading.Event()
+    held_at_attempt = []
+
+    def run_job_and_upload(manager, job):
+        # The fixture has shut down the executor. Accept the new job without
+        # starting another generator; the first real worker must finish normally.
+        monkeypatch.setattr(manager.executor, "submit", lambda *_args, **_kwargs: None)
+        monkeypatch.setattr(app_module, "job_mgr", manager)
+        monkeypatch.setitem(app_module.app.config, "UPLOAD_FOLDER", manager.jobs_dir)
+        monkeypatch.setitem(app_module.app.config, "TESTING", True)
+        monkeypatch.setitem(app_module.cfg, "auth", {"enabled": False})
+
+        original_lock = manager.lock
+
+        class ObservedLock:
+            def __enter__(self):
+                if getattr(roles, "name", None) == "upload" and not upload_attempt.is_set():
+                    held_at_attempt.append(original_lock.locked())
+                    upload_attempt.set()
+                original_lock.acquire()
+                return self
+
+            def __exit__(self, *_args):
+                original_lock.release()
+
+        manager.lock = ObservedLock()
+        original_replace = os.replace
+        jobs_path = Path(manager.jobs_dir) / "jobs.json"
+
+        def controlled_replace(source, destination):
+            if Path(destination) != jobs_path:
+                return original_replace(source, destination)
+            if getattr(roles, "name", None) == "worker" and job["status"] == "completed":
+                worker_at_replace.set()
+                assert release_worker.wait(15), "worker replacement was not released"
+                result = original_replace(source, destination)
+                worker_replaced.set()
+                return result
+            if getattr(roles, "name", None) == "upload" and not worker_replaced.is_set():
+                upload_at_replace.set()
+                assert release_upload.wait(15), "upload replacement was not released"
+            return original_replace(source, destination)
+
+        monkeypatch.setattr(storage.os, "replace", controlled_replace)
+
+        def worker():
+            roles.name = "worker"
+            manager._run_job(job["id"])
+
+        def upload():
+            roles.name = "upload"
+            project = io.BytesIO()
+            with zipfile.ZipFile(project, "w") as archive:
+                archive.writestr("project.xml", "<knxproj><project>synthetic</project></knxproj>")
+            project.seek(0)
+            with app_module.app.test_client() as client:
+                response = client.post(
+                    "/api/upload",
+                    data={"file": (project, "synthetic.knxproj"), "password": password},
+                    content_type="multipart/form-data",
+                )
+                return response.status_code, response.get_json()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            worker_result = pool.submit(worker)
+            try:
+                assert worker_at_replace.wait(15), "worker did not reach its final write"
+                upload_result = pool.submit(upload)
+                assert upload_attempt.wait(15), "upload did not attempt the manager lock"
+                if not held_at_attempt[0]:
+                    # Old implementation: both snapshots use jobs.json.tmp.
+                    # Let the worker consume the temp name before the upload.
+                    assert upload_at_replace.wait(15), "upload did not reach the shared temp file"
+                    release_worker.set()
+                    assert worker_replaced.wait(15), "worker did not replace the file"
+                release_worker.set()
+                release_upload.set()
+                worker_result.result(timeout=15)
+                status, response = upload_result.result(timeout=15)
+            finally:
+                release_worker.set()
+                release_upload.set()
+
+        assert status == 201, response
+        assert held_at_attempt == [True]
+        new_id = response["id"]
+        saved = storage.load_jobs(manager.jobs_dir)
+        assert set(saved) == {"previous", job["id"], new_id}
+        assert saved[job["id"]]["status"] == "completed"
+        assert saved[job["id"]]["staged"] is True
+        assert saved[new_id]["status"] == "queued"
+        assert saved[new_id]["name"] == "synthetic.knxproj"
+        assert Path(saved[new_id]["input"]).is_file()
+        assert password not in json.dumps(saved)
+        assert password not in json.dumps(response)
+        assert manager._passwords == {new_id: password}
+        assert not list(Path(manager.jobs_dir).glob(".config-*"))
+        assert not (Path(manager.jobs_dir) / "jobs.json.tmp").exists()
+
+    _run_staged_generation(tmp_path, monkeypatch, "dsl", "dsl", run_job=run_job_and_upload)
+
+
+def test_successful_generation_with_failed_final_write_never_publishes_completion(
+    tmp_path, monkeypatch
+):
+    """A staging success is not a committed completion if metadata cannot be saved."""
+    import errno
+
+    from web_ui.backend import storage
+
+    def run_with_failed_save(manager, job):
+        password = "synthetic-completion-passphrase"
+        manager._passwords = {job["id"]: password}
+        real_save = jobs_module.save_jobs
+
+        def fail_final(jobs_dir, jobs):
+            if jobs[job["id"]]["status"] == "completed":
+                raise OSError(errno.ENOSPC, "synthetic final write failure")
+            return real_save(jobs_dir, jobs)
+
+        monkeypatch.setattr(jobs_module, "save_jobs", fail_final)
+        with pytest.raises(OSError, match="synthetic final write failure"):
+            manager._run_job(job["id"])
+
+        assert job["status"] == "failed"
+        assert job["error"] == "Failed to persist job state"
+        assert manager._passwords == {}
+        assert storage.load_jobs(manager.jobs_dir)[job["id"]]["status"] == "running"
+        q = manager.queues[job["id"]]
+        events = []
+        while True:
+            event = q.get_nowait()
+            if event is None:
+                break
+            events.append(event)
+        assert not any(event.get("type") == "status" for event in events)
+        assert any(event.get("message") == "Failed to persist job state" for event in events)
+        assert password not in json.dumps(job)
+        assert password not in json.dumps(events)
+
+    _run_staged_generation(tmp_path, monkeypatch, "dsl", "dsl", run_job=run_with_failed_save)

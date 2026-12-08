@@ -524,15 +524,14 @@ input[type="file"] {
 
 .service-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 15px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .service-name {
   font-weight: 600;
   color: var(--text-dark);
-  min-width: 180px;
 }
 
 .service-status {
@@ -593,6 +592,8 @@ input[type="file"] {
   background: var(--card-bg);
   color: var(--text-dark);
 }
+
+.service-journal-dialog .dialog-header h2 { color: #fff; }
 
 #serviceJournalContent {
   max-height: 55vh;

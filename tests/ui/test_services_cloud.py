@@ -66,9 +66,7 @@ def _setup_services_routes(
                     "active": active,
                     "status": status,
                     "unit_file_state": autostart,
-                    "uptime_str": (
-                        "ActiveEnterTimestamp=Mon 2026-10-26 10:00:00 UTC" if active else None
-                    ),
+                    "uptime_str": "Mon 2026-10-26 10:00:00 UTC" if active else None,
                     "last_run_str": None,
                 },
             )
@@ -123,7 +121,7 @@ class TestServicesSection:
     def test_runtime_and_autostart_controls_are_independent(
         self, page: Page, base_url, flask_server
     ):
-        requests = []
+        requests: list[tuple[str, str]] = []
         _setup_services_routes(page, action_requests=requests)
         page.goto(base_url)
         openhab = page.locator('[data-service-name="openhab.service"]')

@@ -1146,12 +1146,9 @@ async function refreshServices() {
 
     let extraInfo = ''
     if (status.active && status.uptime_str) {
-      // Simplify timestamp display if it's very long
-      let ts = status.uptime_str.split('=', 1)[1] || status.uptime_str
-      extraInfo = `<div class="service-uptime" title="${escapeHtml(status.uptime_str)}">${window.I18N.t('service.since')} ${escapeHtml(ts)}</div>`
+      extraInfo = `<div class="service-uptime">${window.I18N.t('service.since')} ${escapeHtml(status.uptime_str)}</div>`
     } else if (!status.active && status.last_run_str) {
-      let ts = status.last_run_str.split('=', 1)[1] || status.last_run_str
-      extraInfo = `<div class="service-uptime" title="${escapeHtml(status.last_run_str)}">${window.I18N.t('service.lastActive')} ${escapeHtml(ts)}</div>`
+      extraInfo = `<div class="service-uptime">${window.I18N.t('service.lastActive')} ${escapeHtml(status.last_run_str)}</div>`
     }
 
     div.innerHTML = `

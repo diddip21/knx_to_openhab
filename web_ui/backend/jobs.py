@@ -848,9 +848,7 @@ class JobManager:
                     with tarfile.open(backup_path, "w:gz") as tar:
                         tar.add(openhab_path, arcname=os.path.basename(openhab_path))
                     with self.lock:
-                        job["backups"].append(
-                            {"name": backup_name, "path": backup_path, "ts": ts}
-                        )
+                        job["backups"].append({"name": backup_name, "path": backup_path, "ts": ts})
                         save_jobs(self.jobs_dir, self._jobs)
                     self._log_to_queue(
                         job_id,

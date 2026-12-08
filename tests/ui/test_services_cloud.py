@@ -9,7 +9,13 @@ from playwright.sync_api import Page, expect
 
 
 def _setup_services_routes(
-    page: Page, cloud_info=None, *, update_available=False, update_requests=None
+    page: Page,
+    cloud_info=None,
+    *,
+    update_available=False,
+    update_requests=None,
+    action_requests=None,
+    service_states=None,
 ):
     cloud_info = cloud_info or {
         "uuid": "abc-123-def-456",
@@ -19,6 +25,14 @@ def _setup_services_routes(
     }
     restart_requests = []
     update_requests = update_requests if update_requests is not None else []
+    states = (
+        service_states
+        if service_states is not None
+        else {
+            "openhab.service": ("active", "enabled"),
+            "evcc.service": ("inactive", "disabled"),
+        }
+    )
 
     def _fulfill(route, data, status=200):
         route.fulfill(status=status, content_type="application/json", body=json.dumps(data))
@@ -44,18 +58,32 @@ def _setup_services_routes(
             )
         if re.search(r"/api/service/(openhab|evcc)\.service/status$", url):
             service = re.search(r"/api/service/([^/]+)/status$", url).group(1)
-            active = service == "openhab.service"
+            status, autostart = states[service]
+            active = status == "active"
             return _fulfill(
                 route,
                 {
                     "active": active,
-                    "status": "active" if active else "inactive",
+                    "status": status,
+                    "unit_file_state": autostart,
                     "uptime_str": (
                         "ActiveEnterTimestamp=Mon 2026-10-26 10:00:00 UTC" if active else None
                     ),
                     "last_run_str": None,
                 },
             )
+        if match := re.search(r"/api/service/(openhab|evcc)\.service/actions/(\w+)$", url):
+            service = f"{match.group(1)}.service"
+            action = match.group(2)
+            if action_requests is not None:
+                action_requests.append((service, action))
+            status, autostart = states[service]
+            if action in ("start", "stop"):
+                status = "active" if action == "start" else "inactive"
+            else:
+                autostart = "enabled" if action == "enable" else "disabled"
+            states[service] = status, autostart
+            return _fulfill(route, {"ok": True})
         if url.endswith("/api/service/restart") and method == "POST":
             restart_requests.append(json.loads(request.post_data or "{}"))
             return _fulfill(route, {"ok": True, "output": "Service restarted"})
@@ -91,6 +119,94 @@ class TestServicesSection:
 
         services = page.locator("#servicesList .service-item")
         expect(services).to_have_count(2, timeout=10000)
+
+    def test_runtime_and_autostart_controls_are_independent(
+        self, page: Page, base_url, flask_server
+    ):
+        requests = []
+        _setup_services_routes(page, action_requests=requests)
+        page.goto(base_url)
+        openhab = page.locator('[data-service-name="openhab.service"]')
+        evcc = page.locator('[data-service-name="evcc.service"]')
+        start = evcc.get_by_role("button", name="Starten", exact=True)
+        expect(start).to_be_enabled()
+        start.click()
+        assert requests == []
+        page.on("dialog", lambda dialog: dialog.accept())
+
+        start.click()
+        expect(evcc.locator(".service-status")).to_have_text("Aktiv")
+        expect(evcc.locator(".service-autostart")).to_have_text("Autostart: Deaktiviert")
+        evcc.get_by_role("button", name="Autostart aktivieren").click()
+        expect(evcc.locator(".service-autostart")).to_have_text("Autostart: Aktiviert")
+        expect(evcc.locator(".service-status")).to_have_text("Aktiv")
+
+        openhab.get_by_role("button", name="Stoppen").click()
+        expect(openhab.locator(".service-status")).to_have_text("Inaktiv")
+        expect(openhab.locator(".service-autostart")).to_have_text("Autostart: Aktiviert")
+        openhab.get_by_role("button", name="Autostart deaktivieren").click()
+        expect(openhab.locator(".service-autostart")).to_have_text("Autostart: Deaktiviert")
+        expect(openhab.locator(".service-status")).to_have_text("Inaktiv")
+        expect(evcc.locator(".service-status")).to_have_text("Aktiv")
+        assert requests == [
+            ("evcc.service", "start"),
+            ("evcc.service", "enable"),
+            ("openhab.service", "stop"),
+            ("openhab.service", "disable"),
+        ]
+
+    def test_journal_displays_stopped_service_text_empty_output_and_error(
+        self, page: Page, base_url, flask_server
+    ):
+        _setup_services_routes(page)
+        text = 'evcc stopped\n<img src=x onerror="window.journalRanAsHtml = true">'
+        responses = iter(
+            [
+                (200, {"text": text, "truncated": False}),
+                (200, {"text": "", "truncated": False}),
+                (
+                    403,
+                    {
+                        "error": "Service permissions are missing. Run sudo bash installer/migrate_sudoers.sh."
+                    },
+                ),
+            ]
+        )
+
+        def journal(route):
+            status, data = next(responses)
+            route.fulfill(status=status, json=data)
+
+        page.route("**/api/service/evcc.service/journal", journal)
+        page.goto(base_url)
+        evcc = page.locator('[data-service-name="evcc.service"]')
+        expect(evcc.locator(".service-status")).to_have_text("Inaktiv")
+        evcc.get_by_role("button", name="Dienstlogs").click()
+        dialog = page.get_by_role("dialog", name="Dienstlogs für evcc.service")
+        expect(dialog).to_be_visible()
+        expect(dialog.locator("pre")).to_have_text(text)
+        expect(dialog.locator("img")).to_have_count(0)
+        refresh = dialog.get_by_role("button", name="Logs neu laden")
+        refresh.click()
+        expect(dialog.get_by_role("status")).to_contain_text("keine Einträge")
+        refresh.click()
+        expect(dialog.get_by_role("status")).to_contain_text("installer/migrate_sudoers.sh")
+        expect(dialog.locator("pre")).to_be_hidden()
+
+    def test_missing_service_disables_controls(self, page: Page, base_url, flask_server):
+        _setup_services_routes(
+            page,
+            service_states={
+                "openhab.service": ("active", "enabled"),
+                "evcc.service": ("not-found", None),
+            },
+        )
+        page.goto(base_url)
+        evcc = page.locator('[data-service-name="evcc.service"]')
+        expect(evcc.locator(".service-status")).to_have_text("Dienst nicht gefunden")
+        expect(evcc.get_by_role("button", name="Starten", exact=True)).to_be_disabled()
+        expect(evcc.get_by_role("button", name="Neu starten")).to_be_disabled()
+        expect(evcc.get_by_role("button", name="Dienstlogs")).to_be_disabled()
 
     def test_package_update_shows_progress_without_waiting_for_service_refresh(
         self, page: Page, base_url, flask_server
@@ -173,6 +289,33 @@ class TestServicesSection:
         page.locator("#service-section").screenshot(
             path=str(screenshot_dir / "services-after-package-refresh.png")
         )
+        page.locator("#service-section").screenshot(
+            path=str(screenshot_dir / "issue-159-service-controls.png"),
+            style="#cloud-info-card { display: none !important; }",
+        )
+        page.route(
+            "**/api/service/evcc.service/journal",
+            lambda route: route.fulfill(
+                json={
+                    "text": "\n".join(
+                        (
+                            "2026-12-08T17:10:43+0100 demo-host systemd[1]: Started evcc.service - evcc.",
+                            "2026-12-08T17:10:44+0100 demo-host evcc[912]: [main] INFO evcc started",
+                            "2026-12-08T18:42:11+0100 demo-host systemd[1]: Stopping evcc.service - evcc...",
+                            "2026-12-08T18:42:12+0100 demo-host systemd[1]: evcc.service: Deactivated successfully.",
+                            "2026-12-08T18:42:12+0100 demo-host systemd[1]: Stopped evcc.service - evcc.",
+                        )
+                    ),
+                    "truncated": False,
+                }
+            ),
+        )
+        page.locator('[data-service-name="evcc.service"]').get_by_role(
+            "button", name="Dienstlogs"
+        ).click()
+        journal = page.get_by_role("dialog", name="Dienstlogs für evcc.service")
+        expect(journal.locator("pre")).to_contain_text("Deactivated successfully")
+        journal.screenshot(path=str(screenshot_dir / "issue-159-service-journal.png"))
 
     def test_service_shows_status(self, page: Page, base_url, flask_server):
         _setup_services_routes(page)

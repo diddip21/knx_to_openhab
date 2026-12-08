@@ -197,3 +197,99 @@ def test_basic_auth_can_start_update_from_same_origin_without_allowlist(
 
     assert response.status_code == 202
     start.assert_called_once_with("evcc", "0.205.1")
+
+
+def test_service_controls_require_auth_and_csrf(client, auth_credentials, monkeypatch):
+    change = Mock(return_value=(True, ""))
+    journal = Mock(return_value=({"text": "record", "truncated": False}, 200))
+    monkeypatch.setattr(app_module, "change_service", change)
+    monkeypatch.setattr(app_module, "get_service_journal", journal)
+    monkeypatch.setattr(app_module, "get_service_status", lambda _: {"status": "inactive"})
+    action_url = "/api/service/evcc.service/actions/start"
+    journal_url = "/api/service/openhab.service/journal"
+    assert client.post(action_url).status_code == 401
+    assert client.get(journal_url).status_code == 401
+    token = sign_in(client, **auth_credentials)
+    assert client.post(action_url).status_code == 403
+    change.assert_not_called()
+    journal.assert_not_called()
+
+    assert client.post(action_url, headers={"X-CSRF-Token": token}).json == {"ok": True}
+    change.assert_called_once_with("evcc.service", "start")
+    response = client.get(journal_url)
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.json == {"text": "record", "truncated": False}
+    journal.assert_called_once_with("openhab.service")
+
+
+@pytest.mark.parametrize("auth_enabled", [True, False])
+def test_service_controls_require_a_personal_password(
+    client, auth_credentials, monkeypatch, auth_enabled
+):
+    change = Mock()
+    journal = Mock()
+    monkeypatch.setattr(app_module, "change_service", change)
+    monkeypatch.setattr(app_module, "get_service_journal", journal)
+    app_module.cfg["auth"].update(enabled=auth_enabled, password_hash=hash_password("logihome"))
+    headers = {}
+    if auth_enabled:
+        token = sign_in(client, auth_credentials["username"], "logihome")
+        headers = {"X-CSRF-Token": token}
+
+    assert (
+        client.post("/api/service/evcc.service/actions/disable", headers=headers).status_code == 403
+    )
+    response = client.get("/api/service/evcc.service/journal")
+    assert response.status_code == 403
+    assert response.headers["Cache-Control"] == "no-store"
+    change.assert_not_called()
+    journal.assert_not_called()
+
+
+def test_service_controls_reject_missing_units_and_conflicting_updates(
+    client, auth_credentials, monkeypatch
+):
+    change = Mock(return_value=(True, ""))
+    monkeypatch.setattr(app_module, "change_service", change)
+    monkeypatch.setattr(
+        app_module,
+        "get_service_status",
+        lambda unit: {"status": "not-found" if unit == "openhab.service" else "active"},
+    )
+    task = {"state": "idle", "action": None}
+    monkeypatch.setattr(app_module.service_updates, "status", lambda: task)
+    headers = {"X-CSRF-Token": sign_in(client, **auth_credentials)}
+
+    for service, action in (
+        ("openhab.service", "stop"),
+        ("knxohui.service", "stop"),
+        ("evcc.service", "enable-now"),
+    ):
+        response = client.post(f"/api/service/{service}/actions/{action}", headers=headers)
+        assert response.status_code == 404
+    assert client.get("/api/service/knxohui.service/journal").status_code == 404
+    with app_module.job_mgr.operation_lock:
+        response = client.post("/api/service/openhab.service/actions/start", headers=headers)
+        assert response.status_code == 409
+    task.update(state="running", action="evcc")
+    response = client.post("/api/service/evcc.service/actions/stop", headers=headers)
+    assert response.status_code == 409
+    change.assert_not_called()
+
+    task["action"] = "openhab"
+    response = client.post("/api/service/evcc.service/actions/disable", headers=headers)
+    assert response.status_code == 200
+    change.assert_called_once_with("evcc.service", "disable")
+
+
+def test_service_action_reports_missing_permissions(client, auth_credentials, monkeypatch):
+    permission_error = app_module.SERVICE_PERMISSION_ERROR
+    monkeypatch.setattr(app_module, "get_service_status", lambda _: {"status": "inactive"})
+    monkeypatch.setattr(app_module, "change_service", lambda *_: (False, permission_error))
+    headers = {"X-CSRF-Token": sign_in(client, **auth_credentials)}
+
+    response = client.post("/api/service/evcc.service/actions/start", headers=headers)
+
+    assert response.status_code == 403
+    assert response.json == {"error": permission_error}

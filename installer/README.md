@@ -162,9 +162,10 @@ The web UI runs as the unprivileged `knxohui` service user. Application updates
 are queued by that user and run in the separate `knxohui-update.service`, so a
 restart of the web service cannot kill the updater before its health check or
 rollback completes. Git is not granted through sudo. The sudoers policy in
-`knxohui.sudoers` permits only exact `systemctl restart` and `systemctl is-active`
-commands for `openhab.service`, `knxohui.service`, and `evcc.service`. It does not
-grant a shell, arbitrary Git commands, or wildcard command arguments. Re-running
+`knxohui.sudoers` permits exact `systemctl restart` and `systemctl is-active`
+commands for `openhab.service`, `knxohui.service`, and `evcc.service`. For
+`openhab.service` and `evcc.service` it also permits exact start, stop, enable,
+disable, and bounded journal reads. Re-running
 `setup.sh` or `fix_permissions.sh` replaces the prior policy and checks it with
 `visudo -cf`.
 
@@ -279,6 +280,10 @@ root-owned package and YAML-provisioning helpers and their exact sudoers entries
 It also replaces and validates the old policy. If only the least-privilege
 migration is needed, use `sudo bash installer/migrate_sudoers.sh`; that script
 changes only the sudoers file.
+
+After updating an existing installation for openHAB and evcc service controls,
+run `sudo bash installer/migrate_sudoers.sh` from the updated installation
+directory to apply the service and journal permissions.
 
 > **Note:** For local development without systemd installation, see the
 > [Developer Guide](../docs/DEVELOPER_GUIDE.md).

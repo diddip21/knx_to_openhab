@@ -507,9 +507,9 @@ input[type="file"] {
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 16px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   transition: all 0.3s ease;
   box-shadow: var(--card-shadow);
@@ -523,8 +523,8 @@ input[type="file"] {
 }
 
 .service-header {
-  flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 15px;
 }
@@ -572,15 +572,37 @@ input[type="file"] {
   white-space: nowrap;
 }
 
-.service-note, .service-version, #packageOperationStatus {
+.service-note, .service-version, .service-autostart, #packageOperationStatus {
   color: var(--text-light);
   font-size: 13px;
 }
 
-.service-version { margin-top: 8px; }
-.service-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.service-actions { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; }
+.service-action-result { grid-column: 1 / -1; font-size: 13px; overflow-wrap: anywhere; }
+.service-action-result:empty, #serviceJournalStatus:empty { display: none; }
 #refreshPackagesBtn { margin: 0 12px 16px 0; }
 #packageOperationStatus { display: inline-block; margin-bottom: 16px; }
+
+@media (max-width: 640px) {
+  .service-item { grid-template-columns: minmax(0, 1fr); }
+}
+
+.service-journal-dialog {
+  width: min(840px, 92vw);
+  max-width: none;
+  background: var(--card-bg);
+  color: var(--text-dark);
+}
+
+#serviceJournalContent {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 dialog {
   border: none;

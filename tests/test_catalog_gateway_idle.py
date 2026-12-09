@@ -99,5 +99,8 @@ def test_only_actual_format_switches_wait_for_gateway(
         path.write_bytes(b"active model" if current == active_format else b"")
     wait = Mock()
     monkeypatch.setattr(runner, "wait_for_gateway_idle", wait)
+    prepare = Mock()
+    monkeypatch.setattr(runner, "prepare_stop", prepare)
     runner.wait_before_format_switch(tmp_path, wanted, tmp_path, "format")
     assert wait.call_count == int(waits)
+    assert prepare.call_count == int(waits)

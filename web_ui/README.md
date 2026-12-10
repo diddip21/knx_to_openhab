@@ -66,11 +66,28 @@ server listens on `http://localhost:5000` on Linux/macOS and Windows.
 | GET | `/api/version` | Current git version info |
 | GET | `/api/version/check` | Check GitHub for updates |
 | POST | `/api/version/update` | Trigger self-update |
+| GET | `/api/service/<service>/status` | Runtime and autostart status |
+| POST | `/api/service/<service>/actions/<action>` | Start, stop, enable or disable `openhab.service` or `evcc.service` |
+| GET | `/api/service/<service>/journal` | Recent systemd journal for one service |
 | GET | `/api/service/<openhab|evcc>/version` | Installed package and APT candidate |
 | POST | `/api/service/updates/<refresh|openhab|evcc>` | Refresh package lists or update one package |
 | GET | `/api/status` | Health check (no auth) |
 
 Full schema: see `api_schema.json`.
+
+### Manage openHAB and evcc services
+
+The **Dienste** panel shows the current runtime and autostart status for both
+systemd units. **Starten** and **Stoppen** control the running service. The
+**Autostart** action controls whether systemd starts the unit at boot. Use
+**Dienstlogs** to read the latest 100 journal lines for that unit and **Logs neu laden**
+to fetch a fresh snapshot. Journal entries for stopped services remain available
+according to the host's journal retention.
+
+These controls require a sign-in with a personal Web UI password. After upgrading an
+existing installation, run `sudo bash installer/migrate_sudoers.sh` from the updated
+installation directory to grant the new service permissions. Setup and permission repair
+install the same restricted policy.
 
 ### openHAB and evcc package updates
 

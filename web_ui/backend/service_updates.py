@@ -1,9 +1,13 @@
 """APT package versions and deliberately narrow, asynchronous service upgrades."""
 
+import logging
 import os
 import subprocess
 import threading
+from _thread import LockType
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 PACKAGES = {"openhab": "openhab.service", "evcc": "evcc.service"}
 HELPER = "/usr/local/sbin/knxohui-service-update"
@@ -77,25 +81,60 @@ class ServiceUpdates:
         with self.lock:
             return self.task.copy()
 
-    def start(self, action: str, expected_version: str | None = None) -> tuple[bool, str]:
+    def start(
+        self,
+        action: str,
+        expected_version: str | None = None,
+        *,
+        operation_lock: LockType | None = None,
+    ) -> tuple[bool, str]:
         if action not in (*PACKAGES, "refresh"):
             return False, "Unsupported action."
-        if action in PACKAGES:
-            version = package_version(action)
-            if not version["supported"] or not version["update_available"]:
-                return False, "No APT update is available for this package."
-            if not expected_version or expected_version != version["candidate"]:
-                return False, "APT candidate changed. Refresh the view and confirm again."
-        if not os.path.isfile(HELPER):
-            return False, "Update helper is not installed. Run sudo bash installer/setup.sh once."
-        with self.lock:
-            if self.task["state"] == "running":
-                return False, "Another package operation is already running."
-            self.task = {"action": action, "state": "running", "message": "Starting APT…"}
-            threading.Thread(target=self._run, args=(action, expected_version), daemon=True).start()
-        return True, "Package operation started."
+        if operation_lock is not None and not operation_lock.acquire(blocking=False):
+            return False, "A service action is already running."
+        handed_off = False
+        try:
+            if action in PACKAGES:
+                version = package_version(action)
+                if not version["supported"] or not version["update_available"]:
+                    return False, "No APT update is available for this package."
+                if not expected_version or expected_version != version["candidate"]:
+                    return False, "APT candidate changed. Refresh the view and confirm again."
+            if not os.path.isfile(HELPER):
+                return (
+                    False,
+                    "Update helper is not installed. Run sudo bash installer/setup.sh once.",
+                )
+            with self.lock:
+                if self.task["state"] == "running":
+                    return False, "Another package operation is already running."
+                self.task = {"action": action, "state": "running", "message": "Starting APT…"}
+                try:
+                    threading.Thread(
+                        target=self._run,
+                        args=(action, expected_version, operation_lock),
+                        daemon=True,
+                    ).start()
+                except Exception:
+                    logger.exception("Could not start package operation worker")
+                    message = "Package operation could not be started."
+                    self.task = {"action": action, "state": "failed", "message": message}
+                    return False, message
+                # A primitive Lock may be released by a different thread. The worker
+                # now owns the reservation, including if APT finishes immediately.
+                handed_off = True
+            return True, "Package operation started."
+        finally:
+            if operation_lock is not None and not handed_off:
+                operation_lock.release()
 
-    def _run(self, action: str, expected_version: str | None) -> None:
+    def _run(
+        self,
+        action: str,
+        expected_version: str | None,
+        operation_lock: LockType | None = None,
+    ) -> None:
+        state, message = "failed", "APT operation failed."
         try:
             proc = subprocess.run(
                 ["sudo", "-n", HELPER, action],
@@ -117,5 +156,11 @@ class ServiceUpdates:
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             state, message = "failed", str(exc)
-        with self.lock:
-            self.task = {"action": action, "state": state, "message": message}
+        except Exception:
+            state, message = "failed", "APT operation failed."
+            logger.exception("Unexpected package operation failure")
+        finally:
+            with self.lock:
+                self.task = {"action": action, "state": state, "message": message}
+                if operation_lock is not None:
+                    operation_lock.release()

@@ -189,12 +189,13 @@ def service_command(root, arguments):
         and arguments[1] in {"knxohui.service", "evcc.service", "openhab.service"}
         and arguments[2]
         == (
-            "--property=LoadState,ActiveState,ActiveEnterTimestamp,"
+            "--property=LoadState,ActiveState,UnitFileState,ActiveEnterTimestamp,"
             "StateChangeTimestamp,InactiveEnterTimestamp"
         )
     ):
         active = arguments[1] == "knxohui.service"
-        print("LoadState=loaded\nActiveState=" + ("active" if active else "inactive"))
+        print(f"LoadState=loaded\nActiveState={'active' if active else 'inactive'}")
+        print(f"UnitFileState={'enabled' if active else 'disabled'}")
         return 0
     if arguments == ["restart", "knxohui.service"]:
         stop_server(root)

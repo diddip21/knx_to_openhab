@@ -36,6 +36,8 @@ def append(path, text):
         "SAXParseException in configuration",
         "IllegalArgumentException: bad channel",
         "failed to register channel",
+        "2026-12-06 23:09:52.203 [ERROR] [Events.Framework] - FrameworkEvent ERROR",
+        "[ERROR] - Unsupported 'Bundle-ManifestVersion' value: 1",
         "configuration error: broken thing",
         "[WARN ] - DSL model 'knx.things' is either empty or cannot be parsed correctly!",
         "[WARN ] - YAML model yaml/knx.yaml: version is missing or not a number. Ignoring model.",

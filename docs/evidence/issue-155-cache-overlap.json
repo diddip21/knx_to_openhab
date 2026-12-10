@@ -1,0 +1,92 @@
+{
+  "source_run": "https://github.com/diddip21/knx_to_openhab/actions/runs/47932233025",
+  "source_artifact_id": 16109404653,
+  "diagnostic_head": "13627995241040a14c5f0a391719f893460e2fed",
+  "startup_source": "dev at 3374e7fffc3948bcb4d0c4f4f09d13875efbd749; unchanged openhab_catalog_vm.sh",
+  "runtime": "openHAB/openhab-addons 5.2.5-1; Debian 13; Java 21",
+  "source_sha256": {
+    "cache-unlinks.trace": "507573c8c5e07f2c0f36ef4459d94e76da7073168c96b06e8056c62a1a8cea1a",
+    "process-observations.json": "65bbec9194f03ee7823cf8baa14e63d25bf79327855a8c1ecb7e347d83103865",
+    "thread-owners.json": "ea3850aa3c707031f5640f9e324f449bec0800ee1fd41d1674f6433b9309ac84",
+    "full-journal.txt": "56ceb74db60d7c3a966600249ac72f208c6618d8e6080703dcf8728c118bb0bf"
+  },
+  "main_observations": [
+    {
+      "time": 1796681896.5198538,
+      "pid": 10290,
+      "kind": "Main"
+    },
+    {
+      "time": 1796681927.3585992,
+      "pid": 10038,
+      "kind": "Main"
+    }
+  ],
+  "thread_owners": {
+    "10318": {
+      "tgid": 10290,
+      "first_seen": 1796681897.6097915
+    },
+    "11211": {
+      "tgid": 10038,
+      "first_seen": 1796681928.997949
+    }
+  },
+  "overlapping_metadata_operations": [
+    {
+      "utc": "2026-12-07T22:18:50.404673+00:00",
+      "tid": 11211,
+      "tgid": 10038,
+      "syscall": "rename(\"/var/lib/openhab/cache/org.eclipse.osgi/framework.info3.tmp\", \"/var/lib/openhab/cache/org.eclipse.osgi/framework.info.18\") = 0"
+    },
+    {
+      "utc": "2026-12-07T22:18:50.437307+00:00",
+      "tid": 11211,
+      "tgid": 10038,
+      "syscall": "rename(\"/var/lib/openhab/cache/org.eclipse.osgi/.manager/.fileTable4.tmp\", \"/var/lib/openhab/cache/org.eclipse.osgi/.manager/.fileTable.19\") = 0"
+    },
+    {
+      "utc": "2026-12-07T22:18:50.437598+00:00",
+      "tid": 11211,
+      "tgid": 10038,
+      "syscall": "unlink(\"/var/lib/openhab/cache/org.eclipse.osgi/.manager/.fileTable.17\") = 0"
+    },
+    {
+      "utc": "2026-12-07T22:18:50.441559+00:00",
+      "tid": 11211,
+      "tgid": 10038,
+      "syscall": "unlink(\"/var/lib/openhab/cache/org.eclipse.osgi/framework.info.17\") = 0"
+    },
+    {
+      "utc": "2026-12-07T22:18:50.900987+00:00",
+      "tid": 10318,
+      "tgid": 10290,
+      "syscall": "rename(\"/var/lib/openhab/cache/org.eclipse.osgi/framework.info309.tmp\", \"/var/lib/openhab/cache/org.eclipse.osgi/framework.info.19\") = 0"
+    },
+    {
+      "utc": "2026-12-07T22:18:50.904865+00:00",
+      "tid": 10318,
+      "tgid": 10290,
+      "syscall": "rename(\"/var/lib/openhab/cache/org.eclipse.osgi/.manager/.fileTable310.tmp\", \"/var/lib/openhab/cache/org.eclipse.osgi/.manager/.fileTable.20\") = 0"
+    },
+    {
+      "utc": "2026-12-07T22:18:50.905072+00:00",
+      "tid": 10318,
+      "tgid": 10290,
+      "syscall": "unlink(\"/var/lib/openhab/cache/org.eclipse.osgi/.manager/.fileTable.18\") = 0"
+    },
+    {
+      "utc": "2026-12-07T22:18:50.907486+00:00",
+      "tid": 10318,
+      "tgid": 10290,
+      "syscall": "unlink(\"/var/lib/openhab/cache/org.eclipse.osgi/framework.info.18\") = 0"
+    }
+  ],
+  "result": "The bootstrap JVM deletes framework.info.18 written by the regular JVM about half a second earlier. Both update the same Equinox metadata concurrently.",
+  "limits": [
+    "Tracing changes scheduling; it does not change the original startup commands.",
+    "No individual */0/bundleFile unlink was captured in this sample.",
+    "This sample failed admin readiness after bootstrap overlap; the exact historical manifest stack is not claimed to have repeated.",
+    "This is a startup diagnosis, not a passed full catalog acceptance."
+  ]
+}

@@ -22,6 +22,7 @@ from tests.smoke.catalog import (
     text_digest,
 )
 from tests.smoke.openhab_log_guard import check_since, snapshot
+from tests.smoke.runtime_lifecycle import prepare_stop
 from tests.smoke.verify_openhab_rest import fetch, verify
 
 
@@ -252,6 +253,7 @@ def wait_before_format_switch(root, output_format, reports, label):
     )
     if current is not None and current != output_format:
         wait_for_gateway_idle(reports, label)
+        prepare_stop(reports, label)
 
 
 def run(tier, reports):

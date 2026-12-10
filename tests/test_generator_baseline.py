@@ -89,7 +89,6 @@ def test_tags_contacts_and_unused_addresses_reach_their_consumers(captures):
     ]
     assert state["remaining_addresses"] == ["1/4/5"]
     assert b"i_EG_RM1_Temperatur: strategy = everyUpdate" in files["persistence/influxdb.persist"]
-    assert b"i_EG_RM1_Fenster.state == OPEN" in files["rules/fenster.rules"]
     assert items["i_EG_RM1_DimmenDimmWert"]["metadata"]["homekit"]["config"] == {"instance": 1}
     assert "alexa" in items["i_EG_RM1_Temperatur"]["metadata"]
     widgets = model["sitemaps"]["knx"]["widgets"][0]["widgets"][0]["widgets"]
@@ -102,6 +101,18 @@ def test_tags_contacts_and_unused_addresses_reach_their_consumers(captures):
     assert items["i_EG_RM1_Szene"]["metadata"]["commandDescription"]["config"]["options"] == (
         "0.0=Kochen,1.0=TV"
     )
+
+
+@pytest.mark.parametrize("output_format", FORMATS)
+def test_window_rule_resolves_contacts_at_execution_time(captures, output_format):
+    rules = captures["MiniEdges", output_format]["rules/fenster.rules"]
+    assert b"import org.openhab.core.model.script.ScriptServiceUtil" in rules
+    assert b"val registry = ScriptServiceUtil.getItemRegistry()" in rules
+    assert b'registry.getItem("i_EG_RM1_Fenster").state == OPEN' in rules
+    assert b"i_EG_RM1_Fenster.state" not in rules
+    assert b"save_fk_count_i_EG_RM1_Fenster == 15" in rules
+    assert b"save_fk_count_i_EG_RM1_Fenster = 0;" in rules
+    assert b'Time cron "0 * * * * ? *"' in rules
 
 
 def test_incomplete_dimmer_is_reported_without_consuming_missing_feedback(captures):

@@ -1216,6 +1216,8 @@ def export_output(
         raise
 
     fenster_rule = ""
+    if FENSTERKONTAKTE:
+        fenster_rule = "import org.openhab.core.model.script.ScriptServiceUtil\n\n"
     for i in FENSTERKONTAKTE:
         fenster_rule += f'var save_fk_count_{i["item_name"]} = 0 \n'
     fenster_rule += """\n    rule "fensterkontakt check"
@@ -1223,8 +1225,12 @@ def export_output(
         Time cron "0 * * * * ? *"
     then
     """
+    if FENSTERKONTAKTE:
+        # Resolve against the live registry, not a DSL symbol linked while
+        # the previous Item model was still active. Missing Items still fail.
+        fenster_rule += "    val registry = ScriptServiceUtil.getItemRegistry()\n"
     for i in FENSTERKONTAKTE:
-        fenster_rule += f'    if({i["item_name"]}.state == OPEN){{ \n'
+        fenster_rule += f'    if(registry.getItem("{i["item_name"]}").state == OPEN){{ \n'
         fenster_rule += f'         save_fk_count_{i["item_name"]} += 1\n'
         fenster_rule += f'         if(save_fk_count_{i["item_name"]} == 15) {{\n'
         fenster_rule += '             val telegramAction = getActions("telegram","telegram:telegramBot:Telegram_Bot"); \n'

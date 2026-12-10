@@ -7,6 +7,7 @@ import socket
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from collections import deque
@@ -21,12 +22,39 @@ _AUTH_PREVIEW_SESSION_FILE: Path | None = None
 
 
 def _capture_process_output(process):
-    """Drain a subprocess pipe continuously while retaining recent diagnostics."""
+    """Keep the recent tail and optionally spool all synthetic CI server output."""
     output_lines = deque(maxlen=100)
+    log_dir = os.getenv("KNXOH_UI_SERVER_LOG_DIR")
+    log_file = None
+    if log_dir:
+        Path(log_dir).mkdir(parents=True, exist_ok=True)
+        log_file = tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix=f"server-{process.pid}-",
+            suffix=".log",
+            dir=log_dir,
+            buffering=1,
+            delete=False,
+        )
 
     def drain():
-        if process.stdout is not None:
-            output_lines.extend(process.stdout)
+        write_error = None
+        try:
+            if process.stdout is not None:
+                for line in process.stdout:
+                    output_lines.append(line)
+                    if log_file is not None and write_error is None:
+                        try:
+                            log_file.write(line)
+                        except OSError as error:
+                            # Keep draining even when the diagnostics disk is full.
+                            write_error = error
+        finally:
+            if log_file is not None:
+                log_file.close()
+        if write_error is not None:
+            raise write_error
 
     reader = threading.Thread(target=drain, name="pytest-server-output", daemon=True)
     reader.start()
@@ -144,7 +172,7 @@ def flask_server(base_url, ui_server_environment):
 
     # Use -m to run as module, which triggers __main__.py
     server_process = subprocess.Popen(
-        [sys.executable, "-m", "web_ui.backend"],
+        [sys.executable, "-u", "-m", "web_ui.backend"],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -283,7 +311,7 @@ def emulator_server(tmp_path):
         }
     )
     server_process = subprocess.Popen(
-        [sys.executable, "-m", "web_ui.backend"],
+        [sys.executable, "-u", "-m", "web_ui.backend"],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -383,7 +411,7 @@ def auth_preview_server(tmp_path_factory):
         }
     )
     process = subprocess.Popen(
-        [sys.executable, "-m", "web_ui.backend"],
+        [sys.executable, "-u", "-m", "web_ui.backend"],
         cwd=project_root,
         env=env,
         stdout=subprocess.PIPE,
@@ -481,7 +509,7 @@ def basic_auth_preview_server(tmp_path_factory):
         }
     )
     process = subprocess.Popen(
-        [sys.executable, "-m", "web_ui.backend"],
+        [sys.executable, "-u", "-m", "web_ui.backend"],
         cwd=project_root,
         env=env,
         stdout=subprocess.PIPE,

@@ -1056,7 +1056,8 @@ def test_service_cards_survive_failed_refresh_during_language_change(
     expect(openhab_card).to_contain_text("Installed:")
     expect(openhab_card).to_contain_text("APT candidate:")
     expect(openhab_card).to_contain_text("APT package is not installed on this host.")
-    expect(openhab_card.locator("button")).to_have_count(2)
+    expect(openhab_card.locator(".restart-btn, .upgrade-btn")).to_have_count(2)
+    expect(openhab_card.get_by_role("button", name="Service logs")).to_be_visible()
 
 
 @pytest.mark.ui
@@ -1134,7 +1135,8 @@ def test_service_responses_are_cached_when_language_change_supersedes_refresh(
     openhab_card = page.locator(".service-item").filter(has_text="openhab.service")
     expect(openhab_card).to_be_visible()
     expect(openhab_card).to_contain_text("Installed: 5.0.0")
-    expect(openhab_card.locator("button")).to_have_count(2)
+    expect(openhab_card.locator(".restart-btn, .upgrade-btn")).to_have_count(2)
+    expect(openhab_card.get_by_role("button", name="Service logs")).to_be_visible()
 
 
 @pytest.mark.ui

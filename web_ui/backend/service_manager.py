@@ -7,7 +7,14 @@ from pathlib import Path
 
 from knxoh_paths import get_paths
 
-ALLOWED_SERVICES = {"openhab.service", "knxohui.service", "evcc.service"}
+MANAGED_SERVICES = {"openhab.service", "evcc.service"}
+SERVICE_ACTIONS = {"start", "stop", "enable", "disable"}
+ALLOWED_SERVICES = MANAGED_SERVICES | {"knxohui.service"}
+JOURNAL_LINES = 100
+JOURNAL_MAX_CHARS = 65_536
+SERVICE_PERMISSION_ERROR = (
+    "Service permissions are missing. Run sudo bash installer/migrate_sudoers.sh."
+)
 
 
 def is_registered_openhab_root(openhab_root):
@@ -110,6 +117,7 @@ def get_service_status(service_name: str):
         return {
             "active": False,
             "status": "unsupported",
+            "unit_file_state": None,
             "info": "Unsupported service",
             "uptime_str": None,
             "last_run_str": None,
@@ -121,7 +129,7 @@ def get_service_status(service_name: str):
                 "systemctl",
                 "show",
                 service_name,
-                "--property=LoadState,ActiveState,ActiveEnterTimestamp,"
+                "--property=LoadState,ActiveState,UnitFileState,ActiveEnterTimestamp,"
                 "StateChangeTimestamp,InactiveEnterTimestamp",
             ],
             capture_output=True,
@@ -164,6 +172,7 @@ def get_service_status(service_name: str):
         return {
             "active": is_active,
             "status": status,
+            "unit_file_state": info_dict.get("UnitFileState") or None,
             "info": proc_show.stdout or proc_show.stderr,
             "uptime_str": uptime_str,
             "last_run_str": last_run_str,
@@ -172,10 +181,69 @@ def get_service_status(service_name: str):
         return {
             "active": False,
             "status": "error",
+            "unit_file_state": None,
             "info": str(e),
             "uptime_str": None,
             "last_run_str": None,
         }
+
+
+def change_service(service_name: str, action: str) -> tuple[bool, str]:
+    if service_name not in MANAGED_SERVICES or action not in SERVICE_ACTIONS:
+        return False, "Unsupported service or action."
+    try:
+        result = subprocess.run(
+            ["sudo", "-n", "systemctl", action, service_name],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=150 if action in {"start", "stop"} else 15,
+        )
+    except subprocess.TimeoutExpired:
+        return False, "Service command timed out. Check the current service status."
+    except OSError:
+        return False, "Service command is unavailable on this host."
+    if result.returncode == 0:
+        return True, ""
+    error = result.stderr.strip()
+    if error.startswith("sudo:"):
+        return False, SERVICE_PERMISSION_ERROR
+    return False, error[-2000:] or "Service command failed."
+
+
+def get_service_journal(service_name: str) -> tuple[dict, int]:
+    if service_name not in MANAGED_SERVICES:
+        return {"error": "Unsupported service"}, 404
+    try:
+        result = subprocess.run(
+            [
+                "sudo",
+                "-n",
+                "journalctl",
+                "--no-pager",
+                "--quiet",
+                f"--lines={JOURNAL_LINES}",
+                "--output=short-iso",
+                f"--unit={service_name}",
+            ],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {"error": "Service journal could not be read."}, 502
+    if result.returncode:
+        if result.stderr.lstrip().startswith("sudo:"):
+            return {"error": SERVICE_PERMISSION_ERROR}, 403
+        return {"error": "Service journal could not be read."}, 502
+    output = result.stdout.rstrip("\n")
+    lines = output.splitlines(keepends=True)
+    text = "".join(lines[-JOURNAL_LINES:])
+    return {
+        "text": text[-JOURNAL_MAX_CHARS:],
+        "truncated": len(lines) > JOURNAL_LINES or len(text) > JOURNAL_MAX_CHARS,
+    }, 200
 
 
 def restart_service(service_name: str):

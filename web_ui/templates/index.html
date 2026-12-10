@@ -463,6 +463,18 @@
     </div>
   </dialog>
 
+  <dialog id="serviceJournalDialog" class="service-journal-dialog" aria-labelledby="serviceJournalTitle">
+    <div class="dialog-header">
+      <h2 id="serviceJournalTitle"></h2>
+      <form method="dialog">
+        <button class="close-btn" aria-label="Close dialog" data-i18n-aria-label="common.closeDialog">✕</button>
+      </form>
+    </div>
+    <p id="serviceJournalStatus" role="status"></p>
+    <pre id="serviceJournalContent" tabindex="0" hidden></pre>
+    <button id="refreshServiceJournal" type="button" data-i18n="service.journalRefresh">Reload journal</button>
+  </dialog>
+
   <script src="/static/i18n.js"></script>
   <script src="/static/app.js"></script>
 </body>

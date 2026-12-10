@@ -727,6 +727,8 @@ if FLASK_AVAILABLE:
     def rollback(job_id):
         data = request.get_json() or {}
         backup = data.get("backup")
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             ok, out = job_mgr.rollback(job_id, backup)
             return jsonify({"ok": ok, "output": out})
@@ -735,6 +737,8 @@ if FLASK_AVAILABLE:
 
     @app.route("/api/job/<job_id>", methods=["DELETE"])
     def delete_job(job_id):
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             ok = job_mgr.delete_job(job_id)
             return jsonify({"ok": ok})
@@ -838,16 +842,8 @@ if FLASK_AVAILABLE:
             return jsonify({"error": "Missing request header"}), 403
         data = request.get_json(silent=True)
         version = data.get("version") if isinstance(data, dict) else None
-        if action in PACKAGES:
-            lock = service_operation_lock(PACKAGES[action])
-            if not lock.acquire(blocking=False):
-                return jsonify({"error": "A service action is already running."}), 409
-            try:
-                ok, message = service_updates.start(action, version)
-            finally:
-                lock.release()
-        else:
-            ok, message = service_updates.start(action, version)
+        lock = service_operation_lock(PACKAGES[action]) if action in PACKAGES else None
+        ok, message = service_updates.start(action, version, operation_lock=lock)
         return jsonify({"ok": ok, "message": message}), 202 if ok else 409
 
     @app.route("/api/status")
@@ -1241,6 +1237,8 @@ if FLASK_AVAILABLE:
         try:
             if request.method == "GET":
                 return jsonify(configured_client().status())
+            if package_update_running("openhab.service"):
+                return jsonify({"error": "A package update is running."}), 409
             payload = request.get_json(silent=True)
             if not isinstance(payload, dict) or "count" not in payload:
                 return jsonify({"error": "count is required", "code": "invalid_count"}), 400
@@ -1294,6 +1292,8 @@ if FLASK_AVAILABLE:
         if not isinstance(ip_address, str) or not ip_address.strip():
             return jsonify({"error": "A non-empty IP address is required"}), 400
 
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             result = dict(job_mgr.apply_gateway_ip(ip_address))
             result["runtime_status"] = "not_checked"
@@ -1308,6 +1308,8 @@ if FLASK_AVAILABLE:
     @app.route("/api/gateway/ip/reset", methods=["POST"])
     def reset_gateway_ip():
         """Restore the last successfully deployed ETS gateway configuration."""
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             result = dict(job_mgr.restore_gateway_ip())
             result["runtime_status"] = "not_checked"
@@ -1321,6 +1323,8 @@ if FLASK_AVAILABLE:
     @app.route("/api/gateway/ip/undo", methods=["POST"])
     def undo_gateway_ip():
         """Undo the latest live gateway update without restoring other outputs."""
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             result = dict(job_mgr.undo_gateway_ip())
             result["runtime_status"] = "not_checked"
@@ -1334,6 +1338,8 @@ if FLASK_AVAILABLE:
     @app.route("/api/config", methods=["POST"])
     def set_config():
         """Update the configuration."""
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             new_config = request.get_json()
             if not new_config:
@@ -1581,6 +1587,8 @@ if FLASK_AVAILABLE:
 
     @app.route("/api/job/<job_id>/deploy", methods=["POST"])
     def job_deploy(job_id):
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             success, msg = job_mgr.deploy(job_id)
             return jsonify({"success": success, "message": msg})

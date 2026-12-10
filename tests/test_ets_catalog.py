@@ -336,8 +336,8 @@ def test_flags_tags_and_homekit_extents_contract(homekit, alexa, outputs):
     persistence = (target / "persistence/influxdb.persist").read_text(encoding="utf-8")
     assert persistence.count("i_EG_RM1_Pumpe01Schalten") == 1
     rules = (target / "rules/fenster.rules").read_text(encoding="utf-8")
-    assert "i_EG_RM1_Fenster01Kontakt.state == OPEN" in rules
-    assert "i_EG_RM1_FensterZwei01Kontakt.state == OPEN" in rules
+    assert 'registry.getItem("i_EG_RM1_Fenster01Kontakt").state == OPEN' in rules
+    assert 'registry.getItem("i_EG_RM1_FensterZwei01Kontakt").state == OPEN' in rules
 
 
 def test_changes_have_removals_additions_and_changed_dpt():

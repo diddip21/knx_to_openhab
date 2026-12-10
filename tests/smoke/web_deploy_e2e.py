@@ -24,6 +24,7 @@ from tests.smoke.catalog import (
 from tests.smoke.openhab_log_guard import check_since, snapshot
 from tests.smoke.runtime_lifecycle import prepare_stop
 from tests.smoke.verify_openhab_rest import fetch, verify
+from tests.smoke.window_rule_probe import window_reload_probe
 
 
 class WebClient:
@@ -299,29 +300,30 @@ def run(tier, reports):
             job = client.upload(upload_source or source_path(case), password=password)
         assert file_snapshot(root) == before, "Generation changed live configuration before deploy"
         assert_staged(job, expected, output_format)
-        wait_before_format_switch(root, output_format, reports, label + "-before-deploy")
-        result = client.json(f"/api/job/{job['id']}/deploy", "POST", {})
-        assert result.get("success") is True, result
-        job = client.json(f"/api/job/{job['id']}")
-        assert job["deployed"] is True
-        assert_backup(job, {**before, "items/catalog-unmanaged.items": sentinel_bytes})
-        newest = job["backups"][-1]["path"]
-        assert newest not in previous_backups, "Backup name reused across deployments"
-        previous_backups.add(newest)
-        verify_files(root, expected, output_format)
-        verify_live(
-            expected,
-            label,
-            reports,
-            baseline,
-            owned_items,
-            owned_channels,
-            output_format=output_format,
-        )
-        assert sentinel.read_bytes() == sentinel_bytes
-        assert any(
-            item["name"] == "Catalog_Unmanaged" for item in fetch("/items")
-        ), "Unmanaged REST Item disappeared"
+        with window_reload_probe(root, job, label, reports, baseline):
+            wait_before_format_switch(root, output_format, reports, label + "-before-deploy")
+            result = client.json(f"/api/job/{job['id']}/deploy", "POST", {})
+            assert result.get("success") is True, result
+            job = client.json(f"/api/job/{job['id']}")
+            assert job["deployed"] is True
+            assert_backup(job, {**before, "items/catalog-unmanaged.items": sentinel_bytes})
+            newest = job["backups"][-1]["path"]
+            assert newest not in previous_backups, "Backup name reused across deployments"
+            previous_backups.add(newest)
+            verify_files(root, expected, output_format)
+            verify_live(
+                expected,
+                label,
+                reports,
+                baseline,
+                owned_items,
+                owned_channels,
+                output_format=output_format,
+            )
+            assert sentinel.read_bytes() == sentinel_bytes
+            assert any(
+                item["name"] == "Catalog_Unmanaged" for item in fetch("/items")
+            ), "Unmanaged REST Item disappeared"
         phases.append({"phase": label, "job": job["id"], "status": "passed"})
         (reports / "phases.json").write_text(json.dumps(phases, indent=2) + "\n", encoding="utf-8")
         print(f"PASS {label}", flush=True)

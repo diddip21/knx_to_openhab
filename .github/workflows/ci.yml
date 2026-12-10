@@ -175,6 +175,7 @@ jobs:
       - name: Run UI tests
         env:
           SAVE_UI_SCREENSHOTS: "1"
+          KNXOH_UI_SERVER_LOG_DIR: ${{ runner.temp }}/knxoh-ui-server-logs
         run: |
           pytest tests/ui/ -v -m ui --tb=short --browser=chromium --screenshot=only-on-failure --video=retain-on-failure --tracing=retain-on-failure
 
@@ -185,3 +186,11 @@ jobs:
           name: ui-screenshots-and-reports
           path: test-results/
           if-no-files-found: ignore
+
+      - name: Upload synthetic UI server diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-server-logs
+          path: ${{ runner.temp }}/knxoh-ui-server-logs/*.log
+          if-no-files-found: warn

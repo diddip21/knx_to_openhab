@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tarfile
 import time
+import traceback
 import uuid
 from pathlib import Path
 from threading import Lock
@@ -583,14 +584,17 @@ if FLASK_AVAILABLE:
 
         fn = secure_filename(f.filename)
         password = request.form.get("password") or None
-        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
         upload_id = uuid.uuid4().hex
         temp_path = os.path.join(app.config["UPLOAD_FOLDER"], f".upload-{upload_id}-{fn}")
         saved_path = os.path.join(app.config["UPLOAD_FOLDER"], f"{upload_id}-{fn}")
+        stage = "create_upload_directory"
         try:
+            os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+            stage = "save_upload"
             # Werkzeug's FileStorage streams to disk; do not materialize the
             # full upload (or a second copy for ZIP inspection) in process RAM.
             f.save(temp_path)
+            stage = "validate_upload"
             result = validate_upload_from_path(
                 temp_path,
                 max_size=app.config["MAX_CONTENT_LENGTH"],
@@ -601,15 +605,31 @@ if FLASK_AVAILABLE:
                 logger.warning("Upload rejected: %s (file: %s)", result.error_message, fn)
                 return jsonify({"error": result.error_message}), 400
 
+            stage = "publish_upload"
             os.replace(temp_path, saved_path)
+            stage = "create_job"
             job = job_mgr.create_job(saved_path, original_name=fn, password=password)
             saved_path = ""
             return jsonify(job), 201
         except OSError as e:
-            logger.error("Failed to save or validate uploaded file: %s", e)
+            # Keep request data, exception values and traceback locals out of diagnostics.
+            logger.error(
+                "Upload %s failed at %s (%s, errno=%s)\n%s",
+                upload_id,
+                stage,
+                type(e).__name__,
+                e.errno,
+                "".join(traceback.format_tb(e.__traceback__)),
+            )
             return jsonify({"error": "Failed to save uploaded file"}), 500
-        except Exception:
-            logger.exception("Failed to create processing job for uploaded file")
+        except Exception as e:
+            logger.error(
+                "Upload %s failed at %s (%s)\n%s",
+                upload_id,
+                stage,
+                type(e).__name__,
+                "".join(traceback.format_tb(e.__traceback__)),
+            )
             return jsonify({"error": "Failed to create processing job"}), 500
         finally:
             for path in (temp_path, saved_path):

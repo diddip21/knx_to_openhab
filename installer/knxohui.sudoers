@@ -6,18 +6,34 @@ Cmnd_Alias KNOHUI_SERVICE_COMMANDS = \
     /usr/bin/systemctl stop openhab.service, \
     /bin/systemctl start openhab.service, \
     /usr/bin/systemctl start openhab.service, \
+    /bin/systemctl enable openhab.service, \
+    /usr/bin/systemctl enable openhab.service, \
+    /bin/systemctl disable openhab.service, \
+    /usr/bin/systemctl disable openhab.service, \
     /bin/systemctl restart openhab.service, \
     /usr/bin/systemctl restart openhab.service, \
     /bin/systemctl restart knxohui.service, \
     /usr/bin/systemctl restart knxohui.service, \
     /bin/systemctl restart evcc.service, \
     /usr/bin/systemctl restart evcc.service, \
+    /bin/systemctl start evcc.service, \
+    /usr/bin/systemctl start evcc.service, \
+    /bin/systemctl stop evcc.service, \
+    /usr/bin/systemctl stop evcc.service, \
+    /bin/systemctl enable evcc.service, \
+    /usr/bin/systemctl enable evcc.service, \
+    /bin/systemctl disable evcc.service, \
+    /usr/bin/systemctl disable evcc.service, \
     /bin/systemctl is-active openhab.service, \
     /usr/bin/systemctl is-active openhab.service, \
     /bin/systemctl is-active knxohui.service, \
     /usr/bin/systemctl is-active knxohui.service, \
     /bin/systemctl is-active evcc.service, \
     /usr/bin/systemctl is-active evcc.service, \
+    /bin/journalctl --no-pager --quiet --lines=100 --output=short-iso --unit=openhab.service, \
+    /usr/bin/journalctl --no-pager --quiet --lines=100 --output=short-iso --unit=openhab.service, \
+    /bin/journalctl --no-pager --quiet --lines=100 --output=short-iso --unit=evcc.service, \
+    /usr/bin/journalctl --no-pager --quiet --lines=100 --output=short-iso --unit=evcc.service, \
     /usr/local/sbin/knxohui-service-update refresh, \
     /usr/local/sbin/knxohui-service-update openhab, \
     /usr/local/sbin/knxohui-service-update evcc, \

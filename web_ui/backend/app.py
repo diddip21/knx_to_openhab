@@ -55,7 +55,15 @@ except Exception:
 
 from .auth import verify_password
 from .jobs import JobManager
-from .service_manager import get_service_status, restart_service
+from .service_manager import (
+    MANAGED_SERVICES,
+    SERVICE_ACTIONS,
+    SERVICE_PERMISSION_ERROR,
+    change_service,
+    get_service_journal,
+    get_service_status,
+    restart_service,
+)
 from .service_updates import PACKAGES, ServiceUpdates, package_version
 from .session_store import SESSION_MAX_AGE, SessionStore
 from .storage import get_session_secret, load_config, load_generator_config, save_generator_config
@@ -233,6 +241,7 @@ if FLASK_AVAILABLE:
     # Use project root directory as base path for updater
     updater = Updater(base_path=str(get_paths(project_root).install_dir))
     service_updates = ServiceUpdates()
+    evcc_operation_lock = Lock()
 
     # Durable session and CSRF handling -------------------------------------------
     import hmac
@@ -738,6 +747,8 @@ if FLASK_AVAILABLE:
     def rollback(job_id):
         data = request.get_json() or {}
         backup = data.get("backup")
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             ok, out = job_mgr.rollback(job_id, backup)
             return jsonify({"ok": ok, "output": out})
@@ -746,20 +757,81 @@ if FLASK_AVAILABLE:
 
     @app.route("/api/job/<job_id>", methods=["DELETE"])
     def delete_job(job_id):
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             ok = job_mgr.delete_job(job_id)
             return jsonify({"ok": ok})
         except Exception as e:
             return jsonify({"error": str(e)}), 500
 
+    def service_operation_lock(service_name):
+        # Model deployment also stops and starts the registered openHAB unit.
+        return job_mgr.operation_lock if service_name == "openhab.service" else evcc_operation_lock
+
+    def package_update_running(service_name):
+        task = service_updates.status()
+        return task["state"] == "running" and PACKAGES.get(task["action"]) == service_name
+
+    def has_personal_password():
+        acfg = cfg.get("auth", {})
+        password_hash = acfg.get("password_hash")
+        return (
+            acfg.get("enabled")
+            and isinstance(password_hash, str)
+            and not verify_password(password_hash, "logihome")
+        )
+
     @app.route("/api/service/restart", methods=["POST"])
     def service_restart():
-        data = request.get_json() or {}
-        svc = data.get("service")
-        if not svc:
+        data = request.get_json(silent=True)
+        svc = data.get("service") if isinstance(data, dict) else None
+        if not isinstance(svc, str) or not svc:
             return jsonify({"error": "service missing"}), 400
+        if svc in MANAGED_SERVICES:
+            lock = service_operation_lock(svc)
+            if not lock.acquire(blocking=False):
+                return jsonify({"ok": False, "output": "A service action is already running."}), 409
+            try:
+                if package_update_running(svc):
+                    return jsonify({"ok": False, "output": "A package update is running."}), 409
+                ok, out = restart_service(svc)
+            finally:
+                lock.release()
+            return jsonify({"ok": ok, "output": out})
         ok, out = restart_service(svc)
         return jsonify({"ok": ok, "output": out})
+
+    @app.route("/api/service/<service_name>/actions/<action>", methods=["POST"])
+    def service_action(service_name, action):
+        if service_name not in MANAGED_SERVICES or action not in SERVICE_ACTIONS:
+            return jsonify({"error": "Unsupported service or action."}), 404
+        if not has_personal_password():
+            return jsonify({"error": "Set a personal Web UI password to manage services."}), 403
+        lock = service_operation_lock(service_name)
+        if not lock.acquire(blocking=False):
+            return jsonify({"error": "A service action is already running."}), 409
+        try:
+            if package_update_running(service_name):
+                return jsonify({"error": "A package update is running."}), 409
+            if get_service_status(service_name)["status"] == "not-found":
+                return jsonify({"error": "Service is not installed."}), 404
+            ok, output = change_service(service_name, action)
+            if ok:
+                return jsonify({"ok": True})
+            return jsonify({"error": output}), 403 if output == SERVICE_PERMISSION_ERROR else 502
+        finally:
+            lock.release()
+
+    @app.route("/api/service/<service_name>/journal", methods=["GET"])
+    def service_journal(service_name):
+        if not has_personal_password():
+            data, code = {"error": "Set a personal Web UI password to manage services."}, 403
+        else:
+            data, code = get_service_journal(service_name)
+        response = jsonify(data)
+        response.headers["Cache-Control"] = "no-store"
+        return response, code
 
     @app.route("/api/service/<service_name>/status", methods=["GET"])
     def service_status(service_name):
@@ -781,21 +853,17 @@ if FLASK_AVAILABLE:
         if action not in (*PACKAGES, "refresh"):
             return jsonify({"error": "Unsupported action"}), 404
         # Package installation grants system privileges; require a non-default password hash.
-        acfg = cfg.get("auth", {})
-        password_hash = acfg.get("password_hash")
-        if (
-            not acfg.get("enabled")
-            or not isinstance(password_hash, str)
-            or verify_password(password_hash, "logihome")
-        ):
+        if not has_personal_password():
             return (
                 jsonify({"error": "Set a personal Web UI password before using package updates."}),
                 403,
             )
         if request.headers.get("X-Requested-With") != "XMLHttpRequest":
             return jsonify({"error": "Missing request header"}), 403
-        data = request.get_json(silent=True) or {}
-        ok, message = service_updates.start(action, data.get("version"))
+        data = request.get_json(silent=True)
+        version = data.get("version") if isinstance(data, dict) else None
+        lock = service_operation_lock(PACKAGES[action]) if action in PACKAGES else None
+        ok, message = service_updates.start(action, version, operation_lock=lock)
         return jsonify({"ok": ok, "message": message}), 202 if ok else 409
 
     @app.route("/api/status")
@@ -1189,6 +1257,8 @@ if FLASK_AVAILABLE:
         try:
             if request.method == "GET":
                 return jsonify(configured_client().status())
+            if package_update_running("openhab.service"):
+                return jsonify({"error": "A package update is running."}), 409
             payload = request.get_json(silent=True)
             if not isinstance(payload, dict) or "count" not in payload:
                 return jsonify({"error": "count is required", "code": "invalid_count"}), 400
@@ -1242,6 +1312,8 @@ if FLASK_AVAILABLE:
         if not isinstance(ip_address, str) or not ip_address.strip():
             return jsonify({"error": "A non-empty IP address is required"}), 400
 
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             result = dict(job_mgr.apply_gateway_ip(ip_address))
             result["runtime_status"] = "not_checked"
@@ -1256,6 +1328,8 @@ if FLASK_AVAILABLE:
     @app.route("/api/gateway/ip/reset", methods=["POST"])
     def reset_gateway_ip():
         """Restore the last successfully deployed ETS gateway configuration."""
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             result = dict(job_mgr.restore_gateway_ip())
             result["runtime_status"] = "not_checked"
@@ -1269,6 +1343,8 @@ if FLASK_AVAILABLE:
     @app.route("/api/gateway/ip/undo", methods=["POST"])
     def undo_gateway_ip():
         """Undo the latest live gateway update without restoring other outputs."""
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             result = dict(job_mgr.undo_gateway_ip())
             result["runtime_status"] = "not_checked"
@@ -1282,6 +1358,8 @@ if FLASK_AVAILABLE:
     @app.route("/api/config", methods=["POST"])
     def set_config():
         """Update the configuration."""
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             new_config = request.get_json()
             if not new_config:
@@ -1529,6 +1607,8 @@ if FLASK_AVAILABLE:
 
     @app.route("/api/job/<job_id>/deploy", methods=["POST"])
     def job_deploy(job_id):
+        if package_update_running("openhab.service"):
+            return jsonify({"error": "A package update is running."}), 409
         try:
             success, msg = job_mgr.deploy(job_id)
             return jsonify({"success": success, "message": msg})

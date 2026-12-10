@@ -85,6 +85,13 @@ let currentReportData = null
 let currentReportError = null
 const deployingJobIds = new Set()
 const restartingServices = new Set()
+const serviceActionsPending = new Set()
+const serviceActionResults = new Map()
+const serviceJournalDialog = document.getElementById('serviceJournalDialog')
+const serviceJournalContent = document.getElementById('serviceJournalContent')
+const serviceJournalStatus = document.getElementById('serviceJournalStatus')
+let journalService = null
+let journalRequest = 0
 let jobsRefreshGeneration = 0
 let lastRunningCount = -1
 let logLevelFilter = 'all'  // all, debug, info, warning, error
@@ -458,7 +465,9 @@ async function doRollback() {
 async function restartService(service, btn) {
   restartingServices.add(service)
   if (btn) {
-    btn.disabled = true
+    btn.closest('.service-item').querySelectorAll('.service-mutation').forEach(button => {
+      button.disabled = true
+    })
     btn.textContent = window.I18N.t('service.restarting')
   }
   try {
@@ -469,7 +478,9 @@ async function restartService(service, btn) {
     })
     const data = await res.json()
     if (!data.ok) {
-      alert(window.I18N.t('service.restartError', { error: data.output }))
+      alert(window.I18N.t('service.restartError', {
+        error: window.I18N.translateMessage(data.output || data.error || res.statusText)
+      }))
     }
   } catch (e) {
     alert(window.I18N.t('service.restartError', { error: e.message }))
@@ -478,6 +489,77 @@ async function restartService(service, btn) {
     refreshServices()
   }
 }
+
+function renderServiceActionResult(element, service) {
+  const result = serviceActionResults.get(service)
+  if (!result) return
+  const { key, action, error } = result
+  setLocalizedMessage(element, key, {
+    action: { i18nKey: `service.control.${action}` },
+    error: window.I18N.translateMessage(error || '')
+  })
+}
+
+async function changeService(service, action, card) {
+  if (serviceActionsPending.has(service) ||
+      !confirm(window.I18N.t(`service.confirm.${action}`, { service }))) return
+  serviceActionsPending.add(service)
+  card.querySelectorAll('.service-mutation').forEach(button => { button.disabled = true })
+  serviceActionResults.set(service, { key: 'service.controlPending', action })
+  renderServiceActionResult(card.querySelector('.service-action-result'), service)
+  try {
+    const response = await apiFetch(`/api/service/${service}/actions/${action}`, { method: 'POST' })
+    const data = await response.json()
+    if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`)
+    serviceActionResults.set(service, { key: 'service.controlSuccess', action })
+  } catch (error) {
+    serviceActionResults.set(service, { key: 'service.controlError', action, error: error.message })
+  } finally {
+    serviceActionsPending.delete(service)
+    await refreshServices()
+  }
+}
+
+async function loadServiceJournal(service) {
+  const requestId = ++journalRequest
+  const refresh = document.getElementById('refreshServiceJournal')
+  refresh.disabled = true
+  serviceJournalContent.textContent = ''
+  serviceJournalContent.hidden = true
+  setLocalizedMessage(serviceJournalStatus, 'service.journalLoading')
+  try {
+    const response = await apiFetch(`/api/service/${service}/journal`, { cache: 'no-store' })
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`)
+    if (requestId !== journalRequest || !serviceJournalDialog.open) return
+    clearLocalizedMessage(serviceJournalStatus)
+    serviceJournalStatus.textContent = ''
+    if (data.text) {
+      serviceJournalContent.textContent = data.text
+      serviceJournalContent.hidden = false
+      serviceJournalContent.scrollTop = serviceJournalContent.scrollHeight
+      if (data.truncated) setLocalizedMessage(serviceJournalStatus, 'service.journalTruncated')
+    } else {
+      setLocalizedMessage(serviceJournalStatus, 'service.journalEmpty')
+    }
+  } catch (error) {
+    if (requestId !== journalRequest || !serviceJournalDialog.open) return
+    setLocalizedMessage(serviceJournalStatus, 'service.journalError', {
+      error: window.I18N.translateMessage(error.message)
+    })
+  } finally {
+    if (requestId === journalRequest) refresh.disabled = false
+  }
+}
+
+function openServiceJournal(service) {
+  journalService = service
+  setLocalizedMessage(document.getElementById('serviceJournalTitle'), 'service.journalTitle', { service })
+  serviceJournalDialog.showModal()
+  loadServiceJournal(service)
+}
+
+document.getElementById('refreshServiceJournal').addEventListener('click', () => loadServiceJournal(journalService))
 
 let currentPreviewData = null  // Store current preview data for view switching
 let currentJobDiff = null
@@ -918,6 +1000,7 @@ function localizedServiceStatus(status) {
     refreshing: 'service.statusRefreshing',
     unknown: 'service.statusUnknown',
     error: 'service.statusError',
+    'not-found': 'service.statusNotFound',
     unsupported: 'service.statusUnsupported'
   }
   const translationKey = statusKeys[normalizedStatus]
@@ -1036,7 +1119,25 @@ async function refreshServices() {
     const pkg = service.split('.')[0]
     const div = document.createElement('div')
     div.className = 'service-item'
+    div.dataset.serviceName = service
     const restarting = restartingServices.has(service)
+    const changing = serviceActionsPending.has(service)
+    const updating = busy && task.action === pkg
+    const serviceAvailable = !['not-found', 'unknown', 'error', 'unsupported'].includes(status.status)
+    const canStart = ['inactive', 'failed'].includes(status.status)
+    const canStop = status.active
+    const autostartState = status.unit_file_state
+    const autostartAction = {
+      enabled: 'disable', 'enabled-runtime': 'enable', disabled: 'enable'
+    }[autostartState]
+    const autostartKey = {
+      enabled: 'service.autostartEnabled',
+      'enabled-runtime': 'service.autostartRuntime',
+      disabled: 'service.autostartDisabled'
+    }[autostartState]
+    const autostartText = autostartKey ? window.I18N.t(autostartKey) :
+      (autostartState || window.I18N.t('service.statusUnknown'))
+    const controlsBusy = restarting || changing || updating
 
     const statusClass = status.active ? 'active' : 'inactive'
     const statusText = status.status
@@ -1045,12 +1146,9 @@ async function refreshServices() {
 
     let extraInfo = ''
     if (status.active && status.uptime_str) {
-      // Simplify timestamp display if it's very long
-      let ts = status.uptime_str.split('=', 1)[1] || status.uptime_str
-      extraInfo = `<div class="service-uptime" title="${escapeHtml(status.uptime_str)}">${window.I18N.t('service.since')} ${escapeHtml(ts)}</div>`
+      extraInfo = `<div class="service-uptime">${window.I18N.t('service.since')} ${escapeHtml(status.uptime_str)}</div>`
     } else if (!status.active && status.last_run_str) {
-      let ts = status.last_run_str.split('=', 1)[1] || status.last_run_str
-      extraInfo = `<div class="service-uptime" title="${escapeHtml(status.last_run_str)}">${window.I18N.t('service.lastActive')} ${escapeHtml(ts)}</div>`
+      extraInfo = `<div class="service-uptime">${window.I18N.t('service.lastActive')} ${escapeHtml(status.last_run_str)}</div>`
     }
 
     div.innerHTML = `
@@ -1059,19 +1157,36 @@ async function refreshServices() {
         <div class="service-status-wrapper">
            <span class="service-status ${statusClass}">${escapeHtml(statusText)}</span>
            ${extraInfo}
+           <span class="service-autostart">${escapeHtml(window.I18N.t('service.autostart', { state: autostartText }))}</span>
         </div>
       </div>
       <div class="service-version">${window.I18N.t('service.installed')} ${escapeHtml(version.installed || '—')}<br>
         ${window.I18N.t('service.aptCandidate')} ${escapeHtml(version.candidate || '—')}<br>
         ${escapeHtml(window.I18N.translateMessage(version.message || ''))}</div>
       <div class="service-actions">
-        <button type="button" class="service-restart-btn restart-btn" ${restarting ? 'disabled' : ''}>${window.I18N.t(restarting ? 'service.restarting' : 'service.restart')}</button>
-        <button type="button" class="service-restart-btn upgrade-btn"
-          ${!version.supported || !version.update_available || busy ? 'disabled' : ''}>
+        <button type="button" class="service-restart-btn service-mutation" data-service-action="start"
+          ${!canStart || autostartState?.startsWith('masked') || controlsBusy ? 'disabled' : ''}>${window.I18N.t('service.control.start')}</button>
+        <button type="button" class="service-restart-btn service-mutation" data-service-action="stop"
+          ${!canStop || controlsBusy ? 'disabled' : ''}>${window.I18N.t('service.control.stop')}</button>
+        <button type="button" class="service-restart-btn restart-btn service-mutation"
+          ${!serviceAvailable || controlsBusy ? 'disabled' : ''}>${window.I18N.t(restarting ? 'service.restarting' : 'service.restart')}</button>
+        ${autostartAction ? `<button type="button" class="service-restart-btn service-mutation"
+          data-service-action="${autostartAction}" ${!serviceAvailable || controlsBusy ? 'disabled' : ''}>
+          ${window.I18N.t(`service.control.${autostartAction}`)}</button>` : ''}
+        <button type="button" class="service-restart-btn service-journal-btn"
+          ${!serviceAvailable ? 'disabled' : ''}>${window.I18N.t('service.journal')}</button>
+        <button type="button" class="service-restart-btn upgrade-btn service-mutation"
+          ${!version.supported || !version.update_available || busy || controlsBusy ? 'disabled' : ''}>
           ${window.I18N.t(version.update_available ? 'service.update' : 'service.noUpdate')}</button>
       </div>
+      <div class="service-action-result" role="status"></div>
     `
     div.querySelector('.restart-btn').addEventListener('click', e => restartService(service, e.currentTarget))
+    div.querySelectorAll('[data-service-action]').forEach(button => {
+      button.addEventListener('click', () => changeService(service, button.dataset.serviceAction, div))
+    })
+    div.querySelector('.service-journal-btn').addEventListener('click', () => openServiceJournal(service))
+    renderServiceActionResult(div.querySelector('.service-action-result'), service)
     div.querySelector('.upgrade-btn').addEventListener('click', () => {
       if (confirm(window.I18N.t('service.confirmUpdate', {
         service,
@@ -1120,6 +1235,11 @@ async function startPackageOperation(action, version = null) {
     document.querySelectorAll('#servicesList .upgrade-btn').forEach(button => {
       button.disabled = true
     })
+    if (action !== 'refresh') {
+      document.querySelectorAll(`[data-service-name="${action}.service"] .service-mutation`).forEach(button => {
+        button.disabled = true
+      })
+    }
     startPackageOperationPolling()
   } catch (e) {
     currentPackageOperationError = e.message

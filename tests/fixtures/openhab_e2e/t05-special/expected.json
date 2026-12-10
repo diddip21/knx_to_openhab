@@ -16,7 +16,7 @@
       "legacy_sha256": {
         "items/knx.items": "5baef88f2e56342619c31e7f701752ab1da562920258dcbcdba37e58e201d6d0",
         "persistence/influxdb.persist": "1a497fec562fd54c31af6a080f1978f3450f1a060521d6bf9f3dee65c1b0ec3a",
-        "rules/fenster.rules": "8e53faca22a206c6b4ee79f41f725696a72f33d33e0582c11d76c9b25d3df3ca",
+        "rules/fenster.rules": "a5a0aa0ec59f23c5981546ad4abf4f9d9e570b05934e6db2939ac54ed34ecc67",
         "sitemaps/knx.sitemap": "6917f7ecbc5dd6b7b5a76afbea4a9391537bee76f69497670b8a8f01a854f4df",
         "things/knx.things": "76743ecd584eefa9999d38f7df2c02fb7a6793ad248ad920bbf61d2b89681df4"
       },

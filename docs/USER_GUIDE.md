@@ -24,6 +24,7 @@ merge or rename buildings automatically. See the [supported contract and synthet
 1. [Command Line Usage (CLI)](#command-line-usage)
 1. [Configuration (`config.json`)](#configuration-configjson)
 1. [ETS Project Preparation](#ets-project-preparation)
+1. [Reprocessing Existing Projects](#reprocessing-existing-projects)
 1. [Logic & Mappings](#logic--mappings)
 1. [Troubleshooting](#troubleshooting)
 
@@ -42,6 +43,10 @@ python knxproject_to_openhab.py --file_path "MyHouse.knxproj"
 - `--file_path`: Path to your `.knxproj` file or JSON dump. If omitted, a file picker opens.
 - `--knxPW`: Password for protected KNX project files.
 - `--readDump`: Read from JSON dump instead of `.knxproj`.
+- `--version`: Print the installed application release tag, or a development build
+  label with its Git commit when available, and exit without processing a project.
+  Run `python knxproject_to_openhab.py --version`; unknown version information
+  is reported explicitly.
 
 For an explicitly named JSON file, `--readDump` is required. The CLI detects `.json` automatically only when you choose it through the file picker:
 
@@ -56,6 +61,8 @@ python knxproject_to_openhab.py --file_path "project.knxproj" --knxPW "password"
 ```
 
 The CLI uses the same `config.json` and generates the same output as the Web UI.
+For installed Web UI service management, see the
+[Web UI guide](../web_ui/README.md#manage-openhab-and-evcc-services).
 
 ## Web UI vs CLI
 
@@ -147,7 +154,7 @@ Allow the format-switch request to finish: a slow JVM shutdown can take up to th
 
 Automatic service control applies only when the output root matches the protected installer registration. Temporary/unregistered output directories use file-only deployment and never pause a host service. If an unregistered directory is actually loaded by openHAB, stop/start that service yourself when switching formats, as for a CLI export.
 
-`influxdb.persist` remains in the persistence directory. The existing stateful `fenster.rules` also remains textual; wrapping its body in a YAML Script action would reset its counters and change the 15-minute notification behavior.
+`influxdb.persist` remains in the persistence directory. The existing stateful `fenster.rules` also remains textual; wrapping its body in a YAML Script action would reset its counters and change the 15-minute notification behavior. Each execution now looks up window-contact items in the current Item Registry, rather than retaining stale item references across model reloads.
 
 The gateway IP field has two distinct uses. The live action targets only the managed file from the last successful deployment, displayed relative to the OpenHAB root; pending format or path selections do not redirect it.
 
@@ -250,6 +257,27 @@ is missing, check `influx` in Description, not Comment; `kein_influx` has no eff
 Check the project comment and saved HomeKit override when integration metadata
 is missing. A failed metadata job cannot deploy; successful export/deployment
 alone does not verify physical devices.
+
+### Reprocessing Existing Projects
+
+Updating the application does not rewrite files already deployed to openHAB.
+After upgrading, use the normal reprocess, preview and deploy flow (or regenerate
+and install the CLI output) to obtain the corrected models and window rule.
+
+- Check project flags, known description tags and scenes against the rules above.
+  Previously tolerated invalid values may now fail validation; correct them in
+  ETS and export again rather than bypassing validation.
+- Export a single-building project if the source contains multiple buildings.
+- Review saved `datapoint_mappings.DPST-1-19.semantic_info` if it still uses the
+  old default `OpenState, Opening`. The shipped default is now `Status, Opening`;
+  explicit saved mapping overrides are not rewritten automatically.
+- Inspect generated metadata, Sitemap visibility and the textual window rule
+  before deploying. For a format change, follow the
+  [model migration procedure](#model-format-and-live-gateway-ip); keep manual
+  openHAB files outside the generator-managed output set.
+
+Use the deployment preview and backup/rollback flow rather than editing
+generator-owned files by hand.
 
 ---
 

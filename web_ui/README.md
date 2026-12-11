@@ -62,32 +62,62 @@ server listens on `http://localhost:5000` on Linux/macOS and Windows.
 | GET | `/api/config/schema` | Return config JSON Schema |
 | POST | `/api/project/preview` | Parse knxproj, return building tree |
 | POST | `/api/service/restart` | Restart a systemd service |
-| GET | `/api/service/<name>/status` | Check service status |
-| GET | `/api/version` | Current git version info |
+| GET | `/api/version` | Installed release tag and commit information |
 | GET | `/api/version/check` | Check GitHub for updates |
 | POST | `/api/version/update` | Trigger self-update |
 | GET | `/api/service/<service>/status` | Runtime and autostart status |
 | POST | `/api/service/<service>/actions/<action>` | Start, stop, enable or disable `openhab.service` or `evcc.service` |
 | GET | `/api/service/<service>/journal` | Recent systemd journal for one service |
-| GET | `/api/service/<openhab|evcc>/version` | Installed package and APT candidate |
-| POST | `/api/service/updates/<refresh|openhab|evcc>` | Refresh package lists or update one package |
+| GET | `/api/service/<openhab\|evcc>/version` | Installed package and APT candidate |
+| GET | `/api/service/updates/status` | Current package operation state |
+| POST | `/api/service/updates/<refresh\|openhab\|evcc>` | Refresh package lists or update one package |
 | GET | `/api/status` | Health check (no auth) |
 
 Full schema: see `api_schema.json`.
 
+### Application version and updates
+
+The version badge in the header displays the installed release tag when available,
+or a development commit label for an untagged checkout. Click it to check for an
+application update. The update dialog compares the current and latest stable
+release tags and keeps commit details for diagnostics. This is separate from the
+openHAB and evcc APT package updates below.
+
+Example screens with illustrative release tags and commit hashes:
+
+![Installed release version badge](../docs/screenshots/release-version-badge.png)
+
+![Application update dialog](../docs/screenshots/release-version-dialog.png)
+
 ### Manage openHAB and evcc services
 
-The **Dienste** panel shows the current runtime and autostart status for both
-systemd units. **Starten** and **Stoppen** control the running service. The
-**Autostart** action controls whether systemd starts the unit at boot. Use
-**Dienstlogs** to read the latest 100 journal lines for that unit and **Logs neu laden**
-to fetch a fresh snapshot. Journal entries for stopped services remain available
-according to the host's journal retention.
+The **Services** (**Dienste**) panel shows the current runtime and autostart status
+for `openhab.service` and `evcc.service` independently.
 
-These controls require a sign-in with a personal Web UI password. After upgrading an
-existing installation, run `sudo bash installer/migrate_sudoers.sh` from the updated
-installation directory to grant the new service permissions. Setup and permission repair
-install the same restricted policy.
+- **Start / Stop** control the running service; **Restart** remains available.
+- **Enable / Disable autostart** changes startup at boot, not the current runtime state.
+  Non-toggleable systemd states are displayed without an autostart action.
+- Start, Stop and autostart changes require confirmation in the UI.
+- **Service logs** (**Dienstlogs**) reads up to 100 recent systemd journal lines
+  (with a bounded output size); **Reload logs** fetches a fresh snapshot. Logs of
+  stopped services remain available according to the host's journal retention.
+  Empty, truncated or unreadable journals are indicated in the dialog.
+
+The new actions and journal access require a personal Web UI password and the
+[updated restricted sudoers policy](../docs/PRODUCTION_GUIDE.md#upgrading-service-permissions).
+The existing restart endpoint remains available. A missing unit or unavailable
+systemd command cannot be controlled through this panel.
+
+A package upgrade holds the relevant operation lock until the background worker
+finishes. An openHAB upgrade conflicts with openHAB service actions, deployment and
+rollback; evcc has its own service lock. APT package operations remain serialized.
+If a conflicting operation is reported as busy, wait for it to finish and retry.
+
+Example screens with illustrative package versions and synthetic journal entries:
+
+![Independent service status and controls](../docs/screenshots/issue-159-service-controls.png)
+
+![Recent journal for a stopped evcc service](../docs/screenshots/issue-159-service-journal.png)
 
 ### openHAB and evcc package updates
 
@@ -101,16 +131,11 @@ The update installs the exact APT version shown in the confirmation. If the cand
 before installation, it aborts and asks you to check again. The update runs in the background.
 The UI reports completion or failure; existing generated
 openHAB configuration is not replaced by the Web UI. A personal Web UI password is required.
-After upgrading an existing Web UI installation from a version before this feature, run
-`cd /opt/knx_to_openhab && sudo bash installer/setup.sh` once over SSH. No interactive
-terminal is required: setup preserves an existing user-chosen password, or generates a
-random password and displays it once when no usable password exists. Save that output before
-continuing. Setup validates the credential configuration before stopping services or
-changing packages and runtime data. If setup fails after stopping services, it attempts to
-restart the services that were active before migration. A Web UI update that cannot restart
-the new version restores the previous application commit and dependencies, then attempts to
-restart the previous service. This step is also performed by `install.sh` on a new
-installation. The APT candidate can be newer than the version displayed before refreshing
+For installations predating the root-owned package update helper, run setup once
+as described in [Existing installations](../installer/README.md#existing-installations).
+See the [production guide](../docs/PRODUCTION_GUIDE.md#recovering-from-a-failed-first-update)
+for credential migration and transactional application update recovery.
+The APT candidate can be newer than the version displayed before refreshing
 the package lists; the selected package is the only one explicitly upgraded.
 
 Example screens with illustrative versions:

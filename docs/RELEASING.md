@@ -66,7 +66,9 @@ After a successful health check, the updater keeps the active and immediately
 previous release and removes older release environments. A rejected release is
 removed after rollback succeeds.
 
-The Web UI exposes the current version and update controls through its version
-API. Add release-specific migration guidance to the dated changelog section
-when preparing each release; track any remaining version-display work in
-[#30](https://github.com/diddip21/knx_to_openhab/issues/30).
+The Web UI version badge displays the installed release, and the update dialog
+compares it with the latest stable release. The command
+`python knxproject_to_openhab.py --version` prints the application version.
+See the [Web UI version guide](../web_ui/README.md#application-version-and-updates).
+Add release-specific migration guidance to the dated changelog section when
+preparing each release.

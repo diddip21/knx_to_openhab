@@ -195,6 +195,10 @@ keep the sign-in page and revocable sessions. Basic-mode writes accept the
 application's same origin and explicitly allowed HTTPS origins. Session-mode
 writes use the session cookie and `X-CSRF-Token`. Use HTTPS for network access.
 
+The optional `knx_editor_enabled` boolean defaults to `false`. With session
+authentication and the optional HTTPS gateway it exposes the offline KNX
+Editor panel. See the [installation and acceptance guide](../docs/KNX_EDITOR.md).
+
 ## Troubleshooting
 
 ```bash

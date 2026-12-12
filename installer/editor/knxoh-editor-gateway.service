@@ -1,0 +1,27 @@
+[Unit]
+Description=KNX to openHAB optional XKNX Editor gateway
+# Managed by knx_to_openhab optional editor installer
+
+[Service]
+Type=simple
+User=knxoh-editor
+Group=knxoh-editor
+EnvironmentFile=/etc/knxoh-editor/gateway.env
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/knxoh-editor/gateway.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+InaccessiblePaths=/var/lib/knxoh-editor
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

@@ -572,7 +572,42 @@ if FLASK_AVAILABLE:
             csrf_token=request.cookies.get("knx_csrf", ""),
             auth_enabled=cfg.get("auth", {}).get("enabled", False),
             auth_mode=cfg.get("auth", {}).get("mode", "basic"),
+            knx_editor_enabled=cfg.get("knx_editor_enabled") is True,
         )
+
+    def editor_session_enabled():
+        auth = cfg.get("auth", {})
+        return (
+            cfg.get("knx_editor_enabled") is True
+            and auth.get("enabled") is True
+            and auth.get("mode") == "session"
+        )
+
+    @app.get("/api/editor/session")
+    def editor_session():
+        if not editor_session_enabled():
+            return "", 404, {"Cache-Control": "no-store"}
+        # require_auth has already checked expiry, revocation and credential version.
+        if not g.get("session_token"):
+            return "", 401, {"Cache-Control": "no-store"}
+        return "", 204, {"Cache-Control": "no-store"}
+
+    @app.get("/knx-editor-panel")
+    def editor_panel():
+        if cfg.get("knx_editor_enabled") is not True:
+            return "", 404
+        return (
+            render_template("editor.html", editor_session_enabled=editor_session_enabled()),
+            200,
+            {"Cache-Control": "no-store", "X-Frame-Options": "DENY"},
+        )
+
+    @app.get("/knx-editor/status")
+    def editor_proxy_status():
+        # Only the optional, separately installed proxy can report a ready editor.
+        if not editor_session_enabled():
+            return "", 404
+        return jsonify({"state": "proxy_missing"}), 503, {"Cache-Control": "no-store"}
 
     @app.route("/api/upload", methods=["POST"])
     def upload():

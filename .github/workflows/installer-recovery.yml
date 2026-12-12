@@ -20,6 +20,18 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Detect optional editor changes
+        id: editor
+        shell: bash
+        run: |
+          if git rev-parse --verify --quiet HEAD^1 >/dev/null &&
+              git diff --quiet HEAD^1 HEAD -- installer/editor web_ui/backend/app.py tests/smoke/editor_vm.py .github/workflows/installer-recovery.yml; then
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Run isolated installer acceptance on real systemd
         uses: vmactions/debian-vm@626b64f9a6be64bbeaf3850f8bac2532d4e77db4
         with:
@@ -41,6 +53,14 @@ jobs:
               python3 tests/smoke/installer_recovery_vm.py \
               > test-results/installer-recovery/acceptance.log 2>&1
             result=$?
+            if [ "$result" = 0 ] && [ '${{ steps.editor.outputs.run }}' = true ]; then
+              CI=true GITHUB_ACTIONS=true KNXOH_RUN_EDITOR_VM=1 \
+                python3 -m tests.smoke.editor_vm \
+                > test-results/installer-recovery/editor-acceptance.log 2>&1
+              result=$?
+              journalctl --no-pager -u knxoh-editor -u knxoh-editor-gateway -u docker -n 100 \
+                > test-results/installer-recovery/editor-journal.txt 2>&1
+            fi
             printf '%s\n' "$result" > test-results/installer-recovery/exit-status.txt
             systemctl --no-pager --full status knxohui > test-results/installer-recovery/service.txt 2>&1
             journalctl --no-pager -u knxohui -n 100 > test-results/installer-recovery/journal.txt 2>&1

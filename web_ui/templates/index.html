@@ -30,6 +30,9 @@
       {% if auth_enabled and auth_mode != 'basic' %}
       <button id="logoutButton" class="btn-secondary logout-button" type="button" data-i18n="header.logout">Log out</button>
       {% endif %}
+      {% if knx_editor_enabled %}
+      <a class="btn-secondary editor-menu-link" href="{{ url_for('editor_panel') }}">KNX Editor</a>
+      {% endif %}
     </div>
 
     <!-- Upload Section -->

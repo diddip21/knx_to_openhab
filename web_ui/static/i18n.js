@@ -17,6 +17,14 @@
     }
   }
   Object.assign(catalogs.de, {
+    'editor.back': 'Zum Generator',
+    'editor.refresh': 'Status prüfen',
+    'editor.checking': 'Der Editorstatus wird geprüft …',
+    'editor.ready': 'Editor bereit · Offlinebetrieb',
+    'editor.sessionRequired': 'Der KNX Editor benötigt die sitzungsbasierte Anmeldung der Web-UI.',
+    'editor.proxyMissing': 'Der Editor-Proxy ist nicht eingerichtet. Prüfe die HTTPS-Konfiguration gemäß Installationsanleitung.',
+    'editor.proxyUnavailable': 'Der Editor-Proxy ist nicht erreichbar. Prüfe den Gateway-Dienst und die HTTPS-Konfiguration.',
+    'editor.stopped': 'Der Editor ist gestoppt oder startet noch. Prüfe knxoh-editor.service und rufe den Status erneut ab.',
     'header.logoAlt': 'Logo',
     'header.checkUpdates': 'Klicken, um nach Updates zu suchen',
     'header.version': 'Version:',
@@ -206,6 +214,14 @@
     'common.closeDialog': 'Dialog schließen'
   })
   Object.assign(catalogs.en, {
+    'editor.back': 'Back to generator',
+    'editor.refresh': 'Check status',
+    'editor.checking': 'Checking editor status …',
+    'editor.ready': 'Editor ready · Offline mode',
+    'editor.sessionRequired': 'KNX Editor requires the web UI’s session-based sign-in.',
+    'editor.proxyMissing': 'The editor proxy is not configured. See the installation guide for HTTPS setup.',
+    'editor.proxyUnavailable': 'The editor proxy is unreachable. Check the gateway service and HTTPS configuration.',
+    'editor.stopped': 'The editor is stopped or starting. Check knxoh-editor.service and retry.',
     'header.logoAlt': 'Logo',
     'header.checkUpdates': 'Click to check for updates',
     'header.version': 'Version:',

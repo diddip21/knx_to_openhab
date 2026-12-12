@@ -84,6 +84,10 @@ if [[ -n "${UPDATE_REQUEST_ID:-}" && ! "$UPDATE_REQUEST_ID" =~ ^[0-9a-f]{32}$ ]]
     log "ERROR: The update request identifier is invalid."
     exit 1
 fi
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 13))'; then
+    log "ERROR: Python 3.13 or newer is required for updates. On DietPi, use a Debian 13 (Trixie) installation."
+    exit 1
+fi
 
 if [[ -z "${KNXOH_DATA_DIR:-}" ]]; then
     if ! UPDATE_LOCK_DIR=$(KNXOH_INSTALL_DIR="$INSTALL_DIR" \

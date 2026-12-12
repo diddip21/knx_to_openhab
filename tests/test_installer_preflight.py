@@ -20,7 +20,7 @@ def _executable(path, contents):
     path.chmod(0o755)
 
 
-def _environment(tmp_path, *, python_version="3.11", free_kib=1048576):
+def _environment(tmp_path, *, python_version="3.13", free_kib=1048576):
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     _executable(
@@ -122,7 +122,7 @@ def test_missing_python_has_explicit_error_before_path_resolution(tmp_path):
 
 
 def test_unsupported_python_stops_before_sudo(tmp_path):
-    environment = _environment(tmp_path, python_version="3.10")
+    environment = _environment(tmp_path, python_version="3.12")
 
     result = subprocess.run(
         ["bash", str(INSTALLER), "--install"],
@@ -134,13 +134,13 @@ def test_unsupported_python_stops_before_sudo(tmp_path):
     )
 
     assert result.returncode == 1
-    assert "Python 3.11 or newer is required" in result.stdout + result.stderr
+    assert "Python 3.13 or newer is required" in result.stdout + result.stderr
     assert not (tmp_path / "sudo.log").exists()
 
 
 def test_sudo_python_must_meet_installer_minimum(tmp_path):
     environment = _environment(tmp_path)
-    environment["PREFLIGHT_SUDO_PYTHON_VERSION"] = "3.10"
+    environment["PREFLIGHT_SUDO_PYTHON_VERSION"] = "3.12"
     _executable(
         tmp_path / "bin" / "sudo",
         "#!/bin/sh\n"
@@ -163,7 +163,7 @@ def test_sudo_python_must_meet_installer_minimum(tmp_path):
 
 
 def test_unsupported_python_is_rejected_before_reading_saved_paths(tmp_path):
-    environment = _environment(tmp_path, python_version="3.10")
+    environment = _environment(tmp_path, python_version="3.12")
     environment.pop("KNXOH_INSTALL_DIR")
     environment.pop("KNXOH_CONFIG_DIR")
     paths_file = tmp_path / "paths.env"
@@ -180,7 +180,7 @@ def test_unsupported_python_is_rejected_before_reading_saved_paths(tmp_path):
     )
 
     assert result.returncode == 1
-    assert "Python 3.11 or newer is required" in result.stdout + result.stderr
+    assert "Python 3.13 or newer is required" in result.stdout + result.stderr
     assert "No closing quotation" not in result.stderr
     assert not (tmp_path / "sudo.log").exists()
 
@@ -206,8 +206,64 @@ printf "installed\\n"
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert len((tmp_path / "dpkg.log").read_text(encoding="utf-8").splitlines()) == 6
+    assert len((tmp_path / "dpkg.log").read_text(encoding="utf-8").splitlines()) == 5
     assert not (tmp_path / "sudo.log").exists()
+
+
+@pytest.mark.parametrize("catalog_state", ["working", "failed", "absent"])
+def test_dependency_sources_for_dietpi_and_debian(tmp_path, catalog_state):
+    environment = _environment(tmp_path)
+    tools_log = tmp_path / "packages.log"
+    _executable(
+        tmp_path / "bin" / "dpkg-query",
+        '#!/bin/sh\ncase "$4" in\n'
+        '  git|python3|python3-venv) [ -f "$CATALOG_STATE" ] || exit 1 ;;\n'
+        "  rsync) exit 1 ;;\n"
+        "esac\nprintf 'installed\\n'\n",
+    )
+    _executable(
+        tmp_path / "bin" / "sudo",
+        '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TOOLS_LOG"\n'
+        'case "$1" in\n'
+        '  dietpi-software) [ "$CATALOG_OK" = yes ] || exit 1; touch "$CATALOG_STATE" ;;\n'
+        "  apt-get) exit 0 ;;\n"
+        "  *) exit 99 ;;\n"
+        "esac\n",
+    )
+    result = subprocess.run(
+        [
+            "bash",
+            "-c",
+            'source "$1"; dietpi_catalog_path() { '
+            '[[ "$CATALOG_MODE" != absent ]] && echo dietpi-software; }; install_dependencies',
+            "dietpi-preflight",
+            str(INSTALLER),
+        ],
+        env=environment
+        | {
+            "TOOLS_LOG": str(tools_log),
+            "CATALOG_STATE": str(tmp_path / "catalog-installed"),
+            "CATALOG_OK": "yes" if catalog_state == "working" else "no",
+            "CATALOG_MODE": catalog_state,
+        },
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert (result.returncode == 0) == (catalog_state != "failed"), result.stderr
+    expected = {
+        "working": [
+            "dietpi-software install 17 130",
+            "apt-get update -qq",
+            "apt-get install -y -qq -- rsync",
+        ],
+        "failed": ["dietpi-software install 17 130"],
+        "absent": [
+            "apt-get update -qq",
+            "apt-get install -y -qq -- git python3 python3-venv rsync",
+        ],
+    }[catalog_state]
+    assert tools_log.read_text(encoding="utf-8").splitlines() == expected
 
 
 def test_low_disk_space_stops_before_sudo_or_release_lookup(tmp_path):

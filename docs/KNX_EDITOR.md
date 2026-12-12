@@ -4,11 +4,19 @@ Der Proof of Concept bindet die Browseroberfläche von XKNX Editor 0.17.0 in Log
 
 ## Installation und Aktivierung
 
-Voraussetzungen sind ein Linux-System mit systemd auf amd64 oder arm64, eine bereits eingerichtete LogiKNX2HAB-Installation mit diesem Stand, eine lokale rootful Docker Engine ohne UID-Remapping, `python3-aiohttp` aus der Distribution und ein HTTPS-Reverse-Proxy. Die Beispielkonfiguration verwendet Nginx. Die Installation des Editors installiert keine Systempakete und ändert die Python-Umgebung des Generators nicht.
+Voraussetzungen sind ein Linux-System mit systemd auf amd64 oder arm64, System-Python ab 3.13, eine eingerichtete LogiKNX2HAB-Installation, eine lokale rootful Docker Engine ohne UID-Remapping, `python3-aiohttp` aus der Distribution und ein HTTPS-Reverse-Proxy. Auf dem Raspberry Pi ist 64-Bit-DietPi auf Basis von Debian 13 (Trixie) der Referenzpfad.
 
-Unter Debian 13 liegt `/usr/bin/docker` im separaten Paket `docker-cli`. Das Debian-Paket `docker.io` stellt den Daemon bereit. [Debian-Paketübersicht](https://packages.debian.org/trixie/docker.io)
+| Voraussetzung | Installation auf DietPi |
+| --- | --- |
+| Python 3.13 und Venv-Unterstützung | `sudo dietpi-software install 130` |
+| Docker Engine | `sudo dietpi-software install 162` oder der Opt-in-Befehl unten |
+| Nginx für einen neu eingerichteten Proxy | `sudo dietpi-software install 85` |
+| openHAB bei einer Neuinstallation | `sudo dietpi-software install 206` |
+| aiohttp für den Gateway | `sudo apt install python3-aiohttp` oder der Opt-in-Befehl unten |
 
-1. Im Checkout `sudo bash installer/editor/manage.sh install` ausführen. Die Installation lädt das offizielle GHCR-Image anhand des festen OCI-Index-Digests und prüft Plattform, Quell-Repository, Version und Commit. Sie legt eigene Dienste und Datenverzeichnisse an und lässt die Dienste zunächst gestoppt. Auf 32-Bit-Raspberry-Pi-Systemen wird die Installation abgelehnt.
+Verwende einen vorhandenen HTTPS-Reverse-Proxy weiter und konfiguriere dort den Editorpfad. DietPi behandelt Nginx, Apache und Lighttpd als konkurrierende Webserver. Auf Debian 13 ohne DietPi stellt `docker.io` den Daemon bereit und `docker-cli` liefert `/usr/bin/docker`. [DietPi-Softwarekatalog](https://dietpi.com/docs/software/), [DietPi-Webserver](https://dietpi.com/docs/software/webserver_stack/), [Debian-Pakete](https://packages.debian.org/trixie/docker.io).
+
+1. Im Checkout `sudo bash installer/editor/manage.sh install --with-dependencies` ausführen, wenn der Installer auf DietPi auch den fehlenden Docker-Dienst und `python3-aiohttp` bereitstellen soll. Mit vorbereiteten Voraussetzungen genügt `sudo bash installer/editor/manage.sh install`. Der Installer lädt das offizielle GHCR-Image anhand des festen OCI-Index-Digests und prüft Plattform, Quell-Repository, Version und Commit. Er legt eigene Dienste und Datenverzeichnisse an und lässt die Editor-Dienste zunächst gestoppt. Auf 32-Bit-Raspberry-Pi-Systemen wird die Installation abgelehnt.
 2. In `/etc/knxoh-editor/gateway.env` `KNXOH_EDITOR_ORIGIN=https://knx.example.org` setzen. Bei einer HTTPS-Adresse mit Sonderport gehört der Port zur Origin. `KNXOH_EDITOR_GENERATOR_PORT` entspricht dem Gunicorn-Port (Standard `8085`). `KNXOH_EDITOR_GATEWAY_PORT` ist der optionale Loopback-Port (Standard `18086`) und muss frei sein. Bei einer Änderung diesen Port auch im Nginx-Snippet ändern. Unverschlüsseltes HTTP wird nur für Loopback-Testadressen erlaubt.
 3. Die `location`-Blöcke aus `installer/editor/nginx-location.conf` im selben HTTPS-Serverblock wie den Generator einbinden. Nginx soll für die Generator-Route `X-Forwarded-Proto`, `X-Forwarded-Host` und `X-Forwarded-For` aus der eigenen Verbindung setzen. Gunicorn auf `127.0.0.1` gebunden lassen und `trusted_proxy_hops` passend zur Zahl vertrauenswürdiger Proxies setzen (bei einem Nginx `1`), damit das Sitzungscookie über HTTPS das `Secure`-Attribut erhält. `sudo nginx -t` ausführen und bei Erfolg `sudo systemctl reload nginx`. Der Editor hängt unter `/knx-editor/` einschließlich relativ aufgelöster Dateien und WebSocket-Route. Die Generatorseiten bleiben am Root der Origin.
 4. In der **Web-UI-Konfigurationsdatei** (üblicherweise `/etc/knx_to_openhab/config.json`) zusätzlich `"knx_editor_enabled": true` setzen. Im vorhandenen `auth`-Objekt `"enabled": true` und `"mode": "session"` setzen. Bestehende Felder einschließlich des Benutzers und der Proxy-Einstellungen beibehalten. Die Einstellung gehört zur Web-UI und erscheint nicht in der Generator-API `/api/config`. Anschließend `sudo systemctl restart knxohui.service` ausführen und im Browser neu anmelden.
@@ -19,6 +27,12 @@ Der feste Image-Index lautet `sha256:1be037975cb37cccfe6024c3cac0aed8da3e2506d86
 ```bash
 gh attestation verify oci://ghcr.io/xknx/xknx-editor-web@sha256:1be037975cb37cccfe6024c3cac0aed8da3e2506d869282298740fbec010bd6c -R XKNX/xknx-editor
 ```
+
+## Python 3.13 und Umstieg von Bookworm
+
+Generator und Gunicorn laufen in einer eigenen Venv mit System-Python ab 3.13. Der Gateway verwendet `/usr/bin/python3` und das dazu passende Distributionspaket `python3-aiohttp`. Die gepinnten amd64- und arm64-Editor-Images enthalten Python 3.13.18. Die Produktionsabnahme auf Debian 13 prüft die Python-Nebenversion aller drei Komponenten. [Debian 13](https://packages.debian.org/trixie/python3), [Editor-Image](https://github.com/XKNX/xknx-editor/blob/7e03f1949effbbc753317929ccf31710d2b40465/docker/Dockerfile).
+
+Für ein bestehendes DietPi mit Debian 12 (Bookworm) zuerst nach der DietPi-Anleitung auf Trixie wechseln. Anschließend aus dem aktualisierten Checkout `sudo bash installer/setup.sh` zur Reparatur der Python-Umgebung ausführen. Den optionalen Editor danach wie oben einrichten. [DietPi-Systemupgrade](https://dietpi.com/docs/dietpi_tools/system_maintenance/).
 
 ## Betrieb, Update und Entfernen
 

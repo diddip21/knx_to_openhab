@@ -53,10 +53,10 @@ try {
         $minor = [int]$matches[2]
         $patch = [int]$matches[3]
         
-        if ($major -ge 3 -and $minor -ge 11) {
+        if ($major -ge 3 -and $minor -ge 13) {
             Show-CheckResult "Python version" $true "$pythonVersion"
         } else {
-            Show-CheckResult "Python version" $false "Python 3.11+ required, found $pythonVersion"
+            Show-CheckResult "Python version" $false "Python 3.13+ required, found $pythonVersion"
         }
     } else {
         Show-CheckResult "Python version" $false "Could not parse version: $pythonVersion"

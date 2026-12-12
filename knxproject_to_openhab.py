@@ -4,6 +4,7 @@ import argparse
 import json
 import logging
 import re
+import sys
 from ipaddress import ip_address
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,8 @@ if __name__ == "__main__":
 
         print(get_version_display(Path(__file__).resolve().parent))
         raise SystemExit(0)
+    if sys.version_info < (3, 13):
+        raise SystemExit("KNX to openHAB requires Python 3.13 or newer")
 
 
 from xknxproject.models.knxproject import KNXProject

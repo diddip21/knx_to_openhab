@@ -243,6 +243,17 @@ def main():
         }
         processes = run("docker", "top", "knxoh-editor", "-eo", "pid,uid,args").stdout
         assert "--no-bus-writes" in processes and "--no-connect" in processes
+        python_version = "import platform; print(platform.python_version())"
+        versions = {}
+        for unit in ("knxohui.service", GATEWAY):
+            pid = int(run("systemctl", "show", "-p", "MainPID", "--value", unit).stdout)
+            assert pid > 0, unit
+            versions[unit] = run(f"/proc/{pid}/exe", "-I", "-c", python_version).stdout.strip()
+        versions[EDITOR] = run(
+            "docker", "exec", "knxoh-editor", "/app/.venv/bin/python", "-I", "-c", python_version
+        ).stdout.strip()
+        assert all(version.split(".")[:2] == ["3", "13"] for version in versions.values()), versions
+        print("Python versions in the Debian 13 reference deployment:", versions)
         run("systemctl", "stop", EDITOR)
         assert run("docker", "inspect", "knxoh-editor", check=False).returncode
         run(*MANAGE, "remove")

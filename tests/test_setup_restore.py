@@ -9,7 +9,50 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="Bash is required")
+pytestmark = pytest.mark.skipif(
+    os.name != "posix" or shutil.which("bash") is None, reason="POSIX Bash is required"
+)
+
+
+@pytest.mark.parametrize("pip_fails", [False, True])
+def test_base_python_migration_can_restore_the_previous_venv(tmp_path, pip_fails):
+    old_python = tmp_path / "venv/bin/python"
+    old_python.parent.mkdir(parents=True)
+    old_python.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    old_python.chmod(0o755)
+    marker = old_python.parent.parent / "old-env"
+    marker.write_text("old Python environment\n", encoding="utf-8")
+    fake_python = tmp_path / "python3"
+    fake_python.write_text(
+        '#!/bin/sh\n[ "$1" = -m ] && [ "$2" = venv ] || exit 99\n'
+        'mkdir -p "$3/bin"\ncat > "$3/bin/python" <<\'PYTHON\'\n'
+        '#!/bin/sh\nif [ "$1" = -m ] && [ "$4" = -r ]; then exit "$PIP_STATUS"; fi\n'
+        'exit 0\nPYTHON\nchmod +x "$3/bin/python"\n',
+        encoding="utf-8",
+    )
+    fake_python.chmod(0o755)
+    result = subprocess.run(
+        [
+            "bash",
+            "-ec",
+            'source "$1"; sudo() { "$@"; }; install_base_python_environment "$2" "$3"',
+            "setup-python-test",
+            str(ROOT / "installer/setup_restore.sh"),
+            str(tmp_path / "venv"),
+            str(tmp_path / "requirements.txt"),
+        ],
+        env=os.environ
+        | {
+            "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+            "PIP_STATUS": "17" if pip_fails else "0",
+        },
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == (17 if pip_fails else 0), result.stderr
+    assert marker.exists() == pip_fails
+    assert not list(tmp_path.glob(".venv-previous.*"))
 
 
 def test_setup_failure_restores_previous_service_and_preserves_data(tmp_path):

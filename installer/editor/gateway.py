@@ -6,6 +6,7 @@ import hmac
 import os
 import re
 import secrets
+import sys
 from contextlib import suppress
 from urllib.parse import urlsplit
 
@@ -239,6 +240,8 @@ async def copy_messages(source, destination):
 
 
 def main():
+    if sys.version_info < (3, 13):
+        raise SystemExit("KNX Editor gateway requires Python 3.13 or newer")
     try:
         gateway_port = int(os.environ.get("KNXOH_EDITOR_GATEWAY_PORT", "18086"))
         gateway = EditorGateway(

@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           if git rev-parse --verify --quiet HEAD^1 >/dev/null &&
-              git diff --quiet HEAD^1 HEAD -- installer/editor web_ui/backend/app.py tests/smoke/editor_vm.py .github/workflows/installer-recovery.yml; then
+              git diff --quiet HEAD^1 HEAD -- install.sh installer/editor installer/setup.sh installer/setup_restore.sh web_ui/backend/app.py web_ui/backend/gunicorn_conf.py tests/smoke/editor_vm.py .github/workflows/installer-recovery.yml; then
             echo 'run=false' >> "$GITHUB_OUTPUT"
           else
             echo 'run=true' >> "$GITHUB_OUTPUT"

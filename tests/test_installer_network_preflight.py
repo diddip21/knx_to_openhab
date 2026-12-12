@@ -19,7 +19,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def make_preflight_environment(
-    tmp_path, *, free_kib=KIB_FLOOR, python_version="3.11", curl_status=0
+    tmp_path, *, free_kib=KIB_FLOOR, python_version="3.13", curl_status=0
 ):
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
@@ -107,15 +107,15 @@ def test_preflight_accepts_supported_host_python_disk_and_release_network(tmp_pa
 @pytest.mark.parametrize(
     ("python_version", "expected_message"),
     [
-        (None, "Python 3.11 or newer is required"),
-        ("3.10", "Python 3.11 or newer is required"),
+        (None, "Python 3.13 or newer is required"),
+        ("3.12", "Python 3.13 or newer is required"),
     ],
 )
 def test_preflight_rejects_missing_or_too_old_python_before_network(
     tmp_path, python_version, expected_message
 ):
     environment, root = make_preflight_environment(
-        tmp_path, python_version=python_version or "3.10"
+        tmp_path, python_version=python_version or "3.12"
     )
     if python_version is None:
         (root / "bin" / "python3").unlink()
@@ -217,7 +217,7 @@ def test_missing_python_is_reported_before_path_configuration_uses_python(tmp_pa
     )
 
     assert result.returncode != 0
-    assert "Python 3.11 or newer is required" in result.stdout + result.stderr
+    assert "Python 3.13 or newer is required" in result.stdout + result.stderr
 
 
 @pytest.mark.parametrize("arguments", [["--help"], ["--cancel"]])
@@ -240,12 +240,12 @@ def test_help_and_cancel_work_without_python_or_path_overrides(tmp_path, argumen
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Python 3.11 or newer is required" not in result.stdout + result.stderr
+    assert "Python 3.13 or newer is required" not in result.stdout + result.stderr
     assert not (root / "curl-calls").exists()
 
 
 def test_unsupported_python_is_rejected_before_release_resolution(tmp_path):
-    environment, root = make_preflight_environment(tmp_path, python_version="3.10")
+    environment, root = make_preflight_environment(tmp_path, python_version="3.12")
     environment["ALLOW_ROOT"] = "1"
     sudo = root / "bin" / "sudo"
     sudo.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
@@ -261,7 +261,7 @@ def test_unsupported_python_is_rejected_before_release_resolution(tmp_path):
     )
 
     assert result.returncode != 0
-    assert "Python 3.11 or newer is required" in result.stdout + result.stderr
+    assert "Python 3.13 or newer is required" in result.stdout + result.stderr
     assert not (root / "curl-calls").exists()
 
 

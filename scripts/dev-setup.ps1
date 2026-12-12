@@ -17,13 +17,13 @@ try {
         $major = [int]$matches[1]
         $minor = [int]$matches[2]
         
-        if ($major -lt 3 -or ($major -eq 3 -and $minor -lt 11)) {
-            Write-Host "   ERROR: Python 3.11+ required, found Python $major.$minor" -ForegroundColor Red
+        if ($major -lt 3 -or ($major -eq 3 -and $minor -lt 13)) {
+            Write-Host "   ERROR: Python 3.13+ required, found Python $major.$minor" -ForegroundColor Red
             exit 1
         }
     }
 } catch {
-    Write-Host "   ERROR: Python not found. Please install Python 3.11+ from https://www.python.org/downloads/" -ForegroundColor Red
+    Write-Host "   ERROR: Python not found. Please install Python 3.13+ from https://www.python.org/downloads/" -ForegroundColor Red
     exit 1
 }
 
@@ -31,6 +31,10 @@ try {
 Write-Host ""
 Write-Host "Creating virtual environment..." -ForegroundColor Yellow
 if (Test-Path ".venv") {
+    & ".\.venv\Scripts\python.exe" -c 'import sys; sys.exit(sys.version_info < (3, 13))'
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Existing .venv requires rebuilding with Python 3.13 or newer. Move it aside and rerun setup."
+    }
     Write-Host "   WARNING: Virtual environment already exists, skipping creation" -ForegroundColor Yellow
 } else {
     python -m venv .venv

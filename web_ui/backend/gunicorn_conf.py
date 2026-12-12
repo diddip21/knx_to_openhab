@@ -1,4 +1,9 @@
+import sys
+
 from web_ui.backend.storage import load_config
+
+if sys.version_info < (3, 13):
+    raise RuntimeError("KNX to openHAB requires Python 3.13 or newer")
 
 conf = load_config()
 

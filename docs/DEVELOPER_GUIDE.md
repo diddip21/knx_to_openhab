@@ -8,7 +8,7 @@ This guide covers local development on the generator, CLI, and Web UI.
 
 ## Prerequisites
 
-- **Python 3.11+** (verify with `python --version` or `python3 --version`)
+- **Python 3.13+** (verify with `python --version` or `python3 --version`)
 - **pip** (Python package manager)
 - **git** (for cloning the repository)
 
@@ -379,12 +379,12 @@ python scripts/generate_golden_files.py --project tests/Charne.knxproj.json --na
 
 ### Python Version Issues
 
-**Error:** `python: command not found` or version < 3.12
+**Error** `python: command not found` or version older than 3.13
 
 **Solution:**
 - Windows: Install Python from [python.org](https://www.python.org/downloads/)
-- Linux: `sudo apt install python3.12` (Ubuntu/Debian)
-- macOS: `brew install python@3.12`
+- DietPi on Debian 13 can install Python and venv support with `sudo dietpi-software install 130`. On Debian 13, use `sudo apt install python3 python3-venv`.
+- On macOS, use `brew install python@3.13`.
 
 ### Virtual Environment Not Activating
 

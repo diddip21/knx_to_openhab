@@ -3,7 +3,9 @@ set -euo pipefail
 
 fail() { printf 'KNX Editor: %s\n' "$*" >&2; exit 1; }
 [[ "$EUID" == 0 ]] || fail 'run this command as root'
-[[ $# == 1 && ( "$1" == install || "$1" == remove ) ]] || fail 'usage: manage.sh install|remove'
+[[ ( $# == 1 && ( "$1" == install || "$1" == remove ) ) || \
+   ( $# == 2 && "$1" == install && "$2" == --with-dependencies ) ]] || \
+    fail 'usage: manage.sh install [--with-dependencies] | remove'
 [[ "$(uname -s)" == Linux ]] || fail 'Linux with systemd is required'
 case "$(uname -m)" in x86_64|aarch64) ;; *) fail 'only Linux amd64 and arm64 are supported' ;; esac
 [[ -d /run/systemd/system ]] || fail 'a running systemd system is required'
@@ -17,6 +19,10 @@ readonly UNIT_MARKER='# Managed by knx_to_openhab optional editor installer'
 readonly -a units=(knxoh-editor.service knxoh-editor-gateway.service)
 export DOCKER_HOST=unix:///run/docker.sock
 unset DOCKER_CONTEXT
+
+if [[ "$1" == install ]] && ! /usr/bin/python3 -I -c 'import sys; sys.exit(sys.version_info < (3, 13))'; then
+    fail 'Python 3.13 or newer is required as /usr/bin/python3; use DietPi based on Debian 13'
+fi
 
 # The optional service uses its own paths. Share the generator's setup/uninstall lock
 # without stopping its service or modifying a staged release or updater transaction.
@@ -71,6 +77,10 @@ for unit in "${units[@]}"; do
     esac
 done
 
+if [[ "${2:-}" == --with-dependencies ]]; then
+    source "$SCRIPT_DIR/dietpi-dependencies.sh"
+    prepare_editor_dietpi_dependencies /boot/dietpi/dietpi-software "$DOCKER" /usr/bin/python3
+fi
 [[ -x "$DOCKER" ]] || fail 'the Docker CLI at /usr/bin/docker is missing'
 [[ -S /run/docker.sock ]] || fail 'start a local rootful Docker Engine first'
 [[ "$(systemctl show -p LoadState --value docker.service)" == loaded ]] || fail 'docker.service is required'

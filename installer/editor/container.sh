@@ -29,7 +29,9 @@ case "${1:-}" in
             >/dev/null
         ;;
     stop|cleanup)
-        if [[ -f "$ID_FILE" ]] && read -r container < "$ID_FILE" && [[ "$container" =~ ^[0-9a-f]{64}$ ]]; then
+        if [[ -f "$ID_FILE" ]]; then
+            container=$(<"$ID_FILE")
+            [[ "$container" =~ ^[0-9a-f]{64}$ ]] || exit 0
             if [[ "$1" == stop ]]; then
                 "$DOCKER" stop --time 20 "$container" >/dev/null 2>&1 || true
             else

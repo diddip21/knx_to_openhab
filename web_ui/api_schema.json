@@ -1,5 +1,20 @@
 {
   "paths": {
+    "/api/editor/session": {
+      "get": {
+        "description": "Check the current cookie session for the optional editor gateway. Requires knx_editor_enabled and session authentication. No credentials or editor data in the response.",
+        "responses": {
+          "204": {"description": "Current Web UI session authorized."},
+          "401": {"description": "Session missing, expired or revoked."},
+          "404": {"description": "Editor unavailable in the current configuration."}
+        }
+      }
+    },
+    "/knx-editor/status": {
+      "get": {
+        "description": "Session-protected status on the editor proxy. 200 {state: ready}, or 503 {state: proxy_missing|editor_unavailable}."
+      }
+    },
     "/api/homekit/bridges": {
       "get": {"description": "Read sanitized HomeKit count/ports from local native cfg and ConfigAdmin persistence via the restricted installer-owned file helper. No openHAB API/token. runtime_status=not_checked."},
       "post": {

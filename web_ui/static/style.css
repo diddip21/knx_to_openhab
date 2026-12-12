@@ -58,6 +58,23 @@ body {
   padding: 0 16px;
 }
 
+.editor-panel .header-container {
+  margin-bottom: 0;
+}
+
+.editor-panel .btn-secondary,
+a.btn-secondary {
+  text-decoration: none;
+}
+
+.editor-frame:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: max(540px, calc(100dvh - 200px));
+  margin-top: 16px;
+  border: 1px solid var(--border-color);
+}
+
 h1 {
   color: var(--dark-gray);
   border-bottom: 3px solid var(--primary-blue);

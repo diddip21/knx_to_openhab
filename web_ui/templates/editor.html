@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KNX Editor · LogiKNX2HAB</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="editor-panel card">
+    <header class="header-container">
+      <h1>KNX Editor</h1>
+      <a class="btn-secondary" href="{{ url_for('index') }}" data-i18n="editor.back">Zum Generator</a>
+    </header>
+    {% if editor_session_enabled %}
+    <p id="editorStatus" role="status" data-status-url="{{ url_for('editor_proxy_status') }}"
+       data-login-url="{{ url_for('login', next=url_for('editor_panel')) }}"
+       data-i18n="editor.checking">Der Editorstatus wird geprüft …</p>
+    <button class="btn-secondary" type="button" id="editorRefresh" data-i18n="editor.refresh">Status prüfen</button>
+    <iframe id="editorFrame" class="editor-frame" title="XKNX Editor" hidden></iframe>
+    {% else %}
+    <p role="status" data-i18n="editor.sessionRequired">Der KNX Editor benötigt die sitzungsbasierte Anmeldung der Web-UI.</p>
+    {% endif %}
+  </main>
+  <script src="{{ url_for('static', filename='i18n.js') }}"></script>
+  {% if editor_session_enabled %}
+  <script src="{{ url_for('static', filename='editor.js') }}"></script>
+  {% endif %}
+</body>
+</html>

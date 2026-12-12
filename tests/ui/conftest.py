@@ -356,7 +356,7 @@ def emulator_server(tmp_path):
 
 
 @pytest.fixture(scope="session")
-def auth_preview_server(tmp_path_factory):
+def auth_preview_server(tmp_path_factory, request):
     """Run a separate authenticated instance for the login/dashboard screenshots."""
     from web_ui.backend.auth import hash_password
 
@@ -387,6 +387,8 @@ def auth_preview_server(tmp_path_factory):
         "retention": {"days": 14, "max_backups": 50, "max_backups_size_mb": 500},
         "general": {"auto_place_unknown": False},
     }
+    if getattr(request, "param", False):
+        config["knx_editor_enabled"] = True
     (config_dir / "config.json").write_text(json.dumps(config), encoding="utf-8")
     password_hash = hash_password("test-only-preview-password")
     secret_lines = [

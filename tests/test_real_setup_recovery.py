@@ -145,7 +145,7 @@ def test_real_setup_restores_services_and_repairs_after_failure(
         first.returncode == {"helpers": 71, "migration": 1, "restart": 73, "packages": 1}[fault]
     ), (first.stdout + first.stderr)
     if fault == "packages":
-        assert "Failed to install python3-venv" in first.stdout
+        assert "APT failed to install python3-venv" in first.stdout
         assert "Running setup script" not in first.stdout
         assert "Setup completed successfully" not in first.stdout
         assert not (tmp_path / "host/usr/local/libexec").exists()

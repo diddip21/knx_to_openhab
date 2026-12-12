@@ -39,7 +39,9 @@ Includes a **Web UI** for browser-based management and a **CLI** for automated w
 
 Best for fresh installs of Raspberry Pi OS (Lite) or DietPi.
 
-**Prereqs:** Linux with systemd, `sudo`, Git, curl, Python 3.11+, a working `python3-venv`, enough disk space, and network access to GitHub. The installer checks these before package changes. Python 3.11/3.12/3.13 are used in CI; `python3-tk` is only needed for the CLI file picker.
+**Prerequisites** include Linux with systemd, `sudo`, curl, Python 3.13 or newer, enough disk space, and network access to GitHub. CI uses Python 3.13. The installer supplies Git and the virtual environment package if needed. Install `python3-tk` only to use the CLI file picker.
+
+On DietPi, use a Debian 13 (Trixie) installation. If Python 3 is missing, install the catalog entry first with `sudo dietpi-software install 130`. The installer uses DietPi-Software for missing Git and Python packages. For a fresh openHAB installation on DietPi, install catalog entry `206` before setting up the generator. See the [DietPi installation guide](https://dietpi.com/docs/dietpi_tools/software_installation/) and the [optional KNX Editor setup](docs/KNX_EDITOR.md).
 
 The top-level installer selects the latest published stable GitHub Release.
 

@@ -214,18 +214,24 @@ def change_service(service_name: str, action: str) -> tuple[bool, str]:
 def get_service_journal(service_name: str) -> tuple[dict, int]:
     if service_name not in MANAGED_SERVICES:
         return {"error": "Unsupported service"}, 404
+    return read_service_journal(
+        [
+            "sudo",
+            "-n",
+            "journalctl",
+            "--no-pager",
+            "--quiet",
+            f"--lines={JOURNAL_LINES}",
+            "--output=short-iso",
+            f"--unit={service_name}",
+        ]
+    )
+
+
+def read_service_journal(command: list[str]) -> tuple[dict, int]:
     try:
         result = subprocess.run(
-            [
-                "sudo",
-                "-n",
-                "journalctl",
-                "--no-pager",
-                "--quiet",
-                f"--lines={JOURNAL_LINES}",
-                "--output=short-iso",
-                f"--unit={service_name}",
-            ],
+            command,
             capture_output=True,
             encoding="utf-8",
             errors="replace",

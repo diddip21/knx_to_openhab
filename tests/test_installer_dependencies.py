@@ -43,7 +43,13 @@ def _run_dependency_step(tmp_path, missing_package=""):
         }
     )
     result = subprocess.run(
-        ["bash", "-c", 'source "$1"; install_dependencies', "dependency-test", str(INSTALLER)],
+        [
+            "bash",
+            "-c",
+            'source "$1"; dietpi_catalog_path() { return 1; }; install_dependencies',
+            "dependency-test",
+            str(INSTALLER),
+        ],
         env=environment,
         capture_output=True,
         text=True,
@@ -66,5 +72,5 @@ def test_missing_package_updates_index_once_before_install(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     assert calls.read_text(encoding="utf-8").splitlines() == [
         "apt-get update -qq",
-        "apt-get install -y -qq python3-venv",
+        "apt-get install -y -qq -- python3-venv",
     ]

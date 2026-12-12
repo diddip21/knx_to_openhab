@@ -477,17 +477,17 @@ check_os() {
 check_installer_python() {
     local python_version python_major python_minor
     if ! command -v python3 >/dev/null 2>&1; then
-        log_error "Python 3.11 or newer is required, but python3 was not found."
+        log_error "Python 3.13 or newer is required, but python3 was not found. On DietPi based on Debian 13, run: sudo dietpi-software install 130"
         return 1
     fi
     if ! python_version="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')" ||
        [[ ! "$python_version" =~ ^[0-9]+\.[0-9]+$ ]]; then
-        log_error "Could not determine the system Python version; install Python 3.11 or newer."
+        log_error "Could not determine the system Python version; install Python 3.13 or newer."
         return 1
     fi
     IFS=. read -r python_major python_minor <<<"$python_version"
-    if (( python_major < 3 || (python_major == 3 && python_minor < 11) )); then
-        log_error "Python 3.11 or newer is required; found Python $python_version."
+    if (( python_major < 3 || (python_major == 3 && python_minor < 13) )); then
+        log_error "Python 3.13 or newer is required; found Python $python_version. Use DietPi based on Debian 13 (Trixie) or a system with a supported python3."
         return 1
     fi
 }
@@ -660,47 +660,66 @@ check_sudo_installer_python() {
     fi
     python_major="${python_version%%.*}"
     python_minor="${python_version#*.}"
-    if (( python_major < 3 || (python_major == 3 && python_minor < 11) )); then
-        log_error "Python 3.11 or newer must be available through sudo as python3; found $python_version."
+    if (( python_major < 3 || (python_major == 3 && python_minor < 13) )); then
+        log_error "Python 3.13 or newer must be available through sudo as python3; found $python_version."
         return 1
     fi
     log_success "Sudo uses supported Python $python_version."
 }
 
+dietpi_catalog_path() {
+    [[ -x /boot/dietpi/dietpi-software ]] || return 1
+    printf '%s\n' /boot/dietpi/dietpi-software
+}
+
+system_package_installed() {
+    local status
+    status=$(dpkg-query -W -f='${db:Status-Status}' -- "$1" 2>/dev/null) && [[ "$status" == installed ]]
+}
+
 install_dependencies() {
     log_info "Installing system dependencies..."
-    local package_lists_updated=0
-    local package_status
-    
-    local packages=(
-        "git"
-        "python3"
-        "python3-venv"
-        "python3-pip"
-        "rsync"
-        "curl"
-    )
-    
-    for pkg in "${packages[@]}"; do
-        if ! package_status="$(dpkg-query -W -f='${db:Status-Status}' -- "$pkg" 2>/dev/null)" ||
-           [[ "$package_status" != "installed" ]]; then
-            if (( package_lists_updated == 0 )); then
-                if ! sudo apt-get update -qq; then
-                    log_error "Failed to update system package lists"
-                    return 1
-                fi
-                package_lists_updated=1
-            fi
-            log_info "Installing $pkg..."
-            sudo apt-get install -y -qq "$pkg" || {
-                log_error "Failed to install $pkg"
-                exit 1
-            }
-        else
-            log_info "$pkg is already installed"
+    local catalog pkg id
+    local -A dietpi_ids=([git]=17 [python3]=130 [python3-venv]=130) selected_ids=()
+    local -a catalog_ids=() catalog_packages=() apt_packages=()
+    catalog=$(dietpi_catalog_path) || catalog=""
+
+    for pkg in git python3 python3-venv rsync curl; do
+        if system_package_installed "$pkg"; then
+            continue
         fi
+        id=${dietpi_ids[$pkg]:-}
+        if [[ -n "$catalog" && -n "$id" ]]; then
+            catalog_packages+=("$pkg")
+            if [[ -z "${selected_ids[$id]:-}" ]]; then
+                catalog_ids+=("$id")
+                selected_ids[$id]=1
+            fi
+            continue
+        fi
+        apt_packages+=("$pkg")
     done
-    
+
+    if (( ${#catalog_ids[@]} )); then
+        log_info "Installing ${catalog_packages[*]} with DietPi-Software..."
+        if ! sudo "$catalog" install "${catalog_ids[@]}"; then
+            log_error "DietPi-Software failed to install ${catalog_packages[*]}."
+            return 1
+        fi
+        for pkg in "${catalog_packages[@]}"; do
+            if ! system_package_installed "$pkg"; then
+                log_error "DietPi-Software did not install $pkg. Check catalog entry ${dietpi_ids[$pkg]}."
+                return 1
+            fi
+        done
+    fi
+    if (( ${#apt_packages[@]} )); then
+        log_info "Installing ${apt_packages[*]} with APT..."
+        if ! sudo apt-get update -qq || ! sudo apt-get install -y -qq -- "${apt_packages[@]}"; then
+            log_error "APT failed to install ${apt_packages[*]}."
+            return 1
+        fi
+    fi
     log_success "All dependencies installed"
 }
 
@@ -1001,6 +1020,9 @@ main() {
         exit 1
     fi
     check_sudo
+    if ! check_sudo_installer_python; then
+        exit 1
+    fi
     if [[ "$INSTALL_MODE" == "install" || "$INSTALL_MODE" == "update" ]]; then
         if ! RELEASE_VERSION="$(resolve_release_version "$REQUESTED_VERSION")"; then
             exit 1
@@ -1013,9 +1035,6 @@ main() {
         fi
     fi
     install_dependencies
-    if ! check_sudo_installer_python; then
-        exit 1
-    fi
     if ! verify_venv_support; then
         exit 1
     fi

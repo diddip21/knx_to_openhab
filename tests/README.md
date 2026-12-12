@@ -107,7 +107,7 @@ pytest tests/ui/ -m ui
 Tests run automatically on every push via GitHub Actions:
 
 - **Lint:** Black + isort + flake8 + mypy
-- **Core Tests:** Python 3.11 + 3.12 + 3.13 matrix on ubuntu-latest
+- **Core Tests** use Python 3.13 on ubuntu-latest.
 - **UI Tests:** Playwright with Chromium (depends on core tests passing)
 
 Status: [GitHub Actions](https://github.com/diddip21/knx_to_openhab/actions/workflows/ci.yml)

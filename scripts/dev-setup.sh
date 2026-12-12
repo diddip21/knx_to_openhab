@@ -14,7 +14,7 @@ if command -v python3 &> /dev/null; then
 elif command -v python &> /dev/null; then
     PYTHON_CMD=python
 else
-    echo "   ❌ Python not found. Please install Python 3.11+"
+    echo "   ❌ Python not found. Please install Python 3.13+"
     exit 1
 fi
 
@@ -26,8 +26,8 @@ IFS='.' read -ra VERSION_PARTS <<< "$PYTHON_VERSION"
 MAJOR=${VERSION_PARTS[0]}
 MINOR=${VERSION_PARTS[1]}
 
-if [ "$MAJOR" -lt 3 ] || ([ "$MAJOR" -eq 3 ] && [ "$MINOR" -lt 11 ]); then
-    echo "   ❌ Python 3.11+ required, found Python $MAJOR.$MINOR"
+if [ "$MAJOR" -lt 3 ] || ([ "$MAJOR" -eq 3 ] && [ "$MINOR" -lt 13 ]); then
+    echo "   ❌ Python 3.13+ required, found Python $MAJOR.$MINOR"
     exit 1
 fi
 
@@ -35,6 +35,10 @@ fi
 echo ""
 echo "📦 Creating virtual environment..."
 if [ -d ".venv" ]; then
+    if ! .venv/bin/python -c 'import sys; sys.exit(sys.version_info < (3, 13))'; then
+        echo "   Existing .venv requires rebuilding with Python 3.13 or newer. Move it aside and rerun setup."
+        exit 1
+    fi
     echo "   ⚠️  Virtual environment already exists, skipping creation"
 else
     $PYTHON_CMD -m venv .venv

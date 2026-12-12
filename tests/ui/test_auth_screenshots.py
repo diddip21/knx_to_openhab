@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -41,7 +42,27 @@ def test_login_and_authenticated_dashboard_screenshots(page: Page, auth_preview_
     page.get_by_role("button", name="Sign in").click()
     expect(page.get_by_role("button", name="Log out")).to_be_visible()
     expect(page).to_have_title("KNX → OpenHAB Generator")
+    expect(page.get_by_role("link", name="KNX Editor")).to_have_count(0)
     page.screenshot(path=str(screenshot_dir / "issue-22-dashboard.png"), full_page=True)
+
+
+@pytest.mark.ui
+@pytest.mark.parametrize("auth_preview_server", [True], indirect=True)
+def test_optional_editor_panel_when_proxy_is_missing(page: Page, auth_preview_server):
+    page.goto(f"{auth_preview_server}/knx-editor-panel")
+    expect(page).to_have_url(re.compile(r"/login\?next="))
+    page.get_by_role("combobox", name="Sprache / Language").select_option("de")
+    page.locator("input[name=username]").fill("operator")
+    page.locator("input[name=password]").fill("test-only-preview-password")
+    page.locator("button[type=submit]").click()
+    expect(page.get_by_role("heading", name="KNX Editor")).to_be_visible()
+    expect(page.get_by_role("status")).to_contain_text("Der Editor-Proxy ist nicht eingerichtet.")
+    expect(page.locator("#editorFrame")).to_be_hidden()
+    screenshot_dir = Path("test-results/screenshots")
+    screenshot_dir.mkdir(parents=True, exist_ok=True)
+    page.screenshot(path=str(screenshot_dir / "issue-166-editor-proxy-missing.png"))
+    page.get_by_role("link", name="Zum Generator").click()
+    expect(page.get_by_role("link", name="KNX Editor")).to_be_visible()
 
 
 @pytest.mark.ui

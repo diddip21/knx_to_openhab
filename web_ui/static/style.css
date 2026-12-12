@@ -58,6 +58,47 @@ body {
   padding: 0 16px;
 }
 
+.editor-panel-header,
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.editor-panel-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.editor-panel-header h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor-toolbar {
+  margin-top: 12px;
+}
+
+.editor-toolbar p {
+  margin: 0;
+}
+
+.editor-panel .btn-secondary,
+.editor-menu-link {
+  text-decoration: none;
+}
+
+.editor-frame:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: max(540px, calc(100dvh - 190px));
+  margin-top: 16px;
+  border: 1px solid var(--border-color);
+}
+
 h1 {
   color: var(--dark-gray);
   border-bottom: 3px solid var(--primary-blue);

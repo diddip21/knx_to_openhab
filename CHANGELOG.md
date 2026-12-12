@@ -6,6 +6,9 @@ Notable changes to KNX to OpenHAB are documented here in the [Keep a Changelog](
 
 ### Added
 
+- Install the optional KNX Editor from the Services section and manage the editor and gateway together, including restart, boot activation and systemd logs.
+
+- Optional KNX Editor panel, with a separate offline XKNX Editor service and session-protected same-origin gateway.
 - Semantic versioning metadata and deterministic source release artifacts.
 - A path-by-path audit of `dev` in `docs/AUDIT_dev.md`.
 - HomeKit rollershutter settings in the Web UI and `general.homekit_*` configuration keys.
@@ -15,6 +18,7 @@ Notable changes to KNX to OpenHAB are documented here in the [Keep a Changelog](
 
 ### Changed
 
+- Python 3.13 is the minimum runtime. On DietPi, installer dependencies use the software catalog where entries exist. The optional Editor can provision Docker through DietPi-Software.
 - Documentation now distinguishes CLI and Web UI defaults, the actual test commands, and safe uninstallation behavior.
 - HomeKit rollershutters now send `sendUpDownForExtents=true` on the `WindowCovering` group by default; existing configurations without the key inherit the new default, and an explicit `false` opts out.
 - Switching between legacy DSL and native YAML now pauses a running openHAB service only for the registered installation target, including format-changing rollback. Same-format deployments still use live reload (#141).

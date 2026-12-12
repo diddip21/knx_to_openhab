@@ -225,6 +225,46 @@ def test_service_controls_require_auth_and_csrf(client, auth_credentials, monkey
     journal.assert_called_once_with("openhab.service")
 
 
+def test_editor_install_and_controls_require_session_and_allowlisted_actions(
+    client, auth_credentials, monkeypatch
+):
+    status = {
+        "status": "not-found",
+        "installed": False,
+        "manage_available": True,
+        "install_available": True,
+    }
+    action = Mock(return_value=(True, ""))
+    journal = Mock(return_value=({"text": "editor log", "truncated": False}, 200))
+    monkeypatch.setattr(app_module, "editor_service_status", lambda: dict(status))
+    monkeypatch.setattr(app_module, "run_editor_action", action)
+    monkeypatch.setattr(app_module, "editor_journal", journal)
+    endpoint = "/api/service/knxoh-editor.service"
+    install = endpoint + "/actions/install"
+    assert client.post(install).status_code == 401
+    assert client.get(endpoint + "/journal").status_code == 401
+    headers = {"X-CSRF-Token": sign_in(client, **auth_credentials)}
+    assert client.post(install).status_code == 403
+    assert client.post(endpoint + "/actions/perform-install", headers=headers).status_code == 404
+    assert client.post(endpoint + "/actions/start", headers=headers).status_code == 409
+    action.assert_not_called()
+
+    response = client.post(install, headers=headers)
+    assert response.status_code == 202
+    action.assert_called_once_with("install")
+    status["status"] = "installing"
+    assert client.post(install, headers=headers).status_code == 409
+
+    status.update(status="inactive", installed=True, install_available=False)
+    assert client.post(install, headers=headers).status_code == 409
+    assert client.post(endpoint + "/actions/restart", headers=headers).status_code == 200
+    action.assert_called_with("restart")
+    assert client.get(endpoint + "/status").json["can_manage"]
+    response = client.get(endpoint + "/journal")
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.json["text"] == "editor log"
+
+
 @pytest.mark.parametrize("auth_enabled", [True, False])
 def test_service_controls_require_a_personal_password(
     client, auth_credentials, monkeypatch, auth_enabled

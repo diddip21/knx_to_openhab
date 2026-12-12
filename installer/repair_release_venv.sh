@@ -159,7 +159,11 @@ fi
 if [[ -L "$VENV_DIR" || ( -e "$VENV_DIR" && ! -d "$VENV_DIR" ) ]]; then
     fail "The active release venv path is not a regular directory."
 fi
-if venv_is_usable "$VENV_DIR"; then
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 13))'; then
+    fail "Python 3.13 or newer is required to repair the release environment."
+fi
+if venv_is_usable "$VENV_DIR" && \
+    "$VENV_DIR/bin/python" -c 'import sys; sys.exit(sys.version_info < (3, 13))'; then
     printf 'The active release Python environment is already usable.\n'
     exit 0
 fi

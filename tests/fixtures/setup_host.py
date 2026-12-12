@@ -163,23 +163,31 @@ elif command == "rsync":
         else:
             shutil.copy2(child, target)
 elif command == "python3" or command.endswith("/venv/bin/python"):
+    if command != "python3":
+        # A real venv's python is a symlink to the trusted CI interpreter.
+        # Validate its fixture-owned parent AND that exact target.
+        if not Path(command).parent.resolve().is_relative_to(root) or (
+            Path(command).resolve() != Path(sys.executable).resolve()
+        ):
+            raise RuntimeError(f"Unexpected probe interpreter: {command}")
     if args[1:] in (
         ["-c", 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")'],
         ["-c", "import sys"],
+        ["-c", "import sys; sys.exit(sys.version_info < (3, 13))"],
     ):
-        if command != "python3":
-            # A real venv's python is a symlink to the trusted CI interpreter.
-            # Validate its fixture-owned parent AND that exact target.
-            if not Path(command).parent.resolve().is_relative_to(root) or (
-                Path(command).resolve() != Path(sys.executable).resolve()
-            ):
-                raise RuntimeError(f"Unexpected probe interpreter: {command}")
         execute(args)
+    if command != "python3" and args[1:3] == ["-m", "pip"]:
+        if args[3:] in (["install", "--upgrade", "pip"], ["check"]):
+            sys.exit(0)
+        if args[3:5] == ["install", "-r"] and len(args) == 6:
+            if local(args[5]) in {root / part / "requirements.txt" for part in ("app", "source")}:
+                sys.exit(0)
+        raise RuntimeError(f"Unexpected pip invocation: {args}")
     if args[1:3] == ["-m", "venv"]:
         destination = local(args[3])
         if destination.parent.name.startswith(".knxoh-preflight."):
             execute(args)
-        # The setup fixture already supplies the interpreter and pip stub.
+        # The setup fixture already supplies the interpreter.
     else:
         script = local(args[1])
         if script.name in {
@@ -208,12 +216,10 @@ elif command == "python3" or command.endswith("/venv/bin/python"):
             "provision_managed_files.py",
         }:
             raise RuntimeError(f"Unexpected Python script: {script}")
-elif command.endswith("/venv/bin/pip"):
-    local(command)
 elif command == "apt-get":
     if args == ["apt-get", "update", "-qq"]:
         sys.exit(0)
-    if args == ["apt-get", "install", "-y", "-qq", "python3-venv"]:
+    if args == ["apt-get", "install", "-y", "-qq", "--", "python3-venv"]:
         sys.exit(79 if fault == "packages" else 0)
     raise RuntimeError(f"Unexpected package operation: {args}")
 else:

@@ -345,6 +345,42 @@ def test_login_responses_are_not_cacheable(monkeypatch, tmp_path):
     assert "no-store" in error_response.headers.get("Cache-Control", "")
 
 
+def test_optional_editor_requires_enabled_revocable_session(monkeypatch, tmp_path):
+    _enable_test_auth(monkeypatch, tmp_path)
+    client = app_module.app.test_client()
+    assert client.get("/api/editor/session").status_code == 401
+    response = client.post(
+        "/login",
+        data={
+            "csrf_token": _csrf_cookie(client),
+            "username": "operator",
+            "password": "a-long-unique-password",
+        },
+    )
+    assert response.status_code == 302
+    assert b"KNX Editor" not in client.get("/").data
+    assert client.get("/knx-editor-panel").status_code == 404
+    assert client.get("/api/editor/session").status_code == 404
+
+    monkeypatch.setitem(app_module.cfg, "knx_editor_enabled", "true")
+    assert client.get("/api/editor/session").status_code == 404
+    monkeypatch.setitem(app_module.cfg, "knx_editor_enabled", True)
+    assert b"KNX Editor" in client.get("/").data
+    session = client.get("/api/editor/session")
+    assert session.status_code == 204
+    assert session.headers["Cache-Control"] == "no-store"
+    assert client.get("/knx-editor/status").get_json() == {"state": "proxy_missing"}
+    assert client.post("/api/logout").status_code == 403
+    token = client.get_cookie("knx_session").value
+    csrf = client.get_cookie("knx_csrf").value
+    assert client.post("/api/logout", headers={"X-CSRF-Token": csrf}).status_code == 200
+    client.set_cookie("knx_session", token)
+    assert client.get("/api/editor/session").status_code == 401
+
+    monkeypatch.setitem(app_module.cfg["auth"], "enabled", False)
+    assert client.get("/api/editor/session").status_code == 404
+
+
 def test_login_redirect_when_auth_is_disabled_is_not_cacheable(monkeypatch, tmp_path):
     _enable_test_auth(monkeypatch, tmp_path)
     app_module.cfg["auth"]["enabled"] = False

@@ -47,10 +47,11 @@ class TestInstallerScript(unittest.TestCase):
         except (subprocess.TimeoutExpired, FileNotFoundError):
             self.skipTest("Bash is not available on this system")
 
-        result = subprocess.run(
-            ["bash", "-n", str(self.setup_script)], capture_output=True, text=True
-        )
-        self.assertEqual(result.returncode, 0, f"Bash syntax error: {result.stderr}")
+        scripts = (self.setup_script, *sorted((self.installer_dir / "editor").glob("*.sh")))
+        for script in scripts:
+            with self.subTest(script=script):
+                result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, f"Bash syntax error: {result.stderr}")
 
     def test_setup_script_has_shebang(self):
         """Test that setup.sh has proper shebang."""

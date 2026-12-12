@@ -87,6 +87,10 @@ const deployingJobIds = new Set()
 const restartingServices = new Set()
 const serviceActionsPending = new Set()
 const serviceActionResults = new Map()
+const editorService = 'knxoh-editor.service'
+let editorPollTimeout
+let editorInstallRequestedUntil = 0
+let editorRuntimeRefreshUntil = 0
 const serviceJournalDialog = document.getElementById('serviceJournalDialog')
 const serviceJournalContent = document.getElementById('serviceJournalContent')
 const serviceJournalStatus = document.getElementById('serviceJournalStatus')
@@ -501,8 +505,9 @@ function renderServiceActionResult(element, service) {
 }
 
 async function changeService(service, action, card) {
+  const name = service === editorService ? 'KNX Editor' : service
   if (serviceActionsPending.has(service) ||
-      !confirm(window.I18N.t(`service.confirm.${action}`, { service }))) return
+      !confirm(window.I18N.t(`service.confirm.${action}`, { service: name }))) return
   serviceActionsPending.add(service)
   card.querySelectorAll('.service-mutation').forEach(button => { button.disabled = true })
   serviceActionResults.set(service, { key: 'service.controlPending', action })
@@ -511,7 +516,15 @@ async function changeService(service, action, card) {
     const response = await apiFetch(`/api/service/${service}/actions/${action}`, { method: 'POST' })
     const data = await response.json()
     if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`)
-    serviceActionResults.set(service, { key: 'service.controlSuccess', action })
+    if (action === 'install') {
+      editorInstallRequestedUntil = Date.now() + 10000
+      serviceActionResults.delete(service)
+    } else {
+      serviceActionResults.set(service, { key: 'service.controlSuccess', action })
+      if (service === editorService && ['start', 'stop', 'restart'].includes(action)) {
+        editorRuntimeRefreshUntil = Date.now() + 10000
+      }
+    }
   } catch (error) {
     serviceActionResults.set(service, { key: 'service.controlError', action, error: error.message })
   } finally {
@@ -554,7 +567,9 @@ async function loadServiceJournal(service) {
 
 function openServiceJournal(service) {
   journalService = service
-  setLocalizedMessage(document.getElementById('serviceJournalTitle'), 'service.journalTitle', { service })
+  setLocalizedMessage(document.getElementById('serviceJournalTitle'), 'service.journalTitle', {
+    service: service === editorService ? 'KNX Editor' : service
+  })
   serviceJournalDialog.showModal()
   loadServiceJournal(service)
 }
@@ -1062,10 +1077,109 @@ function startPackageOperationPolling() {
   packagePollTimeout = setTimeout(poll, 2000)
 }
 
+async function loadEditorService() {
+  try {
+    const response = await apiFetch(`/api/service/${editorService}/status`, {
+      cache: 'no-store', signal: AbortSignal.timeout(6000)
+    })
+    if (!response.ok) return null
+    const status = await response.json()
+    if (!status.editor || status.status === 'unsupported') return null
+    if (status.active && status.panel_enabled) {
+      try {
+        const proxy = await apiFetch('/knx-editor/status', {
+          cache: 'no-store', signal: AbortSignal.timeout(3000)
+        })
+        status.proxy_state = (await proxy.json()).state
+      } catch {
+        status.proxy_state = null
+      }
+    }
+    return status
+  } catch {
+    return null
+  }
+}
+
+function renderEditorService(status) {
+  clearTimeout(editorPollTimeout)
+  if (!status) return null
+  if (status.installed || status.status === 'installing') editorInstallRequestedUntil = 0
+  const installing = status.status === 'installing' || Date.now() < editorInstallRequestedUntil
+  if (installing || Date.now() < editorRuntimeRefreshUntil) {
+    editorPollTimeout = setTimeout(refreshServices, 2000)
+  }
+
+  const t = window.I18N.t
+  const card = document.createElement('div')
+  card.className = 'service-item'
+  card.dataset.serviceName = editorService
+  const autostartKey = {
+    enabled: 'service.autostartEnabled',
+    'enabled-runtime': 'service.autostartRuntime',
+    disabled: 'service.autostartDisabled',
+    mixed: 'service.editorMixedAutostart'
+  }[status.unit_file_state] || 'service.statusUnknown'
+  const statusText = installing ? t('service.editorInstalling')
+    : status.install_failed ? t('service.editorInstallFailed')
+      : status.status === 'degraded' ? t('service.editorDegraded')
+        : status.status === 'not-found' ? t('service.editorNotInstalled')
+          : localizedServiceStatus(status.status)
+  const busy = installing || serviceActionsPending.has(editorService)
+  const canManage = status.manage_available && status.can_manage && !busy
+  const proxyMessages = {
+    ready: '',
+    proxy_missing: 'editor.proxyMissing',
+    editor_unavailable: 'editor.stopped'
+  }
+  const setupMessage = status.installed && !status.panel_enabled ? 'service.editorEnablePanel'
+    : status.active ? (proxyMessages[status.proxy_state] ?? 'editor.proxyUnavailable')
+      : status.installed ? 'service.editorSetOrigin' : ''
+  const actionButton = (action, disabled, label = `service.control.${action}`) =>
+    `<button type="button" class="service-restart-btn service-mutation" data-service-action="${action}"
+      ${disabled ? 'disabled' : ''}>${t(label)}</button>`
+  const startControls = status.installed ? [
+    actionButton('start', !canManage || status.active),
+    actionButton('stop', !canManage || !status.can_stop),
+    actionButton('restart', !canManage, 'service.restart')
+  ] : [actionButton('install', !canManage || !status.install_available)]
+  if (status.installed && status.unit_file_state !== 'enabled') startControls.push(actionButton('enable', !canManage))
+  if (status.installed && status.unit_file_state !== 'disabled') startControls.push(actionButton('disable', !canManage))
+  card.innerHTML = `
+    <div class="service-header">
+      <span class="service-name">KNX Editor</span>
+      <div class="service-status-wrapper">
+        <span class="service-status ${status.active ? 'active' : 'inactive'}">${escapeHtml(statusText)}</span>
+        ${status.installed ? `<span class="service-autostart">${t('service.autostart', { state: t(autostartKey) })}</span>` : ''}
+      </div>
+    </div>
+    ${!status.can_manage ? `<p class="muted">${t('service.message.managePassword')}</p>`
+      : !status.manage_available ? `<p class="muted">${t('service.message.permissionsMissing')}</p>` : ''}
+    ${!status.installed && status.install_available && !status.dietpi
+      ? `<p class="muted">${t('service.editorDebianPrerequisites')}</p>` : ''}
+    ${setupMessage ? `<p class="muted">${t(setupMessage)}</p>` : ''}
+    <div class="service-actions">
+      ${startControls.join('')}
+      <button type="button" class="service-restart-btn service-journal-btn"
+        ${status.journal_available && status.can_manage ? '' : 'disabled'}>${t('service.journal')}</button>
+      ${status.panel_enabled && status.installed
+        ? `<a class="btn-secondary" href="/knx-editor-panel">${t('service.editorOpen')}</a>` : ''}
+    </div>
+    <div class="service-action-result" role="status"></div>
+  `
+  card.querySelectorAll('[data-service-action]').forEach(button => {
+    button.addEventListener('click', () => changeService(editorService, button.dataset.serviceAction, card))
+  })
+  card.querySelector('.service-journal-btn').addEventListener('click', () => openServiceJournal(editorService))
+  renderServiceActionResult(card.querySelector('.service-action-result'), editorService)
+  return card
+}
+
 async function refreshServices() {
   const refreshGeneration = ++servicesRefreshGeneration
   const services = ['openhab.service', 'evcc.service']
   const serviceItems = document.createDocumentFragment()
+  const editorStatus = loadEditorService()
   let task = currentPackageTask || { state: 'idle' }
   let packageStatusReceived = false
   try {
@@ -1198,7 +1312,10 @@ async function refreshServices() {
     })
     serviceItems.appendChild(div)
   }
+  const optionalEditor = await editorStatus
   if (refreshGeneration !== servicesRefreshGeneration) return
+  const editorCard = renderEditorService(optionalEditor)
+  if (editorCard) serviceItems.appendChild(editorCard)
   const existingCloudCard = document.getElementById('cloud-info-card')
   servicesListEl.replaceChildren(serviceItems)
   if (existingCloudCard) servicesListEl.appendChild(existingCloudCard)

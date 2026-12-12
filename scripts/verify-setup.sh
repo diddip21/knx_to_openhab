@@ -49,10 +49,10 @@ if [ -n "$PYTHON_CMD" ]; then
     MAJOR=${VERSION_PARTS[0]}
     MINOR=${VERSION_PARTS[1]}
     
-    if [ "$MAJOR" -ge 3 ] && [ "$MINOR" -ge 11 ]; then
+    if [ "$MAJOR" -ge 3 ] && [ "$MINOR" -ge 13 ]; then
         show_check_result "Python version" "true" "Python $PYTHON_VERSION"
     else
-        show_check_result "Python version" "false" "Python 3.11+ required, found Python $PYTHON_VERSION"
+        show_check_result "Python version" "false" "Python 3.13+ required, found Python $PYTHON_VERSION"
     fi
 fi
 

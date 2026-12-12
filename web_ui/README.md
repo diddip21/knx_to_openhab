@@ -66,8 +66,8 @@ server listens on `http://localhost:5000` on Linux/macOS and Windows.
 | GET | `/api/version/check` | Check GitHub for updates |
 | POST | `/api/version/update` | Trigger self-update |
 | GET | `/api/service/<service>/status` | Runtime and autostart status |
-| POST | `/api/service/<service>/actions/<action>` | Start, stop, enable or disable `openhab.service` or `evcc.service` |
-| GET | `/api/service/<service>/journal` | Recent systemd journal for one service |
+| POST | `/api/service/<service>/actions/<action>` | Start, stop, enable or disable `openhab.service`, `evcc.service` or the editor group `knxoh-editor.service`. The editor also accepts `restart` and `install`. |
+| GET | `/api/service/<service>/journal` | Recent systemd journal. The editor group includes the installer, editor and gateway. |
 | GET | `/api/service/<openhab\|evcc>/version` | Installed package and APT candidate |
 | GET | `/api/service/updates/status` | Current package operation state |
 | POST | `/api/service/updates/<refresh\|openhab\|evcc>` | Refresh package lists or update one package |
@@ -194,6 +194,12 @@ recognized as HTTPS. HTTP Basic is the default; set `auth.mode` to `session` to
 keep the sign-in page and revocable sessions. Basic-mode writes accept the
 application's same origin and explicitly allowed HTTPS origins. Session-mode
 writes use the session cookie and `X-CSRF-Token`. Use HTTPS for network access.
+
+The **KNX Editor** service card installs the editor on request and manages the editor and gateway together. An existing installation may need the administrator-run `installer/migrate_sudoers.sh` before using the card. See the [editor installation and HTTPS guide](../docs/KNX_EDITOR.md).
+
+The optional `knx_editor_enabled` boolean defaults to `false`. With session
+authentication and the optional HTTPS gateway it exposes the offline KNX
+Editor panel. See the [installation and acceptance guide](../docs/KNX_EDITOR.md).
 
 ## Troubleshooting
 

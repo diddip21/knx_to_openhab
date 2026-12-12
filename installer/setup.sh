@@ -4,6 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PATHS_FILE="${KNXOH_PATHS_FILE:-/etc/knx_to_openhab/paths.env}"
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 13))'; then
+    echo "Python 3.13 or newer is required to run setup." >&2
+    exit 1
+fi
 if ! python3 - "$PATHS_FILE" <<'PY'
 import shlex
 import stat
@@ -437,9 +441,7 @@ quiesce_setup_services
 sudo mkdir -p "$BASE"
 sudo chown "$SERVICE_USER":"$SERVICE_USER" "$BASE"
 
-sudo python3 -m venv "$BASE/venv"
-sudo "$BASE/venv/bin/pip" install --upgrade pip
-sudo "$BASE/venv/bin/pip" install -r "$REPO_ROOT/requirements.txt"
+install_base_python_environment "$BASE/venv" "$REPO_ROOT/requirements.txt"
 
 echo "Installing application files while preserving runtime configuration"
 sudo rsync -a --exclude .git --exclude /venv --exclude /config.json \
@@ -511,7 +513,7 @@ sudo "$BASE/venv/bin/python" "$BASE/installer/provision_managed_files.py" \
     --openhab-userdata "${OPENHAB_USERDATA:-}"
 
 echo "Installing restricted sudoers policy for service operations"
-sudo bash "$BASE/installer/migrate_sudoers.sh"
+sudo bash "$REPO_ROOT/installer/migrate_sudoers.sh"
 
 echo "Installing systemd launch helpers"
 sudo install -d -o root -g root -m 0755 /usr/local/libexec/knx_to_openhab

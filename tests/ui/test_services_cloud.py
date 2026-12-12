@@ -111,6 +111,103 @@ def _setup_services_routes(
 
 @pytest.mark.ui
 class TestServicesSection:
+    def test_editor_install_controls_and_combined_logs(self, page: Page, base_url, flask_server):
+        _setup_services_routes(page)
+        requests = []
+        status = {
+            "editor": True,
+            "installed": False,
+            "status": "not-found",
+            "active": False,
+            "can_stop": False,
+            "unit_file_state": None,
+            "install_available": True,
+            "install_failed": False,
+            "journal_available": False,
+            "manage_available": True,
+            "can_manage": True,
+            "panel_enabled": False,
+            "dietpi": True,
+        }
+
+        def action(route):
+            operation = route.request.url.rsplit("/", 1)[-1]
+            requests.append(operation)
+            if operation == "install":
+                status["status"] = "installing"
+            elif operation in {"start", "restart", "stop"}:
+                running = operation != "stop"
+                status.update(
+                    status="active" if running else "inactive", active=running, can_stop=running
+                )
+            elif operation in {"enable", "disable"}:
+                status["unit_file_state"] = "enabled" if operation == "enable" else "disabled"
+            route.fulfill(status=202 if operation == "install" else 200, json={"ok": True})
+
+        page.route(
+            "**/api/service/knxoh-editor.service/status", lambda route: route.fulfill(json=status)
+        )
+        page.route("**/api/service/knxoh-editor.service/actions/*", action)
+        page.route(
+            "**/api/service/knxoh-editor.service/journal",
+            lambda route: route.fulfill(
+                json={
+                    "text": "systemd[1]: Started KNX Editor.\nsystemd[1]: Started KNX Editor gateway.",
+                    "truncated": False,
+                }
+            ),
+        )
+        page.on("dialog", lambda dialog: dialog.accept())
+        page.goto(base_url)
+        card = page.locator('[data-service-name="knxoh-editor.service"]')
+        install = card.get_by_role("button", name="Editor installieren")
+        expect(install).to_be_enabled()
+        screenshot_dir = Path("test-results")
+        screenshot_dir.mkdir(parents=True, exist_ok=True)
+        card.screenshot(path=str(screenshot_dir / "issue-166-editor-install.png"))
+        install.click()
+        expect(card.locator(".service-status")).to_have_text("Editor wird installiert …")
+        expect(install).to_be_disabled()
+        status.update(
+            installed=True,
+            status="inactive",
+            unit_file_state="disabled",
+            install_available=False,
+            journal_available=True,
+        )
+        expect(install).to_have_count(0)
+        expect(card).to_contain_text("HTTPS-Proxy")
+        card.get_by_role("button", name="Starten", exact=True).click()
+        expect(card.locator(".service-status")).to_have_text("Aktiv")
+        expect(card.locator(".service-autostart")).to_have_text("Autostart: Deaktiviert")
+        card.get_by_role("button", name="Autostart aktivieren").click()
+        expect(card.locator(".service-autostart")).to_have_text("Autostart: Aktiviert")
+        card.screenshot(path=str(screenshot_dir / "issue-166-editor-service.png"))
+        status["panel_enabled"] = True
+        proxy = {"state": "editor_unavailable"}
+        page.route(
+            "**/knx-editor/status",
+            lambda route: route.fulfill(
+                status=200 if proxy["state"] == "ready" else 503, json=proxy
+            ),
+        )
+        card.get_by_role("button", name="Neu starten").click()
+        expect(card.locator(".service-action-result")).to_contain_text("abgeschlossen")
+        expect(card).to_contain_text("Der Editor ist gestoppt oder startet noch.")
+        proxy["state"] = "ready"
+        expect(card).not_to_contain_text("Der Editor ist gestoppt oder startet noch.")
+        expect(card.get_by_role("link", name="Editor öffnen")).to_be_visible()
+        card.get_by_role("button", name="Stoppen").click()
+        expect(card.locator(".service-status")).to_have_text("Inaktiv")
+        expect(card.locator(".service-autostart")).to_have_text("Autostart: Aktiviert")
+        card.get_by_role("button", name="Autostart deaktivieren").click()
+        expect(card.locator(".service-autostart")).to_have_text("Autostart: Deaktiviert")
+        card.get_by_role("button", name="Dienstlogs").click()
+        journal = page.get_by_role("dialog", name="Dienstlogs für KNX Editor")
+        expect(journal.locator("pre")).to_contain_text("Started KNX Editor gateway")
+        journal.screenshot(path=str(screenshot_dir / "issue-166-editor-service-logs.png"))
+        assert requests == ["install", "start", "enable", "restart", "stop", "disable"]
+
     def test_services_list_renders(self, page: Page, base_url, flask_server):
         _setup_services_routes(page)
         page.goto(base_url)

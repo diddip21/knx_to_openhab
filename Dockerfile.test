@@ -1,7 +1,7 @@
 # Dockerfile for testing on ARM64 architecture (Raspberry Pi)
 # This simulates the DietPi/Raspberry Pi OS environment
 
-FROM python:3.11-slim
+FROM python:3.13-slim
 
 # Set working directory
 WORKDIR /app

@@ -204,8 +204,19 @@ for development and evaluation.
 
 ### Installer preflight checks
 
+On 64-bit DietPi based on Debian 13 (Trixie), provision Python if needed with
+`sudo dietpi-software install 130` before running the installer. Missing Git and
+the Python venv package use DietPi catalog entries `17` and `130`. Packages
+such as rsync without a catalog entry use APT. The application installs its
+Python dependencies into its managed virtual environment.
+
+After a Bookworm-to-Trixie system upgrade, run `sudo bash installer/setup.sh`
+from the updated checkout to repair the application environment. The system
+upgrade is an administrative operation documented by DietPi.
+[DietPi system maintenance](https://dietpi.com/docs/dietpi_tools/system_maintenance/)
+
 Before installing system packages, the top-level installer checks that Python
-3.11 or newer is available, that the filesystem containing the installation
+3.13 or newer is available, that the filesystem containing the installation
 directory has at least 1 GiB free, and (for `--install` or `--update`) that
 GitHub is reachable over HTTPS. These checks run after the mode has been
 selected and before `apt-get` can install packages. `--repair` skips the
@@ -217,10 +228,10 @@ virtual environment and verifies its Python interpreter before cloning a
 release or invoking `installer/setup.sh`; the temporary environment is removed
 on success and failure. If this check fails, system packages may already have
 been installed, but application source and setup have not yet been changed.
-Repair is not fully offline: the existing dependency step still runs
-`apt-get update`.
+Repair may reach DietPi-Software, APT or the Python package index when it needs
+dependencies.
 
-Before requesting sudo, the entry point checks for Python 3.11 or newer and at
+Before requesting sudo, the entry point checks for Python 3.13 or newer and at
 least 1 GiB of free space on the installation filesystem. `--install` and
 `--update` resolve the selected GitHub release before installing packages, so
 an unavailable release or network fails before package changes. After system

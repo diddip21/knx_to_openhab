@@ -241,7 +241,7 @@ def main():
             "/data",
             "/projects",
         }
-        processes = run("docker", "top", "knxoh-editor", "-eo", "uid,args").stdout
+        processes = run("docker", "top", "knxoh-editor", "-eo", "pid,uid,args").stdout
         assert "--no-bus-writes" in processes and "--no-connect" in processes
         run("systemctl", "stop", EDITOR)
         assert run("docker", "inspect", "knxoh-editor", check=False).returncode

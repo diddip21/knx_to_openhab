@@ -55,8 +55,12 @@ Allowed extensions:
 
 - **No persistence:** Passwords are NOT stored in `jobs.json`
 - **Memory-only storage:** Passwords exist only in memory during job processing
-- **Automatic cleanup:** Passwords are cleared from memory after job completes
+- **Automatic cleanup:** Job passphrases are cleared on completion or failure,
+  including a failed final job-state save.
 - **API protection:** Passwords are never included in API responses
+- **Failure diagnostics:** Upload errors log the generated upload identifier, phase,
+  exception type, errno where available and stack frames, not exception values,
+  request data or traceback locals.
 
 ### 6. Temporary File Management
 

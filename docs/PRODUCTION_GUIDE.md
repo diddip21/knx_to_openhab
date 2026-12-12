@@ -20,7 +20,7 @@ A lightweight, browser-based web interface to execute the KNX-to-OpenHAB generat
 ✅ **Automatic Backups** — Full tar.gz snapshot before each generation  
 ✅ **Rollback Capability** — Restore any previous backup in one click  
 ✅ **Retention Policies** — Auto-cleanup by age (days), count (max backups), and size (MB)  
-✅ **Service Management** — Restart OpenHAB from the UI  
+✅ **Service Management** — Independent openHAB and evcc runtime, autostart and journal controls, plus APT package updates\
 ✅ **Protected Web UI** — HTTP Basic by default, Argon2id credentials, and optional revocable sessions
 ✅ **Job History** — Persistent JSON storage of all jobs and metadata  
 
@@ -29,7 +29,8 @@ A lightweight, browser-based web interface to execute the KNX-to-OpenHAB generat
 - **Job List** with status badges (running, completed, failed)
 - **Job Details** panel showing metadata, backup list, and logs
 - **Rollback Dialog** to select and restore previous backups
-- **Service Control** buttons to restart OpenHAB
+- **Services** panel with separate status, controls, package versions and logs for openHAB and evcc
+- **Version badge** showing the installed release or development commit
 - **Auto-refresh** of job list every 5 seconds
 - **Professional styling** with responsive layout
 
@@ -124,6 +125,21 @@ sudo systemctl restart knxohui.service
 
 The root-owned helper prompts twice, stores an Argon2id hash in the configured
 secrets file, and preserves other secret values.
+
+### Upgrading service permissions
+
+After updating an existing installation, run the following command as an administrator
+from the updated application directory (the directory containing `installer/`):
+
+```bash
+sudo bash installer/migrate_sudoers.sh
+```
+
+This changes only the restricted sudoers policy. Fresh setup and permission repair
+also install that policy. If the installation predates the root-owned update or YAML
+helpers, follow the full setup instructions in
+[Existing installations](../installer/README.md#existing-installations) instead.
+The Web UI updater does not replace these protected system files itself.
 
 ### Recovering from a failed first update
 
@@ -243,11 +259,22 @@ mode writes include a CSRF token. Use HTTPS for access over a network.
 3. **Select a backup** from the dropdown (shows timestamp)
 4. **Confirm** — generated files are restored; manually maintained OpenHAB configuration remains unchanged
 
-### Restart OpenHAB
+### Manage openHAB and evcc
 
-1. **Go to "Services"** section at the bottom
-2. **Click "Restart OpenHAB"** button
-3. **Wait for confirmation** — shows if restart was successful
+Open **Services** at the bottom of the dashboard. Each installed systemd service
+has its own running state and autostart setting, with Start, Stop, Restart and
+autostart controls. Stopping a service interrupts its operation; changing autostart
+does not start or stop it immediately. New controls and journal access require a
+personal Web UI password and the [updated permissions](#upgrading-service-permissions).
+
+See the [Web UI service guide](../web_ui/README.md#manage-openhab-and-evcc-services)
+for controls, journal screenshots and operation conflicts, and
+[package updates](../web_ui/README.md#openhab-and-evcc-package-updates) for APT upgrades.
+Application updates are separate: use the
+[version badge](../web_ui/README.md#application-version-and-updates).
+
+For deployment behavior when switching between DSL and YAML, see
+[Model Format and Live Gateway IP](USER_GUIDE.md#model-format-and-live-gateway-ip).
 
 ---
 
@@ -413,7 +440,7 @@ Restore a backup.
 ```
 
 #### `POST /api/service/restart`
-Restart a systemd service.
+Restart an allowlisted systemd service (existing endpoint).
 
 **Request (JSON):**
 ```json
@@ -429,6 +456,11 @@ Restart a systemd service.
   "output": "(systemctl output)"
 }
 ```
+
+For service status (including autostart), start/stop/enable/disable actions,
+journal access, package updates and application versions, see the maintained
+[Web UI API endpoint table](../web_ui/README.md#api-endpoints) and
+[API schema](../web_ui/api_schema.json).
 
 #### `GET /api/status`
 Health check (no auth required).
@@ -567,14 +599,21 @@ sudo stat -c '%a %U:%G %n' /etc/knx_to_openhab/secrets.env
 sudo systemctl restart knxohui.service
 ```
 
-### Job Processing Stuck
-```bash
-# Kill stuck jobs
-pkill -f "knxproject_to_openhab.py" || true
+### Job Processing or Upload Errors
 
-# Check job logs
-tail -100 /var/lib/knx_to_openhab/jobs/jobs.json | python3 -m json.tool
+Check the job details and the Web UI service journal before retrying:
+
+```bash
+sudo journalctl -u knxohui.service -n 100 --no-pager
 ```
+
+For a generic upload error, check the journal for the failing phase and exception
+type; see [upload diagnostics](SECURITY_UPLOAD.md#5-password-security). Review
+logs before sharing them.
+
+The installed Gunicorn configuration uses one worker. Job persistence is
+synchronized within that worker; multiple worker processes are not supported
+by this persistence model. Do not edit the job store while the service is running.
 
 ---
 
@@ -666,7 +705,7 @@ cat /var/lib/knx_to_openhab/jobs/jobs.json | python3 -m json.tool
 1. Keep `/etc/knx_to_openhab/secrets.env` readable only by root and the service group
 2. Use a strong, unique password
 3. Keep `bind_host` on loopback behind a TLS reverse proxy for remote access
-4. Restrict OpenHAB service restart via sudoers (already done in setup.sh)
+4. Keep service actions and journal access limited to the exact commands in the installer-managed sudoers policy
 5. Monitor `/var/lib/knx_to_openhab/` and `/var/backups/` for disk usage
 
 ---
@@ -682,6 +721,6 @@ For issues or feature requests:
 ---
 
 **Version:** 1.0  
-**Last Updated:** 2025-11-22  
+**Last Updated:** 2026-12-11\
 **License:** [MIT License](../LICENSE.txt)
 

@@ -238,7 +238,7 @@ Flask application providing:
 - **RESTful API** for job management
 - **SSE (Server-Sent Events)** for live log streaming
 - **Backup & Rollback** functionality
-- **Service management** (restart OpenHAB)
+- **Service management** (openHAB and evcc runtime, autostart, journal and package actions)
 
 **Key files:**
 - `app.py` - Flask routes, authentication, SSE endpoints
@@ -369,7 +369,9 @@ python scripts/generate_golden_files.py --project tests/Charne.knxproj.json --na
 - [ ] Check generated OpenHAB files in `openhab/`
 - [ ] Test backup creation
 - [ ] Test rollback functionality
-- [ ] Test service restart (if OpenHAB running)
+- [ ] On a disposable systemd test host, check the independent service actions,
+  autostart, journal access and package-operation conflicts; see the
+  [Web UI guide](../web_ui/README.md#manage-openhab-and-evcc-services).
 
 ---
 

@@ -14,17 +14,20 @@ Includes a **Web UI** for browser-based management and a **CLI** for automated w
 - **Reports** — Unknown addresses, partial items, completeness checks (missing required channels)
 - **Auto-Placement** — Optional: automatically create missing floors/rooms for unmatched addresses
 - **Semantic Model** — Auto-tags items for OpenHAB's semantic model
+- **ETS Metadata** — Project flags, description tags, scene mappings and validation; one top-level building per project (see the [User Guide](docs/USER_GUIDE.md#ets-project-preparation))
 - **HomeKit / Alexa** — Auto-generates metadata when enabled in ETS project comments; the Web UI can override HomeKit mode and rollershutter options
 - **InfluxDB Support** — Auto-configure persistence via ETS description tags
 - **Self-Update** — Check for and apply updates from GitHub directly in the UI
-- **Service Management** — Restart OpenHAB from the Web UI
+- **Version Display** — Installed release or development commit in the Web UI and CLI (`--version`)
+- **Service Management** — Independently start, stop, restart and configure autostart for openHAB and evcc, read recent service logs, and manage supported APT package updates
 
 ## Documentation
 
 | Guide | For whom | What's in it |
 |-------|----------|--------------|
 | **[User Guide](docs/USER_GUIDE.md)** | End users | Configuration, ETS preparation, DPT mappings, troubleshooting |
-| **[Production Guide](docs/PRODUCTION_GUIDE.md)** | Raspberry Pi admins | Installation, systemd, API reference, security |
+| **[Production Guide](docs/PRODUCTION_GUIDE.md)** | Raspberry Pi admins | Installation, systemd, migrations, API reference, security |
+| **[Web UI Guide](web_ui/README.md)** | Web UI users | Service controls, package updates, version display and screenshots |
 | **[Developer Guide](docs/DEVELOPER_GUIDE.md)** | Contributors | Local setup, architecture, testing, coding conventions |
 | **[Contributing](CONTRIBUTING.md)** | Contributors | Branch naming, commit style, PR checklist |
 
@@ -118,6 +121,7 @@ The development server listens on `http://localhost:5000` and is separate from t
 3. **Preview** the building structure before processing
 4. **Review** generated files, diffs, and reports
 5. **Deploy** when satisfied (copies files to live OpenHAB directory)
+6. **Optional: Manage services** independently in the Services panel; see [service controls and logs](web_ui/README.md#manage-openhab-and-evcc-services)
 
 ### What Gets Generated
 
@@ -175,7 +179,7 @@ The generator reads `output_format` (`legacy` or `yaml`), the output path keys `
 
 ## Update
 
-For a published release, use `bash install.sh --update` from the installation checkout, or use the Web UI update action. `--repair` reruns setup without fetching a release. Release install and update require a published release; a developer checkout can be updated with Git and `sudo bash installer/setup.sh` after reviewing changes. See the [production guide](docs/PRODUCTION_GUIDE.md).
+For a published release, use `bash install.sh --update` from the installation checkout, or click the Web UI version badge to check for an update. `--repair` reruns setup without fetching a release. Release install and update require a published release; a developer checkout can be updated with Git and `sudo bash installer/setup.sh` after reviewing changes. See the [production guide](docs/PRODUCTION_GUIDE.md), including [service-permission migration](docs/PRODUCTION_GUIDE.md#upgrading-service-permissions), and the [project reprocessing checklist](docs/USER_GUIDE.md#reprocessing-existing-projects).
 
 ---
 
@@ -188,6 +192,9 @@ For a published release, use `bash install.sh --update` from the installation ch
 **Settings — Auto-Place Toggle**
 
 ![UI settings](docs/images/ui-settings.png)
+
+**Services and updates** — see the [service cards and journal](web_ui/README.md#manage-openhab-and-evcc-services)
+and [release version and update dialog](web_ui/README.md#application-version-and-updates) screenshots.
 
 ---
 

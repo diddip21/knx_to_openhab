@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           if git rev-parse --verify --quiet HEAD^1 >/dev/null &&
-              git diff --quiet HEAD^1 HEAD -- install.sh installer/editor installer/setup.sh installer/setup_restore.sh web_ui/backend/app.py web_ui/backend/gunicorn_conf.py tests/smoke/editor_vm.py .github/workflows/installer-recovery.yml; then
+              git diff --quiet HEAD^1 HEAD -- install.sh installer/editor installer/setup.sh installer/setup_restore.sh installer/knxohui.sudoers installer/migrate_sudoers.sh web_ui/backend/app.py web_ui/backend/editor_services.py web_ui/backend/gunicorn_conf.py tests/smoke/editor_vm.py .github/workflows/installer-recovery.yml; then
             echo 'run=false' >> "$GITHUB_OUTPUT"
           else
             echo 'run=true' >> "$GITHUB_OUTPUT"
@@ -58,7 +58,7 @@ jobs:
                 python3 -m tests.smoke.editor_vm \
                 > test-results/installer-recovery/editor-acceptance.log 2>&1
               result=$?
-              journalctl --no-pager -u knxoh-editor -u knxoh-editor-gateway -u docker -n 100 \
+              journalctl --no-pager -u knxoh-editor -u knxoh-editor-gateway -u knxoh-editor-install -u docker -n 100 \
                 > test-results/installer-recovery/editor-journal.txt 2>&1
             fi
             printf '%s\n' "$result" > test-results/installer-recovery/exit-status.txt

@@ -54,6 +54,13 @@ except Exception:
     FLASK_AVAILABLE = False
 
 from .auth import verify_password
+from .editor_services import ACTIONS as EDITOR_ACTIONS
+from .editor_services import (
+    EDITOR_SERVICE,
+    editor_journal,
+    editor_service_status,
+    run_editor_action,
+)
 from .jobs import JobManager
 from .service_manager import (
     MANAGED_SERVICES,
@@ -839,6 +846,22 @@ if FLASK_AVAILABLE:
 
     @app.route("/api/service/<service_name>/actions/<action>", methods=["POST"])
     def service_action(service_name, action):
+        if service_name == EDITOR_SERVICE:
+            if action not in EDITOR_ACTIONS:
+                return jsonify({"error": "Unsupported service or action."}), 404
+            if not has_personal_password():
+                return jsonify({"error": "Set a personal Web UI password to manage services."}), 403
+            status = editor_service_status()
+            if status["status"] == "installing" or (action == "install" and status["installed"]):
+                return jsonify({"error": "The editor is installed or being installed."}), 409
+            if not status["manage_available"]:
+                return jsonify({"error": SERVICE_PERMISSION_ERROR}), 403
+            if not (status["install_available"] if action == "install" else status["installed"]):
+                return jsonify({"error": "Editor services are unavailable."}), 409
+            ok, error = run_editor_action(action)
+            if not ok:
+                return jsonify({"error": error}), 403 if error == SERVICE_PERMISSION_ERROR else 502
+            return jsonify({"ok": True}), 202 if action == "install" else 200
         if service_name not in MANAGED_SERVICES or action not in SERVICE_ACTIONS:
             return jsonify({"error": "Unsupported service or action."}), 404
         if not has_personal_password():
@@ -862,6 +885,8 @@ if FLASK_AVAILABLE:
     def service_journal(service_name):
         if not has_personal_password():
             data, code = {"error": "Set a personal Web UI password to manage services."}, 403
+        elif service_name == EDITOR_SERVICE:
+            data, code = editor_journal()
         else:
             data, code = get_service_journal(service_name)
         response = jsonify(data)
@@ -870,6 +895,11 @@ if FLASK_AVAILABLE:
 
     @app.route("/api/service/<service_name>/status", methods=["GET"])
     def service_status(service_name):
+        if service_name == EDITOR_SERVICE:
+            status = editor_service_status()
+            status["can_manage"] = bool(has_personal_password())
+            status["panel_enabled"] = editor_session_enabled()
+            return jsonify(status), 200, {"Cache-Control": "no-store"}
         status = get_service_status(service_name)
         return jsonify(status)
 

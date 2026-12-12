@@ -513,7 +513,7 @@ sudo "$BASE/venv/bin/python" "$BASE/installer/provision_managed_files.py" \
     --openhab-userdata "${OPENHAB_USERDATA:-}"
 
 echo "Installing restricted sudoers policy for service operations"
-sudo bash "$BASE/installer/migrate_sudoers.sh"
+sudo bash "$REPO_ROOT/installer/migrate_sudoers.sh"
 
 echo "Installing systemd launch helpers"
 sudo install -d -o root -g root -m 0755 /usr/local/libexec/knx_to_openhab

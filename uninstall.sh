@@ -340,6 +340,16 @@ UNIT_FILES=(
     /etc/systemd/system/knxohui-backup-cleanup.service
     /etc/systemd/system/knxohui-backup-cleanup.timer
 )
+EDITOR_INSTALL_UNIT=knxoh-editor-install.service
+EDITOR_INSTALL_FILE="/etc/systemd/system/$EDITOR_INSTALL_UNIT"
+managed_editor_install_unit() {
+    [[ -f "$EDITOR_INSTALL_FILE" && ! -L "$EDITOR_INSTALL_FILE" ]] &&
+        grep -Fxq -- '# Managed by knx_to_openhab optional editor installer' "$EDITOR_INSTALL_FILE"
+}
+if managed_editor_install_unit; then
+    UNITS+=("$EDITOR_INSTALL_UNIT")
+    UNIT_FILES+=("$EDITOR_INSTALL_FILE")
+fi
 FIXED_FILES=(
     /etc/sudoers.d/knxohui
     /usr/local/sbin/knxohui-service-update
@@ -464,6 +474,9 @@ quiesce_uninstall_units() {
     sudo bash "$QUIESCE_SYSTEMD_HELPER" knxohui-backup-cleanup.service || return
     sudo bash "$QUIESCE_SYSTEMD_HELPER" knxohui.service || return
     sudo bash "$QUIESCE_SYSTEMD_HELPER" knxohui-update.service || return
+    if managed_editor_install_unit; then
+        sudo bash "$QUIESCE_SYSTEMD_HELPER" "$EDITOR_INSTALL_UNIT" || return
+    fi
     sudo bash "$QUIESCE_SYSTEMD_HELPER" knxohui-backup-cleanup.timer || return
     sudo bash "$QUIESCE_SYSTEMD_HELPER" knxohui-backup-cleanup.service || return
     sudo bash "$QUIESCE_SYSTEMD_HELPER" knxohui.service

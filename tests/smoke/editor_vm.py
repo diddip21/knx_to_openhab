@@ -16,9 +16,11 @@ from tests.smoke.installer_recovery_vm import CONFIG, REPO, healthy, state
 MANAGE = ("bash", str(REPO / "installer/editor/manage.sh"))
 EDITOR = "knxoh-editor.service"
 GATEWAY = "knxoh-editor-gateway.service"
+INSTALLER = "knxoh-editor-install.service"
 GATEWAY_ENV = Path("/etc/knxoh-editor/gateway.env")
 STATE = Path("/var/lib/knxoh-editor")
 ORIGIN = "https://127.0.0.1:18443"
+SERVICE_URL = f"{ORIGIN}/api/service/{EDITOR}"
 
 
 def run(*args, check=True, timeout=90, env=None):
@@ -91,6 +93,58 @@ def tls_proxy(directory):
             process.wait(timeout=10)
 
 
+async def login(user):
+    async with user.get(ORIGIN + "/login", ssl=False) as response:
+        csrf = response.cookies["knx_login_csrf"].value
+    async with user.post(
+        ORIGIN + "/login",
+        data={
+            "username": "smoke",
+            "password": "synthetic-recovery-password-only",
+            "csrf_token": csrf,
+        },
+        headers={"Origin": ORIGIN},
+        allow_redirects=False,
+        ssl=False,
+    ) as response:
+        assert response.status == 302, response.status
+        assert response.cookies["knx_session"]["secure"]
+        return response.cookies["knx_csrf"].value
+
+
+async def editor_action(user, csrf, action, expected):
+    async with user.post(
+        f"{SERVICE_URL}/actions/{action}", headers={"X-CSRF-Token": csrf}, ssl=False
+    ) as response:
+        assert response.status == expected, (action, response.status, await response.text())
+
+
+async def install_checks():
+    from aiohttp import ClientSession, ClientTimeout, CookieJar
+
+    async with ClientSession(
+        cookie_jar=CookieJar(unsafe=True), timeout=ClientTimeout(total=15)
+    ) as user:
+        await editor_action(user, "", "install", 401)
+        csrf = await login(user)
+        await editor_action(user, "", "install", 403)
+        await editor_action(user, csrf, "install", 202)
+        for _ in range(240):
+            async with user.get(f"{SERVICE_URL}/status", ssl=False) as response:
+                status = await response.json()
+            assert response.status == 200 and not status["install_failed"], status
+            if status["installed"] and status["status"] == "inactive":
+                break
+            await asyncio.sleep(0.5)
+        else:
+            raise AssertionError(f"Web installer did not finish: {status}")
+        assert status["unit_file_state"] == "disabled", status
+        await editor_action(user, csrf, "install", 409)
+        async with user.get(f"{SERVICE_URL}/journal", ssl=False) as response:
+            assert response.status == 200, await response.text()
+            assert "Editor installed" in (await response.json())["text"]
+
+
 async def gateway_checks():
     from aiohttp import ClientSession, ClientTimeout, CookieJar, WSMsgType, WSServerHandshakeError
 
@@ -117,24 +171,6 @@ async def gateway_checks():
         except WSServerHandshakeError as error:
             assert error.status == 401
 
-        async def login():
-            async with user.get(ORIGIN + "/login", ssl=False) as response:
-                csrf = response.cookies["knx_login_csrf"].value
-            async with user.post(
-                ORIGIN + "/login",
-                data={
-                    "username": "smoke",
-                    "password": "synthetic-recovery-password-only",
-                    "csrf_token": csrf,
-                },
-                headers=same_origin,
-                allow_redirects=False,
-                ssl=False,
-            ) as response:
-                assert response.status == 302, response.status
-                assert response.cookies["knx_session"]["secure"]
-                return response.cookies["knx_csrf"].value
-
         async def status(expected):
             for _ in range(120):
                 async with user.get(editor_url + "status", ssl=False) as response:
@@ -143,7 +179,7 @@ async def gateway_checks():
                 await asyncio.sleep(0.5)
             raise AssertionError(f"Editor did not return status {expected}")
 
-        csrf = await login()
+        csrf = await login(user)
         assert await status(200) == {"state": "ready"}
         async with user.get(editor_url, ssl=False) as response:
             assert response.status == 200 and '<canvas id="ui">' in await response.text()
@@ -165,10 +201,19 @@ async def gateway_checks():
                 async for _ in ws:
                     pass
             assert ws.close_code == 1008
-        await login()
-        run("systemctl", "stop", EDITOR)
-        assert await status(503) == {"state": "editor_unavailable"}
-        run("systemctl", "start", EDITOR)
+        csrf = await login(user)
+        await editor_action(user, csrf, "enable", 200)
+        expect_systemd(EDITOR, "UnitFileState", "enabled")
+        expect_systemd(GATEWAY, "UnitFileState", "enabled")
+        await editor_action(user, csrf, "stop", 200)
+        expect_systemd(EDITOR, "ActiveState", "inactive")
+        expect_systemd(GATEWAY, "ActiveState", "inactive")
+        await editor_action(user, csrf, "disable", 200)
+        expect_systemd(EDITOR, "UnitFileState", "disabled")
+        expect_systemd(GATEWAY, "UnitFileState", "disabled")
+        await editor_action(user, csrf, "start", 200)
+        assert await status(200) == {"state": "ready"}
+        await editor_action(user, csrf, "restart", 200)
         assert await status(200) == {"state": "ready"}
 
 
@@ -186,6 +231,33 @@ def main():
     baseline = state()
     missing = run(*MANAGE, "install", check=False)
     assert missing.returncode and "the Docker CLI at /usr/bin/docker is missing" in missing.stderr
+    runner = (
+        "runuser",
+        "-u",
+        "knxohui",
+        "--",
+        "sudo",
+        "-n",
+        "/usr/local/libexec/knx_to_openhab/editor/control.sh",
+    )
+    assert run(*runner, "perform-install", check=False).returncode
+    for helper in ("control.sh", "manage.sh", "container.sh", "gateway.py"):
+        assert run(
+            "runuser",
+            "-u",
+            "knxohui",
+            "--",
+            "test",
+            "-w",
+            f"/usr/local/libexec/knx_to_openhab/editor/{helper}",
+            check=False,
+        ).returncode
+    run(*runner, "install")
+    expect_systemd(INSTALLER, "ActiveState", "failed")
+    assert (
+        "the Docker CLI at /usr/bin/docker is missing"
+        in run("journalctl", "--no-pager", "-u", INSTALLER).stdout
+    )
     assert state() == baseline
     run(
         "apt-get",
@@ -202,14 +274,6 @@ def main():
         env=os.environ | {"DEBIAN_FRONTEND": "noninteractive"},
     )
     run("systemctl", "start", "docker.service")
-    run(*MANAGE, "install", timeout=480)
-    sentinel = STATE / "projects/ci-marker.txt"
-    sentinel.write_text("editor test data\n")
-    GATEWAY_ENV.write_text(f"KNXOH_EDITOR_ORIGIN={ORIGIN}\n")
-    run(*MANAGE, "install", timeout=180)
-    assert sentinel.read_text() == "editor test data\n"
-    assert state() == baseline
-
     config = CONFIG / "config.json"
     original_config = config.read_bytes()
     updated = json.loads(original_config)
@@ -220,15 +284,21 @@ def main():
         run("systemctl", "restart", "knxohui.service")
         healthy()
         baseline = state()
-        with socket.socket() as occupied:
-            occupied.bind(("127.0.0.1", 18086))
-            occupied.listen()
-            run("systemctl", "start", GATEWAY)
-            expect_systemd(GATEWAY, "Result", "exit-code")
-            run("systemctl", "stop", GATEWAY)
-        run("systemctl", "start", EDITOR, GATEWAY)
         with tempfile.TemporaryDirectory(prefix="knx-editor-ci-") as temporary:
             with tls_proxy(Path(temporary)):
+                asyncio.run(install_checks())
+                sentinel = STATE / "projects/ci-marker.txt"
+                sentinel.write_text("editor test data\n")
+                GATEWAY_ENV.write_text(f"KNXOH_EDITOR_ORIGIN={ORIGIN}\n")
+                run(*MANAGE, "install", timeout=180)
+                assert sentinel.read_text() == "editor test data\n"
+                with socket.socket() as occupied:
+                    occupied.bind(("127.0.0.1", 18086))
+                    occupied.listen()
+                    run("systemctl", "start", GATEWAY)
+                    expect_systemd(GATEWAY, "Result", "exit-code")
+                    run("systemctl", "stop", GATEWAY)
+                run("systemctl", "start", EDITOR, GATEWAY)
                 asyncio.run(gateway_checks())
         container = json.loads(run("docker", "inspect", "knxoh-editor").stdout)[0]
         assert container["Config"]["User"].split(":")[0] not in {"", "0", "root"}

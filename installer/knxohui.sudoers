@@ -39,6 +39,13 @@ Cmnd_Alias KNOHUI_SERVICE_COMMANDS = \
     /usr/local/sbin/knxohui-service-update evcc, \
     /usr/local/sbin/knxohui-service-update provision-yaml, \
     /usr/local/sbin/knxohui-service-update homekit-bridges, \
-    /usr/local/sbin/knxohui-service-update start-web-update
+    /usr/local/sbin/knxohui-service-update start-web-update, \
+    /usr/local/libexec/knx_to_openhab/editor/control.sh install, \
+    /usr/local/libexec/knx_to_openhab/editor/control.sh start, \
+    /usr/local/libexec/knx_to_openhab/editor/control.sh stop, \
+    /usr/local/libexec/knx_to_openhab/editor/control.sh restart, \
+    /usr/local/libexec/knx_to_openhab/editor/control.sh enable, \
+    /usr/local/libexec/knx_to_openhab/editor/control.sh disable, \
+    /usr/local/libexec/knx_to_openhab/editor/control.sh journal
 
 knxohui ALL=(root) NOPASSWD: KNOHUI_SERVICE_COMMANDS

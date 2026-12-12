@@ -13,10 +13,7 @@ case "$(uname -m)" in x86_64|aarch64) ;; *) fail 'only Linux amd64 and arm64 are
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 readonly CODE='/usr/local/libexec/knxoh-editor'
 readonly STATE='/var/lib/knxoh-editor'
-readonly CONFIG='/etc/knxoh-editor'
 readonly DOCKER='/usr/bin/docker'
-readonly UNIT_MARKER='# Managed by knx_to_openhab optional editor installer'
-readonly -a units=(knxoh-editor.service knxoh-editor-gateway.service)
 export DOCKER_HOST=unix:///run/docker.sock
 unset DOCKER_CONTEXT
 
@@ -28,37 +25,21 @@ fi
 # without stopping its service or modifying a staged release or updater transaction.
 source "$SCRIPT_DIR/../maintenance_lock.sh"
 acquire_maintenance_shared_lock || fail 'complete generator setup, or retry after maintenance'
+source "$SCRIPT_DIR/common.sh"
+lock_editor
 
-root_dir() {
-    local path="$1"
-    [[ ! -L "$path" ]] || fail "unsafe directory: $path"
-    if [[ -e "$path" ]]; then
-        [[ -d "$path" && "$(stat -c '%u:%a' "$path")" == "0:755" ]] || fail "unsafe directory: $path"
-    else
-        install -d -o root -g root -m 0755 -- "$path"
-    fi
-}
-
-for path in "$CONFIG" "$STATE" "$CODE"; do root_dir "$path"; done
-[[ ! -L "$CONFIG/manage.lock" && ( ! -e "$CONFIG/manage.lock" || -f "$CONFIG/manage.lock" ) ]] || fail 'unsafe installer lock'
-exec 8>>"$CONFIG/manage.lock"
-flock -n 8 || fail 'another editor installation or removal is in progress'
-
-for unit in "${units[@]}"; do
-    unit_file="/etc/systemd/system/$unit"
-    fragment=$(systemctl show -p FragmentPath --value "$unit")
-    drop_ins=$(systemctl show -p DropInPaths --value "$unit")
-    [[ -z "$drop_ins" && ( -z "$fragment" || "$fragment" == "$unit_file" ) ]] || fail "conflicting unit: $unit"
-    if [[ -e "$unit_file" || -L "$unit_file" ]]; then
-        [[ -f "$unit_file" && ! -L "$unit_file" ]] && \
-            grep -Fxq -- "$UNIT_MARKER" "$unit_file" || fail "conflicting unit: $unit"
-    elif [[ -n "$fragment" ]]; then
-        fail "reload systemd; the registered fragment is missing: $unit"
-    fi
+missing=0
+for unit in "${EDITOR_UNITS[@]}"; do
+    check_editor_unit "$unit"
+    [[ -f "/etc/systemd/system/$unit" ]] || missing=1
 done
+if [[ "$1" == install && "${KNXOH_EDITOR_INSTALL_MISSING_ONLY:-}" == 1 && "$missing" == 0 ]]; then
+    exit 0
+fi
+for path in "$STATE" "$CODE"; do root_dir "$path"; done
 
 if [[ "$1" == remove ]]; then
-    for unit in "${units[@]}"; do
+    for unit in "${EDITOR_UNITS[@]}"; do
         if [[ -f "/etc/systemd/system/$unit" ]]; then
             systemctl disable --now "$unit"
             rm -- "/etc/systemd/system/$unit"
@@ -66,11 +47,11 @@ if [[ "$1" == remove ]]; then
     done
     rm -f -- "$CODE/container.sh" "$CODE/container.py" "$CODE/gateway.py"
     systemctl daemon-reload
-    printf 'Editor services removed. Data and gateway configuration were kept in %s and %s.\n' "$STATE" "$CONFIG"
+    printf 'Editor services removed. Data and gateway configuration were kept in %s and %s.\n' "$STATE" "$EDITOR_CONFIG"
     exit 0
 fi
 
-for unit in "${units[@]}"; do
+for unit in "${EDITOR_UNITS[@]}"; do
     case "$(systemctl show -p ActiveState --value "$unit")" in
         inactive|failed) ;;
         *) fail "stop $unit before installing or updating" ;;
@@ -125,12 +106,12 @@ for item in container.sh container.py gateway.py; do
     [[ ! -L "$CODE/$item" ]] || fail "unsafe installed file: $item"
     install -o root -g root -m 0755 -- "$SCRIPT_DIR/$item" "$CODE/$item"
 done
-for unit in "${units[@]}"; do
+for unit in "${EDITOR_UNITS[@]}"; do
     install -o root -g root -m 0644 -- "$SCRIPT_DIR/$unit" "/etc/systemd/system/$unit"
 done
-if [[ ! -e "$CONFIG/gateway.env" && ! -L "$CONFIG/gateway.env" ]]; then
-    install -o root -g root -m 0600 /dev/null "$CONFIG/gateway.env"
-    printf '%s\n' 'KNXOH_EDITOR_ORIGIN=' 'KNXOH_EDITOR_GENERATOR_PORT=8085' 'KNXOH_EDITOR_GATEWAY_PORT=18086' > "$CONFIG/gateway.env"
+if [[ ! -e "$EDITOR_CONFIG/gateway.env" && ! -L "$EDITOR_CONFIG/gateway.env" ]]; then
+    install -o root -g root -m 0600 /dev/null "$EDITOR_CONFIG/gateway.env"
+    printf '%s\n' 'KNXOH_EDITOR_ORIGIN=' 'KNXOH_EDITOR_GENERATOR_PORT=8085' 'KNXOH_EDITOR_GATEWAY_PORT=18086' > "$EDITOR_CONFIG/gateway.env"
 fi
 systemctl daemon-reload
-printf 'Editor installed. Configure the HTTPS origin in %s/gateway.env before starting the services.\n' "$CONFIG"
+printf 'Editor installed. Configure the HTTPS origin in %s/gateway.env before starting the services.\n' "$EDITOR_CONFIG"

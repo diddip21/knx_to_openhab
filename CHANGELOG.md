@@ -6,6 +6,8 @@ Notable changes to KNX to OpenHAB are documented here in the [Keep a Changelog](
 
 ### Added
 
+- Install the optional KNX Editor from the Services section and manage the editor and gateway together, including restart, boot activation and systemd logs.
+
 - Optional KNX Editor panel, with a separate offline XKNX Editor service and session-protected same-origin gateway.
 - Semantic versioning metadata and deterministic source release artifacts.
 - A path-by-path audit of `dev` in `docs/AUDIT_dev.md`.

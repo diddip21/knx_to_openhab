@@ -23,6 +23,27 @@ trap cleanup EXIT
 install -o root -g root -m 0440 "$POLICY_SOURCE" "$TEMP_POLICY"
 visudo -cf "$TEMP_POLICY"
 
+# Stage privileged editor code from this administrator-run checkout. The Web UI
+# and its self-updater can write the application tree but cannot replace these files.
+fail() { printf 'KNX Editor permissions: %s\n' "$*" >&2; exit 1; }
+source "$SCRIPT_DIR/editor/common.sh"
+check_editor_unit "$EDITOR_INSTALL_UNIT"
+editor_install_state=$(systemctl show -p ActiveState --value "$EDITOR_INSTALL_UNIT")
+case "$editor_install_state" in
+    inactive|failed) ;;
+    *) fail 'retry the permission migration after the editor installer has finished' ;;
+esac
+editor_helper_root='/usr/local/libexec/knx_to_openhab'
+root_dir "$editor_helper_root"
+root_dir "$editor_helper_root/editor"
+for item in common.sh control.sh manage.sh dietpi-dependencies.sh container.sh container.py gateway.py \
+    knxoh-editor.service knxoh-editor-gateway.service; do
+    install -o root -g root -m 0755 -- "$SCRIPT_DIR/editor/$item" "$editor_helper_root/editor/$item"
+done
+install -o root -g root -m 0755 -- "$SCRIPT_DIR/maintenance_lock.sh" "$editor_helper_root/maintenance_lock.sh"
+install -o root -g root -m 0644 -- "$SCRIPT_DIR/editor/$EDITOR_INSTALL_UNIT" "/etc/systemd/system/$EDITOR_INSTALL_UNIT"
+systemctl daemon-reload
+
 if [[ -e "$SUDOERS_FILE" ]]; then
     BACKUP_POLICY="$(mktemp /root/knxohui-sudoers.XXXXXX)"
     cp -p "$SUDOERS_FILE" "$BACKUP_POLICY"

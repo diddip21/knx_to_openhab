@@ -16,15 +16,19 @@ _HELPER = "/usr/local/libexec/knx_to_openhab/editor/control.sh"
 def _unit_info():
     if platform.system() != "Linux" or platform.machine() not in {"aarch64", "x86_64"}:
         return None
+    names = (EDITOR_SERVICE, GATEWAY_SERVICE, INSTALLER_SERVICE)
+    if not any(os.path.lexists(f"/etc/systemd/system/{unit}") for unit in names):
+        # A standalone checkout or an older installation has nothing to inspect.
+        if not os.path.isdir("/run/systemd/system"):
+            return None
+        return {unit: {"LoadState": "not-found"} for unit in names}
     try:
         result = subprocess.run(
             [
                 "systemctl",
                 "show",
                 "--property=Id,LoadState,ActiveState,UnitFileState,FragmentPath,DropInPaths",
-                EDITOR_SERVICE,
-                GATEWAY_SERVICE,
-                INSTALLER_SERVICE,
+                *names,
             ],
             capture_output=True,
             text=True,
@@ -86,7 +90,9 @@ def editor_service_status():
         "install_available": installer and "unavailable" not in loaded and not installed,
         "install_failed": installation == "failed" and not installed,
         "journal_available": (
-            installer and "unavailable" not in loaded and (installed or installation == "failed")
+            installer
+            and "unavailable" not in loaded
+            and (installed or running or installation == "failed")
         ),
         "manage_available": installer,
         "dietpi": os.access("/boot/dietpi/dietpi-software", os.X_OK),

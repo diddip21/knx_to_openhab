@@ -90,6 +90,7 @@ const serviceActionResults = new Map()
 const editorService = 'knxoh-editor.service'
 let editorPollTimeout
 let editorInstallRequestedUntil = 0
+let editorRuntimeRefreshUntil = 0
 const serviceJournalDialog = document.getElementById('serviceJournalDialog')
 const serviceJournalContent = document.getElementById('serviceJournalContent')
 const serviceJournalStatus = document.getElementById('serviceJournalStatus')
@@ -520,6 +521,9 @@ async function changeService(service, action, card) {
       serviceActionResults.delete(service)
     } else {
       serviceActionResults.set(service, { key: 'service.controlSuccess', action })
+      if (service === editorService && ['start', 'stop', 'restart'].includes(action)) {
+        editorRuntimeRefreshUntil = Date.now() + 10000
+      }
     }
   } catch (error) {
     serviceActionResults.set(service, { key: 'service.controlError', action, error: error.message })
@@ -1086,9 +1090,9 @@ async function loadEditorService() {
         const proxy = await apiFetch('/knx-editor/status', {
           cache: 'no-store', signal: AbortSignal.timeout(3000)
         })
-        status.proxy_ready = proxy.ok && (await proxy.json()).state === 'ready'
+        status.proxy_state = (await proxy.json()).state
       } catch {
-        status.proxy_ready = false
+        status.proxy_state = null
       }
     }
     return status
@@ -1102,7 +1106,9 @@ function renderEditorService(status) {
   if (!status) return null
   if (status.installed || status.status === 'installing') editorInstallRequestedUntil = 0
   const installing = status.status === 'installing' || Date.now() < editorInstallRequestedUntil
-  if (installing) editorPollTimeout = setTimeout(refreshServices, 2000)
+  if (installing || Date.now() < editorRuntimeRefreshUntil) {
+    editorPollTimeout = setTimeout(refreshServices, 2000)
+  }
 
   const t = window.I18N.t
   const card = document.createElement('div')
@@ -1121,9 +1127,14 @@ function renderEditorService(status) {
           : localizedServiceStatus(status.status)
   const busy = installing || serviceActionsPending.has(editorService)
   const canManage = status.manage_available && status.can_manage && !busy
+  const proxyMessages = {
+    ready: '',
+    proxy_missing: 'editor.proxyMissing',
+    editor_unavailable: 'editor.stopped'
+  }
   const setupMessage = status.installed && !status.panel_enabled ? 'service.editorEnablePanel'
-    : status.active && !status.proxy_ready ? 'editor.proxyMissing'
-      : status.installed && !status.active ? 'service.editorSetOrigin' : ''
+    : status.active ? (proxyMessages[status.proxy_state] ?? 'editor.proxyUnavailable')
+      : status.installed ? 'service.editorSetOrigin' : ''
   const actionButton = (action, disabled, label = `service.control.${action}`) =>
     `<button type="button" class="service-restart-btn service-mutation" data-service-action="${action}"
       ${disabled ? 'disabled' : ''}>${t(label)}</button>`

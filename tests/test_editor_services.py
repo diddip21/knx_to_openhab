@@ -42,7 +42,9 @@ def test_install_status_supports_retry_but_blocks_conflicting_units(monkeypatch)
     } | {editor.INSTALLER_SERVICE: unit(editor.INSTALLER_SERVICE, "activating")}
     monkeypatch.setattr(editor, "_unit_info", lambda: states)
     monkeypatch.setattr(editor.os, "access", lambda *args: True)
-    assert editor.editor_service_status()["status"] == "installing"
+    status = editor.editor_service_status()
+    assert status["status"] == "installing"
+    assert status["journal_available"]
 
     states[editor.INSTALLER_SERVICE]["ActiveState"] = "failed"
     status = editor.editor_service_status()
@@ -69,3 +71,15 @@ def test_actions_use_only_the_fixed_root_helper(monkeypatch):
         "/usr/local/libexec/knx_to_openhab/editor/control.sh",
         "install",
     ]
+
+
+def test_missing_editor_registration_requires_no_host_service_command(monkeypatch):
+    run = Mock()
+    monkeypatch.setattr(editor.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(editor.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(editor.os.path, "lexists", lambda _: False)
+    monkeypatch.setattr(editor.os.path, "isdir", lambda _: True)
+    monkeypatch.setattr(editor.subprocess, "run", run)
+    assert editor.editor_service_status()["status"] == "not-found"
+    assert not editor.editor_service_status()["install_available"]
+    run.assert_not_called()

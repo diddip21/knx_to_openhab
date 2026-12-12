@@ -183,8 +183,20 @@ class TestServicesSection:
         card.get_by_role("button", name="Autostart aktivieren").click()
         expect(card.locator(".service-autostart")).to_have_text("Autostart: Aktiviert")
         card.screenshot(path=str(screenshot_dir / "issue-166-editor-service.png"))
+        status["panel_enabled"] = True
+        proxy = {"state": "editor_unavailable"}
+        page.route(
+            "**/knx-editor/status",
+            lambda route: route.fulfill(
+                status=200 if proxy["state"] == "ready" else 503, json=proxy
+            ),
+        )
         card.get_by_role("button", name="Neu starten").click()
         expect(card.locator(".service-action-result")).to_contain_text("abgeschlossen")
+        expect(card).to_contain_text("Der Editor ist gestoppt oder startet noch.")
+        proxy["state"] = "ready"
+        expect(card).not_to_contain_text("Der Editor ist gestoppt oder startet noch.")
+        expect(card.get_by_role("link", name="Editor öffnen")).to_be_visible()
         card.get_by_role("button", name="Stoppen").click()
         expect(card.locator(".service-status")).to_have_text("Inaktiv")
         expect(card.locator(".service-autostart")).to_have_text("Autostart: Aktiviert")

@@ -3,6 +3,7 @@
 import asyncio
 import os
 import signal
+import sys
 from contextlib import suppress
 from pathlib import Path
 
@@ -49,6 +50,8 @@ async def bridge(client: asyncio.StreamReader, client_writer: asyncio.StreamWrit
 
 
 async def run() -> int:
+    if sys.platform == "win32":
+        raise RuntimeError("The editor container bridge requires a Linux Unix socket")
     os.umask(0o077)
     SOCKET.unlink(missing_ok=True)
     loop = asyncio.get_running_loop()

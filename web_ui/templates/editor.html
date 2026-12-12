@@ -8,15 +8,17 @@
 </head>
 <body>
   <main class="editor-panel card">
-    <header class="header-container">
+    <header class="editor-panel-header">
       <h1>KNX Editor</h1>
       <a class="btn-secondary" href="{{ url_for('index') }}" data-i18n="editor.back">Zum Generator</a>
     </header>
     {% if editor_session_enabled %}
-    <p id="editorStatus" role="status" data-status-url="{{ url_for('editor_proxy_status') }}"
-       data-login-url="{{ url_for('login', next=url_for('editor_panel')) }}"
-       data-i18n="editor.checking">Der Editorstatus wird geprüft …</p>
-    <button class="btn-secondary" type="button" id="editorRefresh" data-i18n="editor.refresh">Status prüfen</button>
+    <div class="editor-toolbar">
+      <p id="editorStatus" role="status" data-status-url="{{ url_for('editor_proxy_status') }}"
+         data-login-url="{{ url_for('login', next=url_for('editor_panel')) }}"
+         data-i18n="editor.checking">Der Editorstatus wird geprüft …</p>
+      <button class="btn-secondary" type="button" id="editorRefresh" data-i18n="editor.refresh">Status prüfen</button>
+    </div>
     <iframe id="editorFrame" class="editor-frame" title="XKNX Editor" hidden></iframe>
     {% else %}
     <p role="status" data-i18n="editor.sessionRequired">Der KNX Editor benötigt die sitzungsbasierte Anmeldung der Web-UI.</p>

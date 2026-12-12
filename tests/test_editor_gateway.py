@@ -1,6 +1,9 @@
 import asyncio
 import secrets
+import sys
+import tempfile
 from contextlib import AsyncExitStack
+from pathlib import Path
 
 import pytest
 from aiohttp import TCPConnector, WSServerHandshakeError, web
@@ -149,3 +152,43 @@ def test_editor_proxy_http_and_websocket(monkeypatch):
             assert await offline.json() == {"state": "editor_unavailable"}
 
     asyncio.run(scenario())
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="The installed editor uses a Linux Unix socket")
+def test_gateway_reads_editor_via_unix_socket(monkeypatch):
+    async def scenario(socket_path):
+        token = secrets.token_urlsafe(32)
+
+        async def auth(request):
+            assert request.cookies.get("knx_session") == token
+            return web.Response(status=204)
+
+        async def editor(request):
+            assert request.cookies.get("xknx_web_session") != token
+            return web.Response(text="Editor", content_type="text/html")
+
+        auth_app = web.Application()
+        auth_app.router.add_get("/api/editor/session", auth)
+        editor_app = web.Application()
+        editor_app.router.add_get("/", editor)
+        monkeypatch.setattr(gateway, "SOCKET", str(socket_path))
+        runner = web.AppRunner(editor_app)
+        await runner.setup()
+        try:
+            await web.UnixSite(runner, str(socket_path)).start()
+            async with TestServer(auth_app) as auth_server:
+                proxy = gateway.EditorGateway("https://knx.example", auth_server.port, 18086)
+                async with TestClient(TestServer(proxy.app())) as client:
+                    response = await client.get(
+                        "/knx-editor/status",
+                        headers={"Host": "knx.example"},
+                        cookies={"knx_session": token},
+                    )
+                    assert response.status == 200
+                    assert await response.json() == {"state": "ready"}
+        finally:
+            await runner.cleanup()
+
+    # Keep the socket name below Linux's 108-byte sockaddr_un limit.
+    with tempfile.TemporaryDirectory(prefix="knx-editor-", dir="/tmp") as directory:
+        asyncio.run(scenario(Path(directory) / "editor.sock"))

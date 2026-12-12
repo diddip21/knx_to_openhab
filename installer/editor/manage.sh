@@ -71,7 +71,8 @@ for unit in "${units[@]}"; do
     esac
 done
 
-[[ -x "$DOCKER" && -S /run/docker.sock ]] || fail 'start a local rootful Docker Engine first'
+[[ -x "$DOCKER" ]] || fail 'the Docker CLI at /usr/bin/docker is missing'
+[[ -S /run/docker.sock ]] || fail 'start a local rootful Docker Engine first'
 [[ "$(systemctl show -p LoadState --value docker.service)" == loaded ]] || fail 'docker.service is required'
 /usr/bin/python3 -I -c 'import aiohttp' || fail 'install the optional distribution package python3-aiohttp first'
 security=$("$DOCKER" info --format '{{json .SecurityOptions}}') || fail 'local Docker Engine is unavailable'

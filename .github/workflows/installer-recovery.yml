@@ -58,6 +58,8 @@ jobs:
                 python3 -m tests.smoke.editor_vm \
                 > test-results/installer-recovery/editor-acceptance.log 2>&1
               result=$?
+              journalctl --no-pager -u knxoh-editor -u knxoh-editor-gateway -u docker -n 100 \
+                > test-results/installer-recovery/editor-journal.txt 2>&1
             fi
             printf '%s\n' "$result" > test-results/installer-recovery/exit-status.txt
             systemctl --no-pager --full status knxohui > test-results/installer-recovery/service.txt 2>&1

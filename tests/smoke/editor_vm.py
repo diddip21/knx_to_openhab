@@ -185,7 +185,7 @@ def main():
     healthy()
     baseline = state()
     missing = run(*MANAGE, "install", check=False)
-    assert missing.returncode and "local rootful Docker Engine" in missing.stderr, missing.stderr
+    assert missing.returncode and "the Docker CLI at /usr/bin/docker is missing" in missing.stderr
     assert state() == baseline
     run(
         "apt-get",
@@ -193,6 +193,8 @@ def main():
         "-y",
         "--no-install-recommends",
         "docker.io",
+        "docker-cli",
+        "apparmor",
         "python3-aiohttp",
         "nginx",
         "openssl",
